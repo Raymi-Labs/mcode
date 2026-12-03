@@ -127,6 +127,7 @@ import { RpcGroup, RpcSerialization, RpcServer } from "effect/rpc";
 
 import * as CheckpointDiffQuery from "./checkpointing/CheckpointDiffQuery.ts";
 import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.ts";
+import { McodePlatformService } from "./mcode/McodePlatformService.ts";
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as Keybindings from "./keybindings.ts";
@@ -1610,6 +1611,7 @@ export const layerWsRpc = (
         yield* AcpRegistryRuntimeCoordinator.AcpRegistryRuntimeCoordinator;
       const acpRegistrySessions = yield* AcpRegistrySessions.AcpRegistrySessions;
       const providerMaintenanceRunner = yield* ProviderMaintenanceRunner.ProviderMaintenanceRunner;
+      const mcode = yield* McodePlatformService;
       const providerAuth = yield* ProviderAuthService.ProviderAuthService;
       const providerInstallation = yield* ProviderInstallation.ProviderInstallation;
       const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
@@ -3155,6 +3157,17 @@ export const layerWsRpc = (
           sourceControlRepositories.lookupRepository(input),
         [WS_METHODS.sourceControlCloneRepository]: (input) =>
           sourceControlRepositories.cloneRepository(input),
+        [WS_METHODS.mcodePlatformGetStatus]: () => mcode.getStatus(),
+        [WS_METHODS.mcodePlatformLoginPassword]: (input) => mcode.loginPassword(input),
+        [WS_METHODS.mcodePlatformVerifyTwoFactor]: (input) => mcode.verifyTwoFactor(input),
+        [WS_METHODS.mcodePlatformGetBrowserAuthProviders]: () => mcode.getBrowserAuthProviders(),
+        [WS_METHODS.mcodePlatformStartBrowserLogin]: (input) => mcode.startBrowserLogin(input),
+        [WS_METHODS.mcodePlatformPollBrowserLogin]: (input) => mcode.pollBrowserLogin(input),
+        [WS_METHODS.mcodePlatformCancelBrowserLogin]: (input) => mcode.cancelBrowserLogin(input),
+        [WS_METHODS.mcodePlatformRefresh]: (input) => mcode.refresh(input),
+        [WS_METHODS.mcodePlatformRepairToken]: () => mcode.repairToken(),
+        [WS_METHODS.mcodePlatformUpdatePreferences]: (input) => mcode.updatePreferences(input),
+        [WS_METHODS.mcodePlatformLogout]: () => mcode.logout(),
         [WS_METHODS.sourceControlSignInStart]: (input) => sourceControlSignIn.start(input),
         [WS_METHODS.sourceControlSignInWait]: (input) => sourceControlSignIn.wait(input),
         [WS_METHODS.sourceControlSignInCancel]: (input) => sourceControlSignIn.cancel(input),

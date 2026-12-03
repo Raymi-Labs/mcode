@@ -1,0 +1,130 @@
+import * as S from "effect/Schema";
+import * as Rpc from "effect/rpc/Rpc";
+import { EnvironmentAuthorizationError } from "../auth.ts";
+const strings = S.Array(S.String);
+const nullable = S.NullOr(S.String);
+const BrowserProvider = S.Literals(["github", "google"]);
+const gatewayMode = S.Literals(["sidecar", "direct"]);
+const routePreference = S.Literals(["auto", "meta-api.com", "meta-api.vip", "nan.meta-api.vip"]);
+const preferences = {
+  selectedFilterGroup: S.optionalKey(nullable),
+  gatewayMode: S.optionalKey(gatewayMode),
+  routePreference: S.optionalKey(routePreference),
+};
+export const McodePlatformStatus = S.Struct({
+  connected: S.Boolean,
+  requiresTwoFactor: S.Boolean,
+  baseUrl: S.String,
+  websiteUrl: S.String,
+  topupUrl: S.String,
+  userId: nullable,
+  username: nullable,
+  displayName: nullable,
+  balanceDisplay: S.NullOr(S.Struct({ amount: S.Finite, symbol: S.String, rawQuota: S.Finite })),
+  sharedTokenStatus: S.Struct({
+    state: S.Literals(["ready", "missing", "invalid"]),
+    tokenId: S.NullOr(S.Int),
+    primaryGroup: nullable,
+    routedGroups: strings,
+  }),
+  groups: S.Array(
+    S.Struct({ id: S.String, name: S.String, description: S.String, ratio: S.NullOr(S.Finite) }),
+  ),
+  selectedFilterGroup: preferences.selectedFilterGroup,
+  models: S.Array(
+    S.Struct({
+      id: S.String,
+      vendorId: S.String,
+      vendorName: S.String,
+      apiFormat: S.Literals(["anthropic", "openai_responses", "openai_chat"]),
+      recommendedDriver: S.Literals(["claude", "codex"]),
+      supportsImageInput: S.Boolean,
+      reasoningProfile: S.NullOr(S.Struct({ supportedLevels: strings, defaultLevel: nullable })),
+      groups: strings,
+      serviceTiers: S.optionalKey(strings),
+    }),
+  ),
+  imageGenerationModels: strings,
+  gatewayMode,
+  routePreference,
+  lastSyncedAt: nullable,
+});
+export type McodePlatformStatus = typeof McodePlatformStatus.Type;
+export class McodePlatformError extends S.TaggedError<McodePlatformError>()("McodePlatformError", {
+  message: S.String,
+}) {}
+const error = S.Union([McodePlatformError, EnvironmentAuthorizationError]);
+export const mcodeMethods = {
+  mcodePlatformGetStatus: "mcode.platform.getStatus",
+  mcodePlatformLoginPassword: "mcode.platform.loginPassword",
+  mcodePlatformVerifyTwoFactor: "mcode.platform.verifyTwoFactor",
+  mcodePlatformGetBrowserAuthProviders: "mcode.platform.getBrowserAuthProviders",
+  mcodePlatformStartBrowserLogin: "mcode.platform.startBrowserLogin",
+  mcodePlatformPollBrowserLogin: "mcode.platform.pollBrowserLogin",
+  mcodePlatformCancelBrowserLogin: "mcode.platform.cancelBrowserLogin",
+  mcodePlatformRefresh: "mcode.platform.refresh",
+  mcodePlatformRepairToken: "mcode.platform.repairToken",
+  mcodePlatformUpdatePreferences: "mcode.platform.updatePreferences",
+  mcodePlatformLogout: "mcode.platform.logout",
+} as const;
+export const mcodeRpcs = [
+  Rpc.make(mcodeMethods.mcodePlatformGetStatus, {
+    payload: {},
+    success: McodePlatformStatus,
+    error,
+  }),
+  Rpc.make(mcodeMethods.mcodePlatformLoginPassword, {
+    payload: { username: S.NonEmptyString, password: S.NonEmptyString },
+    success: McodePlatformStatus,
+    error,
+  }),
+  Rpc.make(mcodeMethods.mcodePlatformVerifyTwoFactor, {
+    payload: { code: S.NonEmptyString },
+    success: McodePlatformStatus,
+    error,
+  }),
+  Rpc.make(mcodeMethods.mcodePlatformGetBrowserAuthProviders, {
+    payload: {},
+    success: S.Array(BrowserProvider),
+    error,
+  }),
+  Rpc.make(mcodeMethods.mcodePlatformStartBrowserLogin, {
+    payload: { provider: BrowserProvider },
+    success: S.Struct({
+      attemptId: S.String,
+      displayCode: S.String,
+      authorizationUrl: S.String,
+      expiresIn: S.Number,
+    }),
+    error,
+  }),
+  Rpc.make(mcodeMethods.mcodePlatformPollBrowserLogin, {
+    payload: { attemptId: S.String },
+    success: S.Struct({
+      state: S.Literals(["pending", "completed", "expired"]),
+      status: S.optionalKey(McodePlatformStatus),
+    }),
+    error,
+  }),
+  Rpc.make(mcodeMethods.mcodePlatformCancelBrowserLogin, {
+    payload: { attemptId: S.optionalKey(S.String) },
+    success: S.Void,
+    error,
+  }),
+  Rpc.make(mcodeMethods.mcodePlatformRefresh, {
+    payload: { forcePricing: S.optionalKey(S.Boolean) },
+    success: McodePlatformStatus,
+    error,
+  }),
+  Rpc.make(mcodeMethods.mcodePlatformRepairToken, {
+    payload: {},
+    success: McodePlatformStatus,
+    error,
+  }),
+  Rpc.make(mcodeMethods.mcodePlatformUpdatePreferences, {
+    payload: { ...preferences },
+    success: McodePlatformStatus,
+    error,
+  }),
+  Rpc.make(mcodeMethods.mcodePlatformLogout, { payload: {}, success: McodePlatformStatus, error }),
+] as const;
