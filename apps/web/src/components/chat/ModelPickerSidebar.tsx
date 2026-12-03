@@ -1,8 +1,9 @@
+import { isMcodeInstance, type ModelPickerTab } from "../mcode/modelRouting";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { type ProviderInstanceId } from "@t3tools/contracts";
 import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useState } from "react";
 import { msg, T, useMessages } from "gt-react";
-import { StarIcon } from "lucide-react";
+import { LayersIcon, StarIcon } from "lucide-react";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
@@ -56,7 +57,7 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
   selectableUnavailableInstanceIds: ReadonlySet<ProviderInstanceId> | undefined;
   getDisabledInstanceTooltip: ((entry: ProviderInstanceEntry) => string) | undefined;
   messageResolver: MessageResolver;
-  onSelectInstance: (instanceId: ProviderInstanceId | "favorites") => void;
+  onSelectInstance: (instanceId: ModelPickerTab) => void;
   setHoveredInstanceId: Dispatch<SetStateAction<ProviderInstanceId | null>>;
 }) {
   const isUnavailable = !isProviderInstancePickerReady(props.entry);
@@ -137,8 +138,8 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
 });
 
 export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
-  selectedInstanceId: ProviderInstanceId | "favorites";
-  onSelectInstance: (instanceId: ProviderInstanceId | "favorites") => void;
+  selectedInstanceId: ModelPickerTab;
+  onSelectInstance: (instanceId: ModelPickerTab) => void;
   onFocusSearch: () => void;
   instanceEntries: ReadonlyArray<ProviderInstanceEntry>;
   showFavorites?: boolean;
@@ -196,6 +197,34 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
               style={{ top: selectedIndicatorTop }}
             />
           ) : null}
+          {props.instanceEntries.some((entry) => isMcodeInstance(entry.instanceId)) && (
+            <div className="relative w-full" data-model-picker-provider="mcode-all">
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Toolbar.Button
+                      className={cn(
+                        "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none",
+                      )}
+                      onClick={() => props.onSelectInstance("mcode-all")}
+                      type="button"
+                      aria-label={m(msg("Mcode All Models"))}
+                      aria-pressed={props.selectedInstanceId === "mcode-all"}
+                    >
+                      <LayersIcon className="size-5 shrink-0" aria-hidden />
+                    </Toolbar.Button>
+                  }
+                />
+                <TooltipPopup
+                  side={PICKER_TOOLTIP_SIDE}
+                  sideOffset={PICKER_TOOLTIP_SIDE_OFFSET}
+                  align="center"
+                >
+                  <T>Mcode All Models</T>
+                </TooltipPopup>
+              </Tooltip>
+            </div>
+          )}
           {showFavorites ? (
             <>
               <div className="relative w-full" data-model-picker-provider="favorites">

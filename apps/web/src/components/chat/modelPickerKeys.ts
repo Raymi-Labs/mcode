@@ -48,7 +48,7 @@ export function parseModelPickerLegacySectionKey(key: string): ProviderInstanceI
 }
 
 export function modelPickerSubProviderSectionKey(
-  instanceId: ProviderInstanceId,
+  instanceId: ProviderInstanceId | "mcode-all",
   subProvider: string,
 ): string {
   return `${SUB_PROVIDER_SECTION_KEY_PREFIX}${instanceId.length}:${instanceId}${subProvider}`;

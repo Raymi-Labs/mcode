@@ -1,3 +1,4 @@
+import { McodeOnboardingSection } from "../mcode/McodeOnboardingSection";
 import { useAuth } from "@clerk/react";
 import { useAtomValue } from "@effect/atom-react";
 import type {
@@ -303,6 +304,11 @@ export function WelcomePage({
               </T>
             </p>
             <div className="mt-10 border-t border-border/60">
+              <McodeOnboardingSection
+                environmentId={environmentId}
+                onStart={start}
+                disabled={isImporting}
+              />
               <AgentsSection
                 environmentId={environmentId}
                 label={label}
