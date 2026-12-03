@@ -333,6 +333,7 @@ export class ServerSettingsService extends Context.Service<
 
     readonly updateSettings: (
       patch: ServerSettingsPatch,
+      derive?: (current: ServerSettings) => ServerSettingsPatch,
     ) => Effect.Effect<ServerSettings, ServerSettingsError>;
 
     readonly updateProviderInstance: (
@@ -400,9 +401,11 @@ const makeTest = Effect.fn("serverSettings.makeTest")(function* (
     start: Effect.void,
     ready: Effect.void,
     getSettings,
-    updateSettings: (patch) =>
+    updateSettings: (patch, derive) =>
       updateTestSettings((currentSettings) =>
-        Effect.succeed(applyServerSettingsPatch(currentSettings, patch)),
+        Effect.succeed(
+          applyServerSettingsPatch(currentSettings, derive?.(currentSettings) ?? patch),
+        ),
       ),
     updateProviderInstance: (mutation, patch = {}) =>
       updateTestSettings((currentSettings) =>
@@ -1446,8 +1449,11 @@ const make = Effect.gen(function* () {
   };
 
   const updateAndPersistSettings = (
-    patch: ServerSettingsPatch,
-    update: (current: ServerSettings) => Effect.Effect<ServerSettings, ServerSettingsError>,
+    patch: ServerSettingsPatch | ((current: ServerSettings) => ServerSettingsPatch),
+    update: (
+      current: ServerSettings,
+      resolvedPatch: ServerSettingsPatch,
+    ) => Effect.Effect<ServerSettings, ServerSettingsError>,
   ): Effect.Effect<ServerSettings, ServerSettingsError> =>
     writeSemaphore.withPermits(1)(
       Effect.gen(function* () {
@@ -1461,12 +1467,17 @@ const make = Effect.gen(function* () {
         }
         // An older client echoes a reference as the redacted marker; restore it before vetting so
         // a removed provider's reference is cleared below rather than restored by persistence.
+        const resolvedPatch = typeof patch === "function" ? patch(current) : patch;
         const updated = withoutRedirectedSecrets(
           current,
-          withEchoedSecretReferences(current, yield* update(current)),
+          withEchoedSecretReferences(current, yield* update(current, resolvedPatch)),
         );
         // Vet before secrets: a variable the policy hides from clients is not one they removed.
-        const vetted = managed.vetWrite(current, yield* normalizeServerSettings(updated), patch);
+        const vetted = managed.vetWrite(
+          current,
+          yield* normalizeServerSettings(updated),
+          resolvedPatch,
+        );
         if (vetted._tag === "Locked") {
           return yield* new ServerSettingsError({
             settingsPath,
@@ -1683,10 +1694,10 @@ const make = Effect.gen(function* () {
     start,
     ready: Deferred.await(startedDeferred),
     getSettings: getMaterializedSettings,
-    updateSettings: (patch) =>
-      updateAndPersistSettings(patch, (current) =>
-        ensureSecretProviderWritesAllowed(patch, settingsPath).pipe(
-          Effect.as(applyServerSettingsPatch(current, patch)),
+    updateSettings: (patch, derive) =>
+      updateAndPersistSettings(derive ?? patch, (current, resolved) =>
+        ensureSecretProviderWritesAllowed(resolved, settingsPath).pipe(
+          Effect.as(applyServerSettingsPatch(current, resolved)),
         ),
       ),
     updateProviderInstance: (mutation, patch = {}) =>

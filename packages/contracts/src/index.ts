@@ -80,4 +80,9 @@ export * from "./secretReference.ts";
 export * from "./settingsSecretValue.ts";
 export * from "./clientRpcPermissions.ts";
 
-export { McodePlatformError, McodePlatformStatus } from "./mcode/platform.ts";
+export {
+  MCODE_IDLE_RUNTIME,
+  McodePlatformError,
+  McodePlatformStatus,
+  McodeRuntimeStatus,
+} from "./mcode/platform.ts";

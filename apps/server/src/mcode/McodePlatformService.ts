@@ -2,7 +2,7 @@ import { digest, nonce, uuid } from "./platformCrypto.ts";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as DateTime from "effect/DateTime";
 import * as Path from "effect/Path";
-import { McodePlatformError, McodePlatformStatus } from "@t3tools/contracts";
+import { MCODE_IDLE_RUNTIME, McodePlatformError, McodePlatformStatus } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Context from "effect/Context";
 import * as S from "effect/Schema";
@@ -17,6 +17,8 @@ import { ServerSecretStore } from "../auth/ServerSecretStore.ts";
 import { httpRequest, object, string, fail, list, type Request, type Reply } from "./upstream.ts";
 import { mockRequest } from "./mockPlatform.ts";
 import { catalog, balance } from "./catalog.ts";
+import * as Managed from "./McodeManagedProviders.ts";
+import * as Core from "./YuanhengCoreSidecar.ts";
 import { resolveToken } from "./token.ts";
 
 const Secrets = S.Struct({
@@ -39,6 +41,7 @@ const boundary = <A>(run: () => Promise<A>) =>
     catch: (e) => (isPlatformError(e) ? e : err("Platform request or response failed.")),
   });
 const empty = (baseUrl: string): McodePlatformStatus => ({
+  runtime: MCODE_IDLE_RUNTIME,
   connected: false,
   requiresTwoFactor: false,
   baseUrl,
@@ -61,6 +64,8 @@ type Preferences = Pick<McodePlatformStatus, "selectedFilterGroup"> &
   Partial<Pick<McodePlatformStatus, "gatewayMode" | "routePreference">>;
 type Provider = "github" | "google";
 const make = Effect.gen(function* () {
+  const managed = yield* Managed.McodeManagedProviders;
+  let runtime: McodePlatformStatus["runtime"] | undefined;
   const fs = yield* FileSystem.FileSystem;
   const store = yield* ServerSecretStore;
   const { join } = yield* Path.Path;
@@ -119,6 +124,7 @@ const make = Effect.gen(function* () {
     }
     return {
       ...current,
+      ...(runtime ? { runtime } : {}),
       connected: s !== null,
       userId: s?.userId ?? null,
       requiresTwoFactor: (yield* get("pending-2fa")) !== null,
@@ -139,7 +145,7 @@ const make = Effect.gen(function* () {
         tmp,
         yield* encodeCache({
           owner: s ? owner(s) : prefix,
-          status: { ...value, userId: null },
+          status: { ...value, runtime: MCODE_IDLE_RUNTIME, userId: null },
         }),
         { mode: 0o600 },
       )
@@ -148,6 +154,35 @@ const make = Effect.gen(function* () {
         Effect.ensuring(fs.remove(tmp, { force: true }).pipe(Effect.ignore)),
       );
   });
+  const reconcile = Effect.fnUntraced(function* (value: McodePlatformStatus, key: string | null) {
+    runtime = undefined;
+    runtime = yield* managed.reconcile(value, key);
+    return { ...value, runtime };
+  });
+  const recover = Effect.gen(function* () {
+    const value = yield* status;
+    const key = (yield* readSecrets)?.sharedApiToken ?? null;
+    if (runtime?.sidecarHealthy && !managed.alive()) {
+      const recovered = yield* reconcile({ ...value, gatewayMode: "direct" }, key);
+      return { ...recovered, gatewayMode: value.gatewayMode };
+    }
+    return yield* reconcile(value, key);
+  });
+  yield* recover.pipe(
+    Effect.catch(() => Effect.logWarning("Mcode runtime initialization will be retried.")),
+  );
+  yield* managed.unexpectedExit.pipe(
+    Effect.andThen(
+      guard(
+        Effect.gen(function* () {
+          if (runtime?.sidecarHealthy && !managed.alive()) yield* recover;
+        }),
+      ),
+    ),
+    Effect.catch(() => Effect.logWarning("Mcode gateway recovery will be retried.")),
+    Effect.forever,
+    Effect.forkScoped,
+  );
   let attempt:
     | { id: string; requestId: string; proof: string; expires: number; nextPoll: number }
     | undefined;
@@ -226,7 +261,7 @@ const make = Effect.gen(function* () {
     yield* persist(value, secrets);
     if (key) yield* remove(marker);
     attempt = undefined;
-    return value;
+    return yield* reconcile(value, key);
   });
   const finish = Effect.fnUntraced(function* (reply: Reply) {
     const identity = yield* boundary(async () => {
@@ -247,7 +282,12 @@ const make = Effect.gen(function* () {
     return yield* sync(s.sessionCookie, s.userId, repair);
   });
   return {
-    getStatus: Effect.fn("McodePlatformService.getStatus")(() => status, guard),
+    getStatus: Effect.fn("McodePlatformService.getStatus")(function* () {
+      if (!runtime || (runtime.sidecarHealthy && !managed.alive())) return yield* recover;
+      if (runtime.sidecarHealthy)
+        runtime = { ...runtime, activeRoute: yield* Effect.promise(managed.activeRoute) };
+      return yield* status;
+    }, guard),
     loginPassword: Effect.fn("McodePlatformService.loginPassword")(function* (input: {
       username: string;
       password: string;
@@ -368,15 +408,16 @@ const make = Effect.gen(function* () {
       )
         return yield* err("Unknown catalog group.");
       const next = { ...current, ...input };
-      yield* persist(next, yield* readSecrets);
-      return next;
+      const session = yield* readSecrets;
+      yield* persist(next, session);
+      return yield* reconcile(next, session?.sharedApiToken ?? null);
     }, guard),
     logout: Effect.fn("McodePlatformService.logout")(function* () {
       attempt = undefined;
       yield* remove("session");
       yield* remove("pending-2fa");
       yield* clearCache;
-      return empty(baseUrl);
+      return yield* reconcile(empty(baseUrl), null);
     }, guard),
     getResolvedCredentials: Effect.fn("McodePlatformService.getResolvedCredentials")(function* () {
       const current = yield* status;
@@ -394,4 +435,6 @@ export class McodePlatformService extends Context.Service<
   McodePlatformService,
   Effect.Success<typeof make>
 >()("t3/mcode/McodePlatformService") {}
-export const layer = Layer.effect(McodePlatformService, make);
+export const layer = Layer.effect(McodePlatformService, make).pipe(
+  Layer.provide(Managed.layer.pipe(Layer.provide(Core.layer))),
+);

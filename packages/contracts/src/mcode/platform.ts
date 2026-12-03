@@ -1,3 +1,4 @@
+import * as Effect from "effect/Effect";
 import * as S from "effect/Schema";
 import * as Rpc from "effect/rpc/Rpc";
 import { EnvironmentAuthorizationError } from "../auth.ts";
@@ -10,6 +11,33 @@ const preferences = {
   selectedFilterGroup: S.optionalKey(nullable),
   gatewayMode: S.optionalKey(gatewayMode),
   routePreference: S.optionalKey(routePreference),
+};
+export const McodeRuntimeStatus = S.Struct({
+  effectiveGatewayMode: gatewayMode,
+  sidecarBinaryAvailable: S.Boolean,
+  sidecarHealthy: S.Boolean,
+  gatewayEndpoint: nullable,
+  activeRoute: nullable,
+  managedInstances: S.Struct({
+    claudeInstanceId: nullable,
+    codexInstanceId: nullable,
+    claudeCliInstalled: S.Boolean,
+    codexCliInstalled: S.Boolean,
+  }),
+});
+export type McodeRuntimeStatus = typeof McodeRuntimeStatus.Type;
+export const MCODE_IDLE_RUNTIME: McodeRuntimeStatus = {
+  effectiveGatewayMode: "direct",
+  sidecarBinaryAvailable: false,
+  sidecarHealthy: false,
+  gatewayEndpoint: null,
+  activeRoute: null,
+  managedInstances: {
+    claudeInstanceId: null,
+    codexInstanceId: null,
+    claudeCliInstalled: false,
+    codexCliInstalled: false,
+  },
 };
 export const McodePlatformStatus = S.Struct({
   connected: S.Boolean,
@@ -48,6 +76,7 @@ export const McodePlatformStatus = S.Struct({
   gatewayMode,
   routePreference,
   lastSyncedAt: nullable,
+  runtime: McodeRuntimeStatus.pipe(S.withDecodingDefault(Effect.succeed(MCODE_IDLE_RUNTIME))),
 });
 export type McodePlatformStatus = typeof McodePlatformStatus.Type;
 export class McodePlatformError extends S.TaggedError<McodePlatformError>()("McodePlatformError", {

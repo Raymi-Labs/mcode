@@ -6,17 +6,22 @@ import * as TestClock from "effect/testing/TestClock";
 import * as FileSystem from "effect/FileSystem";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as Settings from "../serverSettings.ts";
 import * as Platform from "./McodePlatformService.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
-const fixture = Platform.layer.pipe(
-  Layer.provide(ServerSecretStore.layer),
+const dependencies = Settings.layerTest().pipe(
+  Layer.provideMerge(ServerSecretStore.layer),
   Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "mcode-platform-test-" })),
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-  Layer.provide(
-    ConfigProvider.layer(ConfigProvider.fromEnv({ env: { MCODE_PLATFORM_MOCK: "1" } })),
-  ),
 );
+const isolated = Layer.mergeAll(
+  Layer.succeed(HostProcess.Environment, { PATH: "" }),
+  Layer.succeed(HostProcess.HomeDirectory, "/nonexistent-test-home"),
+  ConfigProvider.layer(ConfigProvider.fromEnv({ env: { MCODE_PLATFORM_MOCK: "1" } })),
+);
+const fixture = Platform.layer.pipe(Layer.provideMerge(dependencies), Layer.provide(isolated));
 it.effect("syncs password login, checks catalog ownership and clears sessions on logout", () =>
   Effect.gen(function* () {
     const p = yield* Platform.McodePlatformService;
@@ -80,4 +85,32 @@ it.effect("expires, cancels and exchanges browser challenges with the private ve
     assert.equal(result.state, "completed");
     assert.equal(result.status?.username, "github-user");
   }).pipe(Effect.provide(fixture)),
+);
+
+it.effect("rebuilds managed credentials from the saved session during server startup", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const auth =
+      (yield* ServerConfig.ServerConfig).stateDir + "/mcode/providers/meta-codex/home/auth.json";
+    yield* Effect.gen(function* () {
+      const platform = yield* Platform.McodePlatformService;
+      yield* platform.loginPassword({ username: "restart", password: "mock-password" });
+      yield* platform.updatePreferences({
+        gatewayMode: "direct",
+        routePreference: "nan.meta-api.vip",
+      });
+    }).pipe(Effect.provide(Layer.fresh(Platform.layer)), Effect.scoped);
+    const before = yield* fs.readFileString(auth);
+    yield* fs.remove(auth);
+    yield* Effect.gen(function* () {
+      const restored = yield* Platform.McodePlatformService;
+      assert.equal(yield* fs.readFileString(auth), before);
+      assert.equal(
+        (yield* restored.getStatus()).runtime.gatewayEndpoint,
+        "https://nan.meta-api.vip",
+      );
+      yield* restored.logout();
+      assert.isFalse(yield* fs.exists(auth));
+    }).pipe(Effect.provide(Layer.fresh(Platform.layer)), Effect.scoped);
+  }).pipe(Effect.provide(dependencies.pipe(Layer.provideMerge(isolated)))),
 );

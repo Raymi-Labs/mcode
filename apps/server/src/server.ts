@@ -872,7 +872,7 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
   Layer.provideMerge(
     Layer.mergeAll(AssetSigner.layer, EnvironmentKeys.layer, WorkspacePreviewRevisions.layer),
   ),
-  Layer.provideMerge(McodePlatform.layer),
+  Layer.provideMerge(McodePlatform.layer.pipe(Layer.provide(layerServerSettings))),
   Layer.provideMerge(ServerSecretStore.layer),
   Layer.provideMerge(
     Layer.mergeAll(

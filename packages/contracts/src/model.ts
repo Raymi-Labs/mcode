@@ -109,6 +109,7 @@ export const ModelCapabilities = Schema.Struct({
 export type ModelCapabilities = typeof ModelCapabilities.Type;
 
 export const CustomModelEntry = Schema.Struct({
+  subProvider: Schema.optionalKey(TrimmedNonEmptyString),
   slug: TrimmedNonEmptyString,
   name: Schema.optional(TrimmedNonEmptyString),
   capabilities: Schema.optional(ModelCapabilities),
