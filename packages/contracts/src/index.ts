@@ -82,6 +82,7 @@ export * from "./clientRpcPermissions.ts";
 
 export {
   MCODE_IDLE_RUNTIME,
+  McodePlatformBillingSummary,
   McodePlatformError,
   McodePlatformStatus,
   McodeRuntimeStatus,

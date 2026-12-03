@@ -1,3 +1,4 @@
+import { McodeGroupFilterBar } from "../mcode/McodeGroupFilterBar";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId, McodePlatformStatus } from "@t3tools/contracts";
 import { SettingsPageContainer, SettingsSearchTarget } from "../settings/settingsLayout";
@@ -56,6 +57,7 @@ function McodePreferences({
   const manageable = useAtomValue(mcode.refresh.permissionAtom(environmentId));
   return (
     <>
+      <McodeGroupFilterBar environmentId={environmentId} />
       <fieldset disabled={!writable || busy} className="grid gap-2">
         <legend>
           <T>Gateway mode</T>

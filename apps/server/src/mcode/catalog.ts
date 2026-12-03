@@ -1,6 +1,6 @@
 import type { McodePlatformStatus } from "@t3tools/contracts";
 import official from "./officialReasoningProfiles.json" with { type: "json" };
-import { list, object, string, type Request, type Session } from "./upstream.ts";
+import { list, object, type Request, type Session } from "./upstream.ts";
 const textOnly = new Set([
   "ark-code-latest",
   "deepseek-chat",
@@ -139,7 +139,6 @@ export async function catalog(request: Request, session: Session, groupIds: read
       supportsImageInput: imageInput(row, tail),
       reasoningProfile:
         profile(declared[id], all.reasoningCatalogVersion === 2) ?? profile(fallback[id], true),
-      ...(Array.isArray(row?.serviceTiers) && { serviceTiers: row.serviceTiers.map(string) }),
     });
   }
   return { models, imageGenerationModels };
@@ -172,4 +171,63 @@ export function balance(raw: unknown, units: Record<string, unknown>) {
     Number.isFinite(amount)
     ? { amount, symbol, rawQuota: raw }
     : null;
+}
+
+export function parseServiceTiers(body: Record<string, unknown>, model: string, group: string) {
+  const data = object(body.data);
+  if (
+    body.success !== true ||
+    data.model !== model ||
+    data.group !== group ||
+    data.managed !== true ||
+    !Array.isArray(data.tiers)
+  )
+    return [];
+  const multipliers = new Map([
+    ["default", 1],
+    ["priority", 2],
+    ["ultrafast", 6],
+  ]);
+  const seen = new Set<string>();
+  for (const row of data.tiers) {
+    const tier = object(row);
+    if (
+      typeof tier.id !== "string" ||
+      !multipliers.has(tier.id) ||
+      tier.multiplier !== multipliers.get(tier.id) ||
+      seen.has(tier.id)
+    )
+      return [];
+    seen.add(tier.id);
+  }
+  return seen.has("default") && seen.size > 1 ? [...seen] : [];
+}
+
+export async function attachServiceTiers(
+  request: Request,
+  session: Session,
+  models: McodePlatformStatus["models"],
+  group: string | null,
+) {
+  const result = models.map((model) => ({ ...model, serviceTiers: [] as string[] }));
+  if (!group) return result;
+  const queue = result
+    .filter((model) => model.apiFormat === "openai_responses" && model.groups.includes(group))
+    .values();
+  async function worker() {
+    for (const model of queue) {
+      try {
+        const query = new URLSearchParams({ model: model.id, group: group! });
+        model.serviceTiers = parseServiceTiers(
+          (await request("/api/user/service-tiers?" + query, session)).body,
+          model.id,
+          group!,
+        );
+      } catch {
+        continue;
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker));
+  return result;
 }

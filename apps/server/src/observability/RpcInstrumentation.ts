@@ -13,6 +13,7 @@ type WsRpcMethod = RpcGroup.Rpcs<typeof WsRpcGroup>["_tag"];
 // Trace queries and dashboards depend on these labels, including deviations from method prefixes.
 const RPC_AGGREGATES = {
   [WS_METHODS.mcodePlatformGetStatus]: "mcode",
+  [WS_METHODS.mcodePlatformGetBillingSummary]: "mcode",
   [WS_METHODS.mcodePlatformLoginPassword]: "mcode",
   [WS_METHODS.mcodePlatformVerifyTwoFactor]: "mcode",
   [WS_METHODS.mcodePlatformGetBrowserAuthProviders]: "mcode",

@@ -1,3 +1,4 @@
+import { McodeGroupFilterBar } from "../mcode/McodeGroupFilterBar";
 import { isMcodeInstance, routeMcodeModels, type ModelPickerTab } from "../mcode/modelRouting";
 import { T, useGT, useLocale, useMessages, plural, part } from "gt-react";
 import { useLegendListRef } from "~/hooks/useLegendListRef";
@@ -1065,6 +1066,11 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               showSidebar && "border-l border-border/70",
             )}
           >
+            {props.environmentId &&
+              (selectedInstanceId === "mcode-all" ||
+                (selectedInstanceId !== "favorites" && isMcodeInstance(selectedInstanceId))) && (
+                <McodeGroupFilterBar environmentId={props.environmentId} />
+              )}
             <ComboboxSearchInput
               ref={searchInputRef}
               placeholder={gt`Search models...`}

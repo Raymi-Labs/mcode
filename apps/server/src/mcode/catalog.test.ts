@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { catalog } from "./catalog.ts";
+import { parseServiceTiers, attachServiceTiers, catalog } from "./catalog.ts";
 it("joins cloud vendor IDs to authorized models and honors exact platform reasoning overrides", async () => {
   const names = [
     "gpt-9-unknown",
@@ -49,4 +49,48 @@ it("joins cloud vendor IDs to authorized models and honors exact platform reason
     "ultra",
   );
   expect(result.imageGenerationModels).toEqual(["gpt-image-2"]);
+});
+
+it("requires matching model, group, default tier and exact paid multipliers", async () => {
+  const data = {
+    model: "gpt-test",
+    group: "g",
+    managed: true,
+    tiers: [
+      { id: "default", multiplier: 1 },
+      { id: "priority", multiplier: 2 },
+    ],
+  };
+  const parse = (patch: Partial<typeof data>) =>
+    parseServiceTiers({ success: true, data: { ...data, ...patch } }, "gpt-test", "g");
+  expect(parse({})).toEqual(["default", "priority"]);
+  for (const patch of [
+    { model: "other" },
+    { group: "other" },
+    { managed: false },
+    { tiers: [{ id: "priority", multiplier: 2 }] },
+    { tiers: [...data.tiers, { id: "ultrafast", multiplier: 5 }] },
+  ])
+    expect(parse(patch)).toEqual([]);
+  const result = await attachServiceTiers(
+    async () => {
+      throw new DOMException("Timed out", "TimeoutError");
+    },
+    { cookie: "c" },
+    [
+      {
+        id: "gpt-test",
+        apiFormat: "openai_responses",
+        groups: ["g"],
+        recommendedDriver: "codex",
+        reasoningProfile: null,
+        vendorId: "o",
+        vendorName: "OpenAI",
+        supportsImageInput: true,
+        serviceTiers: ["default", "priority"],
+      },
+    ],
+    "g",
+  );
+  expect(result[0]?.serviceTiers).toEqual([]);
 });

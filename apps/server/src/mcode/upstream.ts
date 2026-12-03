@@ -35,6 +35,9 @@ export type Request = (
 export function httpRequest(origin: string, send: typeof globalThis.fetch): Request {
   return async (path, session, body, bearer) => {
     const headers = new Headers({ Accept: "application/json" });
+    const billing = path.startsWith("/api/data/self?");
+    const capability = path.startsWith("/api/user/service-tiers?");
+    if (capability) headers.set("User-Agent", "codex_cli_rs/yuanheng-desktop");
     if (session) {
       headers.set("Cookie", "session=" + session.cookie);
       if (session.userId) headers.set("New-Api-User", session.userId);
@@ -46,14 +49,20 @@ export function httpRequest(origin: string, send: typeof globalThis.fetch): Requ
       headers,
       ...(body && { body: JSON.stringify(body) }),
       redirect: "error",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(capability ? 3000 : 15000),
     });
-    const limit = path.startsWith("/api/desktop-auth/") ? 65536 : 8 * 1024 * 1024;
+    const limit = capability || path.startsWith("/api/desktop-auth/") ? 65536 : 8 * 1024 * 1024;
     const reader = response.body?.getReader();
 
     try {
       if (response.status === 410 && path === "/api/desktop-auth/exchange")
         return { expired: true, body: {} };
+      const loginRequired = () =>
+        new McodePlatformError({
+          message: "Sign in to view settlement.",
+          reason: "unauthenticated",
+        });
+      if (billing && [401, 403].includes(response.status)) throw loginRequired();
       if (!response.ok) return fail("Platform request failed (HTTP " + response.status + ").");
       if (Number(response.headers.get("content-length")) > limit)
         return fail("Platform response too large.");
@@ -67,7 +76,31 @@ export function httpRequest(origin: string, send: typeof globalThis.fetch): Requ
         if (size > limit) return fail("Platform response too large.");
         chunks.push(value);
       }
-      const json = object(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+      const json = object(
+        JSON.parse(
+          Buffer.concat(chunks).toString("utf8"),
+          (key: string, value: unknown, context?: { source?: string }) => {
+            if (typeof value === "number" && context?.source) {
+              if (billing && key === "quota" && /^-?\d{1,19}$/.test(context.source))
+                return BigInt(context.source);
+              if (
+                path === "/api/status" &&
+                ["quota_per_unit", "custom_currency_exchange_rate", "usd_exchange_rate"].includes(
+                  key,
+                )
+              )
+                return context.source;
+            }
+            return value;
+          },
+        ),
+      );
+      if (
+        billing &&
+        json.success !== true &&
+        !(json.success === false && response.headers.has("auth-version"))
+      )
+        throw loginRequired();
       if (
         json.success === false ||
         ((body || path.startsWith("/api/desktop-auth/")) && json.success !== true)

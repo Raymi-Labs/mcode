@@ -79,11 +79,24 @@ export const McodePlatformStatus = S.Struct({
   runtime: McodeRuntimeStatus.pipe(S.withDecodingDefault(Effect.succeed(MCODE_IDLE_RUNTIME))),
 });
 export type McodePlatformStatus = typeof McodePlatformStatus.Type;
+export const McodePlatformBillingSummary = S.Struct({
+  accountId: S.String,
+  amount: nullable,
+  symbol: nullable,
+  requests: S.NullOr(S.Int),
+  tokens: S.NullOr(S.Int),
+  periodStart: S.Int,
+  periodEnd: S.Int,
+  fetchedAt: S.Int,
+});
+export type McodePlatformBillingSummary = typeof McodePlatformBillingSummary.Type;
 export class McodePlatformError extends S.TaggedError<McodePlatformError>()("McodePlatformError", {
   message: S.String,
+  reason: S.optionalKey(S.Literal("unauthenticated")),
 }) {}
 const error = S.Union([McodePlatformError, EnvironmentAuthorizationError]);
 export const mcodeMethods = {
+  mcodePlatformGetBillingSummary: "mcode.platform.getBillingSummary",
   mcodePlatformGetStatus: "mcode.platform.getStatus",
   mcodePlatformLoginPassword: "mcode.platform.loginPassword",
   mcodePlatformVerifyTwoFactor: "mcode.platform.verifyTwoFactor",
@@ -97,6 +110,11 @@ export const mcodeMethods = {
   mcodePlatformLogout: "mcode.platform.logout",
 } as const;
 export const mcodeRpcs = [
+  Rpc.make(mcodeMethods.mcodePlatformGetBillingSummary, {
+    payload: { startTimestamp: S.Int, endTimestamp: S.Int },
+    success: McodePlatformBillingSummary,
+    error,
+  }),
   Rpc.make(mcodeMethods.mcodePlatformGetStatus, {
     payload: {},
     success: McodePlatformStatus,

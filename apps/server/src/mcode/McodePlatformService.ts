@@ -16,7 +16,8 @@ import { ServerConfig } from "../config.ts";
 import { ServerSecretStore } from "../auth/ServerSecretStore.ts";
 import { httpRequest, object, string, fail, list, type Request, type Reply } from "./upstream.ts";
 import { mockRequest } from "./mockPlatform.ts";
-import { catalog, balance } from "./catalog.ts";
+import { fetchBilling } from "./billing.ts";
+import { catalog, balance, attachServiceTiers } from "./catalog.ts";
 import * as Managed from "./McodeManagedProviders.ts";
 import * as Core from "./YuanhengCoreSidecar.ts";
 import { resolveToken } from "./token.ts";
@@ -28,7 +29,11 @@ const Secrets = S.Struct({
   tokenId: S.NullOr(S.Int),
   generation: S.String,
 });
-const Cache = S.Struct({ owner: S.String, status: McodePlatformStatus });
+const Cache = S.Struct({
+  tierSchema: S.optionalKey(S.Literal(1)),
+  owner: S.String,
+  status: McodePlatformStatus,
+});
 const isPlatformError = S.is(McodePlatformError);
 const decodeSecrets = S.decodeEffect(S.fromJsonString(Secrets));
 const decodeCache = S.decodeOption(S.fromJsonString(Cache));
@@ -120,6 +125,8 @@ const make = Effect.gen(function* () {
         decoded.value.status.baseUrl === baseUrl
       ) {
         current = decoded.value.status;
+        if (!decoded.value.tierSchema)
+          current = { ...current, models: current.models.map((m) => ({ ...m, serviceTiers: [] })) };
       } else yield* clearCache;
     }
     return {
@@ -144,6 +151,7 @@ const make = Effect.gen(function* () {
       .writeFileString(
         tmp,
         yield* encodeCache({
+          tierSchema: 1,
           owner: s ? owner(s) : prefix,
           status: { ...value, runtime: MCODE_IDLE_RUNTIME, userId: null },
         }),
@@ -245,11 +253,20 @@ const make = Effect.gen(function* () {
       tokenId: token.tokenId,
       generation: uuid(),
     };
+    const requestedGroup = old?.userId === userId ? previous.selectedFilterGroup : null;
+    const selectedFilterGroup = info.groups.some((g) => g.id === requestedGroup)
+      ? (requestedGroup ?? null)
+      : null;
+    const models = yield* boundary(() =>
+      attachServiceTiers(request, session, info.models, selectedFilterGroup ?? token.primaryGroup),
+    );
     const value: McodePlatformStatus = {
       ...(old?.userId === userId ? previous : empty(baseUrl)),
       gatewayMode: previous.gatewayMode,
       routePreference: previous.routePreference,
       ...info,
+      models,
+      selectedFilterGroup,
       userId,
       sharedTokenStatus,
       connected: true,
@@ -282,6 +299,44 @@ const make = Effect.gen(function* () {
     return yield* sync(s.sessionCookie, s.userId, repair);
   });
   return {
+    getBillingSummary: Effect.fn("McodePlatformService.getBillingSummary")(
+      function* ({
+        startTimestamp,
+        endTimestamp,
+      }: {
+        startTimestamp: number;
+        endTimestamp: number;
+      }) {
+        const initial = yield* readSecrets;
+        const loginRequired = new McodePlatformError({
+          message: "Sign in to view settlement.",
+          reason: "unauthenticated",
+        });
+        if (!initial) return yield* loginRequired;
+        const summary = yield* Effect.result(
+          boundary(() =>
+            fetchBilling(
+              request,
+              { cookie: initial.sessionCookie, userId: initial.userId },
+              startTimestamp,
+              endTimestamp,
+            ),
+          ),
+        );
+        const current = yield* readSecrets;
+        if (!current || owner(current) !== owner(initial)) return yield* loginRequired;
+        if (summary._tag === "Failure") return yield* summary.failure;
+        return {
+          ...summary.success,
+          accountId: current.userId,
+          fetchedAt: Math.floor((yield* Clock.currentTimeMillis) / 1000),
+        };
+      },
+      (effect) =>
+        effect.pipe(
+          Effect.mapError((e) => (isPlatformError(e) ? e : err("Settlement unavailable."))),
+        ),
+    ),
     getStatus: Effect.fn("McodePlatformService.getStatus")(function* () {
       if (!runtime || (runtime.sidecarHealthy && !managed.alive())) return yield* recover;
       if (runtime.sidecarHealthy)
@@ -409,6 +464,20 @@ const make = Effect.gen(function* () {
         return yield* err("Unknown catalog group.");
       const next = { ...current, ...input };
       const session = yield* readSecrets;
+      if (
+        session &&
+        input.selectedFilterGroup !== undefined &&
+        input.selectedFilterGroup !== current.selectedFilterGroup
+      ) {
+        next.models = yield* boundary(() =>
+          attachServiceTiers(
+            request,
+            { cookie: session.sessionCookie, userId: session.userId },
+            current.models,
+            input.selectedFilterGroup ?? current.sharedTokenStatus.primaryGroup,
+          ),
+        );
+      }
       yield* persist(next, session);
       return yield* reconcile(next, session?.sharedApiToken ?? null);
     }, guard),

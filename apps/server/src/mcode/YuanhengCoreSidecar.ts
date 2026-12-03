@@ -51,6 +51,7 @@ async function executable(paths: readonly (string | undefined)[]) {
 
 export function codexConfig(origin: string, model?: string) {
   return [
+    'service_tier = "default"',
     'model_provider = "custom"',
     ...(model ? ["model = " + JSON.stringify(model)] : []),
     "[model_providers.custom]",
@@ -106,16 +107,41 @@ async function seed(
       JSON.stringify(claude),
       JSON.stringify({ apiFormat: "anthropic", apiKeyField: "ANTHROPIC_AUTH_TOKEN" }),
     );
+    const tierRows = visible.map((m) => ({
+      model: m.id,
+      apiFormat: m.apiFormat,
+      serviceTiers: (m.serviceTiers ?? [])
+        .filter((id) => id === "priority" || id === "ultrafast")
+        .map((id) => ({
+          id,
+          name: id === "priority" ? "Fast ×2" : "UltraFast ×6",
+          description: id === "priority" ? "2×" : "6×",
+        })),
+    }));
+    const group = status.selectedFilterGroup ?? status.sharedTokenStatus.primaryGroup;
     query.run(
       provider,
       "codex",
       JSON.stringify({
         auth: { OPENAI_API_KEY: token },
         config: codexConfig(origin),
-        modelCatalog: { models: visible.map((m) => ({ model: m.id, apiFormat: m.apiFormat })) },
+        yuanhengServiceTiersSchema: 1,
+        yuanhengServiceTiers: {
+          owner: status.userId,
+          group,
+          models: Object.fromEntries(tierRows.map((row) => [row.model, row.serviceTiers])),
+        },
+        modelCatalog: { models: tierRows },
       }),
       JSON.stringify({ apiFormat: "openai_responses" }),
     );
+    db.prepare("UPDATE providers SET notes=? WHERE id=? AND app_type='codex'").run(
+      group ? "group=" + group : null,
+      provider,
+    );
+    db.prepare(
+      "INSERT OR REPLACE INTO settings(key,value) VALUES('yuanheng_connection_cache',?)",
+    ).run(JSON.stringify({ userId: status.userId }));
     db.exec("COMMIT");
   } finally {
     db.close();

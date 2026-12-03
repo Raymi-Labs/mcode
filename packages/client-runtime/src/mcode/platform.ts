@@ -37,6 +37,10 @@ export function createMcodePlatform<R, E>(
     );
   return {
     statusAtom,
+    getBillingSummary: createEnvironmentRpcCommand(runtime, {
+      label: WS_METHODS.mcodePlatformGetBillingSummary,
+      tag: WS_METHODS.mcodePlatformGetBillingSummary,
+    }),
     getStatus: createEnvironmentRpcCommand(runtime, {
       ...lane,
       label: WS_METHODS.mcodePlatformGetStatus,

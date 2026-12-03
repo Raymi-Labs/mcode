@@ -20,6 +20,7 @@ import { WS_METHODS } from "./rpc.ts";
 /** Incremental client enforcement; the server still authorizes every request. */
 export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.mcodePlatformGetStatus]: AuthOrchestrationReadScope,
+  [WS_METHODS.mcodePlatformGetBillingSummary]: AuthOrchestrationReadScope,
   [WS_METHODS.mcodePlatformLoginPassword]: AuthProvidersManageScope,
   [WS_METHODS.mcodePlatformVerifyTwoFactor]: AuthProvidersManageScope,
   [WS_METHODS.mcodePlatformGetBrowserAuthProviders]: AuthOrchestrationReadScope,

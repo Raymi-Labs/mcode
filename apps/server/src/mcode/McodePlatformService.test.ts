@@ -34,6 +34,13 @@ it.effect("syncs password login, checks catalog ownership and clears sessions on
       "ultra",
     );
     assert.equal(a.models.find((m) => m.id === "deepseek-v4-pro")?.supportsImageInput, false);
+    const billing = yield* p.getBillingSummary({ startTimestamp: 1, endTimestamp: 1001 });
+    assert.equal(billing.accountId, a.userId);
+    assert.equal(billing.amount, "0.246912");
+    assert.deepEqual(a.models.find((m) => m.id === "gpt-6.1-sol")?.serviceTiers, [
+      "default",
+      "priority",
+    ]);
     const key = (yield* p.getResolvedCredentials()).sharedApiToken;
     assert.isString(key);
     yield* p.updatePreferences({ selectedFilterGroup: "premium", routePreference: "meta-api.com" });

@@ -1,3 +1,5 @@
+import { usePrimaryEnvironmentId } from "../../state/environments";
+import { McodeSidebarAccountCard } from "../mcode/McodeSidebarAccountCard";
 import { MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
 import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -304,6 +306,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
 });
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
+  const environmentId = usePrimaryEnvironmentId();
   return (
     <SidebarFooter>
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
@@ -312,6 +315,9 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
+      {environmentId && (
+        <McodeSidebarAccountCard key={environmentId} environmentId={environmentId} />
+      )}
       <SidebarUtilityMenu />
     </SidebarFooter>
   );

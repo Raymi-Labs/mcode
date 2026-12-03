@@ -21,6 +21,7 @@ function select(id: string, label: string, values: readonly string[], current: s
   };
 }
 export function managedModel(model: Model, codex: boolean): CustomModelEntry {
+  const paid = model.serviceTiers?.filter((id) => id === "priority" || id === "ultrafast") ?? [];
   const profile = model.reasoningProfile;
   return {
     slug: model.id,
@@ -38,8 +39,11 @@ export function managedModel(model: Model, codex: boolean): CustomModelEntry {
               ),
             ]
           : []),
-        ...(codex && model.serviceTiers?.length
-          ? [select("serviceTier", "Service tier", model.serviceTiers, null)]
+        ...(codex &&
+        model.apiFormat === "openai_responses" &&
+        model.serviceTiers?.includes("default") &&
+        paid.length
+          ? [select("serviceTier", "Service tier", ["default", ...paid], "default")]
           : []),
       ],
     },

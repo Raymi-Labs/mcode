@@ -29,6 +29,7 @@ import * as Stream from "effect/Stream";
 
 import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
 
+import { guardServiceTiers } from "../mcode/serviceTierGuard.ts";
 import { managedCatalog } from "../mcode/managedCatalog.ts";
 import { buildUnavailableProviderSnapshot } from "./unavailableProviderSnapshot.ts";
 import * as ProviderInstanceRegistryMutator from "./ProviderInstanceRegistryMutator.ts";
@@ -110,6 +111,9 @@ const withLivePresentation = (
   const { snapshot, snapshotForCwd } = instance;
   const wrapped: ProviderInstance = {
     ...instance,
+    ...(instance.instanceId === "meta-codex" && {
+      orchestrationAdapter: guardServiceTiers(instance.orchestrationAdapter, catalog.models ?? []),
+    }),
     get displayName() {
       return current.displayName;
     },

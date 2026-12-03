@@ -3157,6 +3157,7 @@ export const layerWsRpc = (
           sourceControlRepositories.lookupRepository(input),
         [WS_METHODS.sourceControlCloneRepository]: (input) =>
           sourceControlRepositories.cloneRepository(input),
+        [WS_METHODS.mcodePlatformGetBillingSummary]: (input) => mcode.getBillingSummary(input),
         [WS_METHODS.mcodePlatformGetStatus]: () => mcode.getStatus(),
         [WS_METHODS.mcodePlatformLoginPassword]: (input) => mcode.loginPassword(input),
         [WS_METHODS.mcodePlatformVerifyTwoFactor]: (input) => mcode.verifyTwoFactor(input),

@@ -6,7 +6,7 @@ const dir = process.argv[4],
 if (process.argv[2] === "status") {
   const db = new (require("node:sqlite").DatabaseSync)(path.join(dir, "yuanheng-switch.db"));
   db.exec(
-    "CREATE TABLE proxy_config(listen_address,listen_port); CREATE TABLE providers(id,app_type,name,category,settings_config,meta,is_current,PRIMARY KEY(id,app_type))",
+    "CREATE TABLE settings(key PRIMARY KEY,value); CREATE TABLE proxy_config(listen_address,listen_port); CREATE TABLE providers(id,app_type,name,category,settings_config,meta,notes,is_current,PRIMARY KEY(id,app_type))",
   );
   db.close();
 } else {
