@@ -1,3 +1,4 @@
+import { MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
 import * as NodeZlib from "node:zlib";
 
 import { vite as gtCompiler } from "@generaltranslation/compiler";
@@ -275,7 +276,7 @@ function bootstrapTitlePlugin(): Plugin {
         hostedAppChannel: configuredHostedAppChannel,
         development,
       });
-      const title = formatAppDisplayName({ baseName: "T3 Code", stageLabel });
+      const title = formatAppDisplayName({ baseName: MCODE_BRAND.productName, stageLabel });
       return html.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
     },
   };

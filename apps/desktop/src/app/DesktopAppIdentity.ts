@@ -1,3 +1,4 @@
+import { MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -97,6 +98,7 @@ export const make = Effect.gen(function* () {
     );
     yield* electronApp.setAboutPanelOptions({
       applicationName: environment.displayName,
+      copyright: MCODE_BRAND.attributionNotice,
       applicationVersion: environment.appVersion,
       version: Option.getOrElse(commitHash, () => "unknown"),
     });

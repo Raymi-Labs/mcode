@@ -686,6 +686,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
     () =>
       Effect.gen(function* () {
         const realSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+        // Wait for the ACP request so the host has attached its stderr reader before the abort.
         // Google's linux-arm64 build aborts like this on Asahi and Raspberry Pi 5 kernels.
         const spawner = ChildProcessSpawner.make((command) =>
           ChildProcess.isStandardCommand(command) &&
@@ -695,7 +696,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
                   "sh",
                   [
                     "-c",
-                    "echo 'F1111 11:50:12.383176 page-size.cc:19] Check failed: sysconf(_SC_PAGE_SIZE) == kPageSize (16384 vs. 4096) Compile-time page size does not match runtime page size' >&2; kill -ABRT $$",
+                    "read -r initialize; echo 'F1111 11:50:12.383176 page-size.cc:19] Check failed: sysconf(_SC_PAGE_SIZE) == kPageSize (16384 vs. 4096) Compile-time page size does not match runtime page size' >&2; kill -ABRT $$",
                   ],
                   { stdin: "pipe", stdout: "pipe", stderr: "pipe" },
                 ),

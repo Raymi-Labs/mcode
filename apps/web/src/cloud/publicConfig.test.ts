@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
+vi.mock("@t3tools/shared/mcodeBrand", () => ({
+  MCODE_BRAND: { features: { cloudRelayEnabled: true } },
+}));
+
 import { hasCloudPublicConfig } from "./publicConfig.ts";
 
 afterEach(() => {

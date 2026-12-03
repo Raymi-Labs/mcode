@@ -1,3 +1,4 @@
+import { MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   buildEnvironmentCaptureCommand,
@@ -12,6 +13,7 @@ import {
   setWindowsPath,
   WindowsShellEnvironment,
 } from "@t3tools/shared/shell";
+import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -299,10 +301,15 @@ export const expandHomePath = Effect.fn(function* (input: string) {
   return input;
 });
 
+export const configuredHome = Config.String("MCODE_HOME").pipe(
+  Config.orElse(() => Config.String("T3CODE_HOME")),
+  Config.option,
+);
+
 export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
   const { join, resolve } = yield* Path.Path;
   if (!raw || raw.trim().length === 0) {
-    return join(yield* HostProcess.HomeDirectory, ".t3");
+    return join(yield* HostProcess.HomeDirectory, MCODE_BRAND.defaultHomeDirName);
   }
   return resolve(yield* expandHomePath(raw.trim()));
 });

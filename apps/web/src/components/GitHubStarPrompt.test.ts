@@ -64,6 +64,7 @@ function setup({ sent = 0, writable = true, alreadyStarred = false } = {}) {
 
 // A fresh module import stands in for an app reload; storage survives it.
 async function startSession() {
+  vi.stubEnv("VITE_MCODE_GITHUB_REPOSITORY", "example/mcode");
   vi.resetModules();
   const session = await import("./GitHubStarPrompt");
   return {
@@ -178,7 +179,7 @@ describe("recordPromptSent", () => {
     await (await startSession()).send();
     click(add.mock.lastCall?.[0].actionProps);
     await vi.advanceTimersByTimeAsync(0);
-    expect(openExternal).toHaveBeenCalledWith("https://github.com/pingdotgg/t3code");
+    expect(openExternal).toHaveBeenCalledWith("https://github.com/example/mcode");
     expect(update.mock.lastCall?.[1]).not.toMatchObject({
       actionProps: { children: "Open GitHub" },
     });
