@@ -10,10 +10,13 @@ const hostArch = process.arch;
 const hostPlatform = process.platform;
 
 const { values } = NodeUtil.parseArgs({
-  options: { output: { type: "string" }, arch: { type: "string", default: hostArch } },
+  options: {
+    output: { type: "string" },
+    arch: { type: "string", default: hostArch },
+    optional: { type: "boolean", default: false },
+  },
 });
-// Packaging passes --output and must not ship without the helper; dev builds only lose the option.
-const required = values.output !== undefined;
+const required = values.output !== undefined && !values.optional;
 
 if (hostPlatform !== "darwin") {
   if (required) throw new Error("The Apple Speech helper can only be built on macOS.");

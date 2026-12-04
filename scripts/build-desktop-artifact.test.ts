@@ -610,6 +610,31 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     ),
   );
 
+  it.effect("includes the macOS Apple Speech resource only when the helper is bundled", () =>
+    Effect.gen(function* () {
+      for (const appleSpeechBundled of [false, true]) {
+        const config = yield* createBuildConfig(
+          "mac",
+          "zip",
+          "1.2.3",
+          false,
+          false,
+          undefined,
+          undefined,
+          false,
+          undefined,
+          undefined,
+          appleSpeechBundled,
+        );
+        const resources = config.extraResources as Array<{ to: string }>;
+        assert.equal(
+          resources.some((resource) => resource.to === "apple-speech"),
+          appleSpeechBundled,
+        );
+      }
+    }),
+  );
+
   it.effect("unpacks web fonts and device models for macOS differential updates", () =>
     Effect.gen(function* () {
       for (const [platform, target] of [

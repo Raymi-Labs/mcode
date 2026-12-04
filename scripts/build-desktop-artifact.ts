@@ -2544,8 +2544,10 @@ export const stageAppleSpeech = Effect.fn("stageAppleSpeech")(function* (input: 
   readonly arch: typeof BuildArch.Type;
   readonly verbose: boolean;
 }) {
-  if (input.platform !== "mac") return;
+  if (input.platform !== "mac") return false;
+  const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const outputPath = path.join(input.stageResourcesDir, "apple-speech", "t3-apple-speech");
   yield* runCommand(
     ChildProcess.make(
       "node",
@@ -2554,12 +2556,14 @@ export const stageAppleSpeech = Effect.fn("stageAppleSpeech")(function* (input: 
         "--arch",
         input.arch,
         "--output",
-        path.join(input.stageResourcesDir, "apple-speech", "t3-apple-speech"),
+        outputPath,
+        ...(MCODE_BRAND.features.cloudRelayEnabled ? [] : ["--optional"]),
       ],
       { cwd: input.repoRoot },
     ),
     { label: "build macOS Apple Speech helper", verbose: input.verbose },
   );
+  return yield* fs.exists(outputPath);
 });
 
 const generateMacIconSet = Effect.fn("build-desktop-artifact.generateMacIconSet")(function* (
@@ -2881,6 +2885,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   wslRuntimeBundled = false,
   arch?: typeof BuildArch.Type,
   sidecar?: { from: string; to: string },
+  appleSpeechBundled = platform === "mac",
 ) {
   const buildConfig: Record<string, unknown> = {
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
@@ -2923,7 +2928,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       ...(sidecar ? [sidecar] : []),
       ...(platform === "linux" ? LINUX_CAPTURE_EXTRA_RESOURCES : []),
       ...(platform === "linux" ? LINUX_BROWSER_SECRET_EXTRA_RESOURCES : []),
-      ...(platform === "mac" ? MAC_APPLE_SPEECH_EXTRA_RESOURCES : []),
+      ...(platform === "mac" && appleSpeechBundled ? MAC_APPLE_SPEECH_EXTRA_RESOURCES : []),
       ...(platform === "win" ? WINDOWS_SERVER_EXTRA_RESOURCES : []),
       ...(platform === "win" && wslRuntimeBundled ? WSL_RUNTIME_EXTRA_RESOURCES : []),
     ],
@@ -4057,7 +4062,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     arch: options.arch,
     verbose: options.verbose,
   });
-  yield* stageAppleSpeech({
+  const appleSpeechBundled = yield* stageAppleSpeech({
     repoRoot,
     stageResourcesDir,
     platform: options.platform,
@@ -4127,6 +4132,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       bundlesWslRuntime({ platform: options.platform, runtimeArchivePath: options.wslRuntime }),
       options.arch,
       sidecar,
+      appleSpeechBundled,
     ),
     dependencies: stageDependencies,
     devDependencies: {
