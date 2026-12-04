@@ -45,6 +45,7 @@ import {
   resolveMergedStageDependencies,
   resolveBuildOptions,
   stageWslRuntimeArchive,
+  stageYuanhengCore,
   ancestorNodeModulesPaths,
   copyDirectoryPreservingSymlinks,
   LinuxBrowserSecretHostError,
@@ -246,6 +247,55 @@ const makePackagedAppFixture = Effect.fn("test.makePackagedAppFixture")(function
 });
 
 it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
+  it.effect(
+    "stages target-specific sidecars and restricts the home fallback to native builds",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const root = yield* fs.makeTempDirectoryScoped();
+        const stage = (arch: "arm64" | "x64", yuanhengCore?: string) =>
+          stageYuanhengCore({
+            repoRoot: root,
+            stageRoot: root,
+            platform: "mac",
+            arch,
+            yuanhengCore,
+          }).pipe(
+            Effect.provideService(HostProcess.HomeDirectory, root),
+            Effect.provideService(HostProcess.Platform, "darwin"),
+            Effect.provideService(HostProcess.Architecture, "arm64"),
+            Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} }))),
+          );
+        const binary = Buffer.alloc(32);
+        binary.writeUInt32LE(0xfeedfacf);
+        binary.writeUInt32LE(0x0100000c, 4);
+        binary.writeUInt32LE(2, 12);
+        const local = path.join(root, ".mcode", "bin", "yuanheng-core");
+        yield* fs.makeDirectory(path.dirname(local), { recursive: true });
+        yield* fs.writeFile(local, binary);
+        assert.isUndefined(yield* stage("x64"));
+        const staged = yield* stage("arm64");
+        assert.equal(staged?.to, "bin/yuanheng-core");
+        assert.deepStrictEqual(Buffer.from(yield* fs.readFile(staged!.from)), binary);
+        const asset = path.join(root, "assets", "sidecar", "mac-x64", "yuanheng-core");
+        yield* fs.makeDirectory(path.dirname(asset), { recursive: true });
+        yield* fs.writeFile(asset, binary);
+        assert.match((yield* Effect.flip(stage("x64"))).message, /does not match mac-x64/);
+        binary.writeUInt32LE(0x01000007, 4);
+        yield* fs.writeFile(asset, binary);
+        assert.equal((yield* stage("x64"))?.to, "bin/yuanheng-core");
+        assert.match(
+          (yield* Effect.flip(stage("arm64", asset))).message,
+          /does not match mac-arm64/,
+        );
+        assert.match(
+          (yield* Effect.flip(stage("arm64", path.join(root, "missing")))).message,
+          /Missing --yuanheng-core/,
+        );
+      }).pipe(Effect.scoped),
+  );
+
   it.effect("rejects overlapping builds from another process until restoration finishes", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -538,6 +588,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         undefined,
       );
 
+      assert.equal(release.artifactName, "Mcode-${version}-${arch}.${ext}");
       assert.isNull(preview.publish);
       assert.isNull(previewChannel.publish);
       assert.deepStrictEqual(release.publish, [
@@ -642,9 +693,8 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       const stable = yield* appImageName("0.0.37");
       const nightly = yield* appImageName("0.0.38-nightly.20261026.3740");
 
-      assert.notInclude(stable, "${version}");
-      assert.notInclude(nightly, "${version}");
-      assert.notEqual(stable, nightly);
+      assert.equal(stable, "Mcode-${arch}.${ext}");
+      assert.equal(nightly, "Mcode-Nightly-${arch}.${ext}");
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
@@ -1885,6 +1935,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
             verbose: Option.none(),
             mockUpdates: Option.none(),
             mockUpdateServerPort: Option.none(),
+            yuanhengCore: Option.none(),
             wslRuntime: Option.none(),
           }),
         );
@@ -1909,6 +1960,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         verbose: Option.some(false),
         mockUpdates: Option.some(false),
         mockUpdateServerPort: Option.none(),
+        yuanhengCore: Option.none(),
         wslRuntime: Option.none(),
       }).pipe(
         Effect.provide(

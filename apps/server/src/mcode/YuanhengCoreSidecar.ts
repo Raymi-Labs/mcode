@@ -180,11 +180,12 @@ export function createCoreSidecar(
       .split(NodePath.delimiter)
       .filter(Boolean)
       .map((p) => NodePath.join(p, name));
+  const resourcesDir = env.MCODE_RESOURCES_PATH ?? resources;
   const filename = platform === "win32" ? "yuanheng-core.exe" : "yuanheng-core";
   const discover = () =>
     executable([
       env.MCODE_YUANHENG_CORE_BIN,
-      resources && NodePath.join(resources, "bin", filename),
+      resourcesDir && NodePath.join(resourcesDir, "bin", filename),
       NodePath.join(state, "bin", filename),
       NodePath.join(home, ".mcode", "bin", filename),
       ...paths(filename),

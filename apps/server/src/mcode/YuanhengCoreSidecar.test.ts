@@ -61,7 +61,9 @@ const realBinary = process.env.MCODE_TEST_CORE_BIN;
 it.each(["fixture", ...(realBinary ? ["native"] : [])])(
   "configures, reloads, switches routes and reaps the %s child",
   async (kind: string) => {
-    const fake = NodePath.join(root, "core.cjs");
+    const resources = NodePath.join(root, "Resources");
+    await NodeFSP.mkdir(NodePath.join(resources, "bin"), { recursive: true });
+    const fake = NodePath.join(resources, "bin", "yuanheng-core");
     await NodeFSP.writeFile(
       fake,
       `#!${process.execPath}
@@ -71,7 +73,9 @@ ${await NodeFSP.readFile(new URL("./testing/core.fixture.cjs", import.meta.url),
     core = createCoreSidecar(
       root,
       root,
-      { MCODE_YUANHENG_CORE_BIN: kind === "native" ? realBinary : fake },
+      kind === "native"
+        ? { MCODE_YUANHENG_CORE_BIN: realBinary }
+        : { MCODE_RESOURCES_PATH: resources },
       "darwin",
       globalThis.fetch,
     );

@@ -189,6 +189,7 @@ interface BuildCliInput {
   readonly verbose: Option.Option<boolean>;
   readonly mockUpdates: Option.Option<boolean>;
   readonly mockUpdateServerPort: Option.Option<number>;
+  readonly yuanhengCore: Option.Option<string>;
   readonly wslRuntime: Option.Option<string>;
 }
 
@@ -960,6 +961,7 @@ interface ResolvedBuildOptions {
   readonly verbose: boolean;
   readonly mockUpdates: boolean;
   readonly mockUpdateServerPort: number | undefined;
+  readonly yuanhengCore: string | undefined;
   readonly wslRuntime: string | undefined;
 }
 
@@ -1766,6 +1768,7 @@ export const resolveBuildOptions = Effect.fn("resolveBuildOptions")(function* (
     verbose,
     mockUpdates,
     mockUpdateServerPort,
+    yuanhengCore: Option.getOrUndefined(input.yuanhengCore),
     wslRuntime,
   } satisfies ResolvedBuildOptions;
 });
@@ -2818,12 +2821,13 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     | undefined,
   wslRuntimeBundled = false,
   arch?: typeof BuildArch.Type,
+  sidecar?: { from: string; to: string },
 ) {
   const buildConfig: Record<string, unknown> = {
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,
     productName: resolveDesktopProductName(version),
-    artifactName: "T3-Code-${version}-${arch}.${ext}",
+    artifactName: `${MCODE_BRAND.productName}-\${version}-\${arch}.\${ext}`,
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
     // runAsNode stays on: the app starts its server, helpers and the `t3` shim by running this
     // binary as Node, and that mode still accepts inspector flags.
@@ -2857,6 +2861,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         }),
     extraResources: [
       ...DESKTOP_EXTRA_RESOURCES,
+      ...(sidecar ? [sidecar] : []),
       ...(platform === "linux" ? LINUX_CAPTURE_EXTRA_RESOURCES : []),
       ...(platform === "linux" ? LINUX_BROWSER_SECRET_EXTRA_RESOURCES : []),
       ...(platform === "mac" ? MAC_APPLE_SPEECH_EXTRA_RESOURCES : []),
@@ -2988,8 +2993,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     // electron-updater replaces an installed AppImage in place only when its name has no x.y.z version.
     if (buildConfig.publish) {
       buildConfig.appImage = {
-        artifactName:
-          updateChannel === "nightly" ? "T3-Code-Nightly-${arch}.${ext}" : "T3-Code-${arch}.${ext}",
+        artifactName: `${MCODE_BRAND.productName}${updateChannel === "nightly" ? "-Nightly" : ""}-\${arch}.\${ext}`,
       };
     }
     buildConfig.deb = {
@@ -3669,6 +3673,103 @@ export const validateLinuxPackagedPayload = Effect.fn(
   );
 });
 
+class YuanhengCoreBuildError extends Schema.TaggedError<YuanhengCoreBuildError>()(
+  "YuanhengCoreBuildError",
+  { message: Schema.String },
+) {}
+
+function matchesSidecarTarget(
+  bytes: Uint8Array,
+  platform: typeof BuildPlatform.Type,
+  arch: typeof BuildArch.Type,
+) {
+  const data = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (data.length < 32) return false;
+  if (platform === "mac") {
+    const cpu = arch === "arm64" ? 0x0100000c : 0x01000007;
+    if (data.readUInt32LE() === 0xfeedfacf) {
+      return arch !== "universal" && data.readUInt32LE(4) === cpu && data.readUInt32LE(12) === 2;
+    }
+    const magic = data.readUInt32BE();
+    if (magic !== 0xcafebabe && magic !== 0xcafebabf) return false;
+    const stride = magic === 0xcafebabe ? 20 : 32;
+    const count = data.readUInt32BE(4);
+    if (8 + count * stride > data.length) return false;
+    const cpus = new Set<number>();
+    for (let i = 0; i < count; i++) cpus.add(data.readUInt32BE(8 + i * stride));
+    return arch === "universal" ? cpus.has(0x0100000c) && cpus.has(0x01000007) : cpus.has(cpu);
+  }
+  if (arch === "universal") return false;
+  if (platform === "linux") {
+    return (
+      data.readUInt32BE() === 0x7f454c46 &&
+      data[4] === 2 &&
+      data[5] === 1 &&
+      data.readUInt16LE(18) === (arch === "arm64" ? 183 : 62)
+    );
+  }
+  if (data.readUInt16LE() !== 0x5a4d || data.length < 64) return false;
+  const pe = data.readUInt32LE(60);
+  return (
+    pe + 6 <= data.length &&
+    data.readUInt32LE(pe) === 0x4550 &&
+    data.readUInt16LE(pe + 4) === (arch === "arm64" ? 0xaa64 : 0x8664)
+  );
+}
+
+export const stageYuanhengCore = Effect.fn("stageYuanhengCore")(function* (input: {
+  repoRoot: string;
+  stageRoot: string;
+  platform: typeof BuildPlatform.Type;
+  arch: typeof BuildArch.Type;
+  yuanhengCore?: string | undefined;
+}) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const name = input.platform === "win" ? "yuanheng-core.exe" : "yuanheng-core";
+  const target = `${input.platform}-${input.arch}`;
+  const configured = yield* Config.String("MCODE_YUANHENG_CORE_BIN").pipe(Config.option);
+  const hostMatches =
+    detectHostBuildPlatform(yield* HostProcess.Platform) === input.platform &&
+    (yield* HostProcess.Architecture) === input.arch;
+  const candidates =
+    input.yuanhengCore !== undefined
+      ? [input.yuanhengCore]
+      : [
+          ...Option.toArray(configured),
+          path.join(input.repoRoot, "assets", "sidecar", target, name),
+          ...(hostMatches
+            ? [path.join(yield* HostProcess.HomeDirectory, ".mcode", "bin", name)]
+            : []),
+        ];
+  for (const candidate of candidates) {
+    if (!(yield* fs.exists(candidate))) continue;
+    if ((yield* fs.stat(candidate)).type !== "File") {
+      return yield* new YuanhengCoreBuildError({
+        message: `Expected a regular yuanheng-core file at ${candidate}`,
+      });
+    }
+    const bytes = yield* fs.readFile(candidate);
+    if (!matchesSidecarTarget(bytes, input.platform, input.arch)) {
+      return yield* new YuanhengCoreBuildError({
+        message: `yuanheng-core at ${candidate} does not match ${target}`,
+      });
+    }
+    const from = path.join(input.stageRoot, name);
+    yield* fs.writeFile(from, bytes);
+    yield* fs.chmod(from, 0o755);
+    yield* Effect.log(`[desktop-artifact] Staged ${candidate} for ${target}.`);
+    return { from, to: `bin/${name}` };
+  }
+  if (input.yuanhengCore !== undefined) {
+    return yield* new YuanhengCoreBuildError({
+      message: `Missing --yuanheng-core file: ${input.yuanhengCore}`,
+    });
+  }
+  yield* Effect.log(`[desktop-artifact] No yuanheng-core for ${target}; using direct mode.`);
+  return undefined;
+});
+
 const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(function* (
   options: ResolvedBuildOptions,
 ) {
@@ -3754,6 +3855,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     prefix: `t3code-desktop-${options.platform}-stage-`,
   });
 
+  const sidecar = yield* stageYuanhengCore({ ...options, repoRoot, stageRoot });
   const stageAppDir = path.join(stageRoot, "app");
   const stageResourcesDir = path.join(stageAppDir, "apps/desktop/resources");
   const distDirs = {
@@ -4000,6 +4102,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
         : undefined,
       bundlesWslRuntime({ platform: options.platform, runtimeArchivePath: options.wslRuntime }),
       options.arch,
+      sidecar,
     ),
     dependencies: stageDependencies,
     devDependencies: {
@@ -4299,6 +4402,12 @@ const buildDesktopArtifactCli = Command.make("build-desktop-artifact", {
   mockUpdateServerPort: Flag.Int("mock-update-server-port").pipe(
     Flag.withSchema(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 65535 }))),
     Flag.withDescription("Mock update server port (env: T3CODE_DESKTOP_MOCK_UPDATE_SERVER_PORT)."),
+    Flag.optional,
+  ),
+  yuanhengCore: Flag.String("yuanheng-core").pipe(
+    Flag.withDescription(
+      "Path to the target yuanheng-core executable (env: MCODE_YUANHENG_CORE_BIN).",
+    ),
     Flag.optional,
   ),
   wslRuntime: Flag.String("wsl-runtime").pipe(
