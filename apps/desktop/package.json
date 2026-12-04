@@ -1,6 +1,6 @@
 {
   "name": "@t3tools/desktop",
-  "version": "0.1.13",
+  "version": "0.1.0",
   "private": true,
   "description": "Mcode desktop client for coding agents",
   "type": "module",

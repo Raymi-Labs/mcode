@@ -30,6 +30,8 @@ import {
   parseWslRuntimeArchiveMembers,
   readWorkspaceConfig,
   createBuildConfig,
+  stageMacSigning,
+  createBuilderEnvironment,
   DESKTOP_FILE_EXCLUSIONS,
   InvalidMacPasskeyRpDomainError,
   InvalidMacPasskeyPublishableKeyError,
@@ -1667,6 +1669,90 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         ),
       ),
     ),
+  );
+
+  it.effect("stages standard Developer ID signing without a passkey profile", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const dir = yield* fs.makeTempDirectoryScoped();
+      const credentials = {
+        APPLE_ID: "release@example.com",
+        APPLE_TEAM_ID: "ABC1234567",
+        APPLE_PASSWORD: "fallback",
+      };
+      const signing = yield* stageMacSigning(dir, dir, credentials);
+      const config = yield* createBuildConfig(
+        "mac",
+        "dmg",
+        "0.1.0",
+        true,
+        false,
+        undefined,
+        signing,
+      );
+      const plist = NodePath.join(dir, "entitlements.mac.plist");
+      assert.include(config.mac as object, {
+        hardenedRuntime: true,
+        notarize: true,
+        entitlements: plist,
+        entitlementsInherit: plist,
+      });
+      assert.notProperty(config.mac, "provisioningProfile");
+      const xml = yield* fs.readFileString(plist);
+      for (const key of [
+        "allow-jit",
+        "allow-unsigned-executable-memory",
+        "disable-library-validation",
+      ]) {
+        assert.match(xml, new RegExp(`<key>com\\.apple\\.security\\.cs\\.${key}</key>\\s*<true/>`));
+      }
+      assert.notInclude(xml, "com.apple.developer.associated-domains");
+      assert.equal(
+        createBuilderEnvironment("mac", true, credentials).APPLE_APP_SPECIFIC_PASSWORD,
+        "fallback",
+      );
+      assert.equal(
+        createBuilderEnvironment("mac", true, {
+          ...credentials,
+          APPLE_APP_SPECIFIC_PASSWORD: "preferred",
+        }).APPLE_APP_SPECIFIC_PASSWORD,
+        "preferred",
+      );
+    }),
+  );
+
+  it.effect("names Mcode release installers for each target architecture", () =>
+    Effect.gen(function* () {
+      for (const [platform, target, arch, ext, expected] of [
+        ["mac", "dmg", "arm64", "dmg", "Mcode-0.1.0-arm64.dmg"],
+        ["mac", "dmg", "x64", "dmg", "Mcode-0.1.0-x64.dmg"],
+        ["win", "nsis", "x64", "exe", "Mcode-0.1.0-x64.exe"],
+      ] as const) {
+        const version = "0.1.0";
+        const config = yield* createBuildConfig(
+          platform,
+          target,
+          version,
+          false,
+          false,
+          undefined,
+          undefined,
+          false,
+          arch,
+        );
+        const pattern =
+          (config[target] as { artifactName?: string }).artifactName ??
+          (config[platform] as { artifactName?: string }).artifactName ??
+          config.artifactName;
+        assert.equal(
+          (pattern as string)
+            .replace("${version}", version)
+            .replace("${arch}", arch)
+            .replace("${ext}", ext),
+          expected,
+        );
+      }
+    }),
   );
 
   it("derives macOS passkey signing configuration from the Clerk publishable key", () => {
