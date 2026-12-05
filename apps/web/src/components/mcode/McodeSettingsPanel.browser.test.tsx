@@ -1,3 +1,4 @@
+import "~/index.css";
 import { deriveProviderInstanceEntries } from "../../providerInstances";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { page } from "vite-plus/test/browser";
@@ -19,6 +20,18 @@ import { act, fakeTimers, render } from "../../../test/render";
 import { ensureLocalApi } from "../../localApi";
 import { mcode } from "../../state/mcode";
 import { McodeSettingsPanel } from "./McodeSettingsPanel";
+import { McodeAuthDialogHost } from "./McodeAuthDialog";
+
+vi.mock(import("../../state/environments"), async (original) => ({
+  ...(await original()),
+  usePrimaryEnvironmentId: (() => null) as never,
+  usePrimaryEnvironment: (() => null) as never,
+  useEnvironments: (() => ({
+    environments: [],
+    isReady: true,
+    presentationById: new Map(),
+  })) as never,
+}));
 
 const environmentId = EnvironmentId.make("mcode-test");
 const signedOut: McodePlatformStatus = {
@@ -49,6 +62,7 @@ const connected = {
   displayName: "Test account",
   balanceDisplay: { amount: 12, symbol: "$", rawQuota: 12 },
 };
+const pendingTwoFactor = { ...signedOut, requiresTwoFactor: true };
 
 function setup() {
   const registry = AtomRegistry.make();
@@ -57,8 +71,10 @@ function setup() {
     mcode.getBillingSummary,
     mcode.getStatus,
     mcode.loginPassword,
+    mcode.verifyTwoFactor,
     mcode.logout,
     mcode.refresh,
+    mcode.repairToken,
     mcode.updatePreferences,
   ])
     vi.spyOn(command, "permissionAtom").mockReturnValue(allowed);
@@ -80,6 +96,7 @@ function setup() {
     apply,
     ui: (
       <RegistryContext.Provider value={registry}>
+        <McodeAuthDialogHost />
         <McodeSettingsPanel environmentId={environmentId} />
       </RegistryContext.Provider>
     ),
@@ -91,7 +108,7 @@ it("signs in with a password and second factor, repairs the token, changes routi
   const { ui, apply, registry } = fixture;
   const login = vi
     .spyOn(mcode.loginPassword, "run")
-    .mockImplementation(() => apply({ ...signedOut, requiresTwoFactor: true }));
+    .mockImplementation(() => apply(pendingTwoFactor));
   const verify = vi.spyOn(mcode.verifyTwoFactor, "run").mockImplementation(() => apply(connected));
   vi.spyOn(mcode.repairToken, "run").mockImplementation(() =>
     apply({ ...connected, sharedTokenStatus: { ...connected.sharedTokenStatus, state: "ready" } }),
@@ -102,19 +119,20 @@ it("signs in with a password and second factor, repairs the token, changes routi
   );
   vi.spyOn(mcode.logout, "run").mockImplementation(() => apply(signedOut));
   await using screen = await render(ui);
-  await screen.getByLabelText("Username").fill("sample");
-  await screen.getByLabelText("Password", { exact: true }).fill("sample-password");
-  await screen.getByRole("button", { name: "Show password" }).click();
+  await screen.getByRole("button", { name: "Sign in to Mcode" }).click();
+  await page.getByLabelText("Username").fill("sample");
+  await page.getByLabelText("Password", { exact: true }).fill("sample-password");
+  await page.getByRole("button", { name: "Show password" }).click();
   await expect
-    .element(screen.getByLabelText("Password", { exact: true }))
+    .element(page.getByLabelText("Password", { exact: true }))
     .toHaveAttribute("type", "text");
-  await screen.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   expect(login).toHaveBeenCalledWith(registry, {
     environmentId,
     input: { username: "sample", password: "sample-password" },
   });
-  await screen.getByLabelText("Two-factor code").fill("123456");
-  await screen.getByRole("button", { name: "Verify code" }).click();
+  await page.getByLabelText("Two-factor code").fill("123456");
+  await page.getByRole("button", { name: "Verify code" }).click();
   expect(verify).toHaveBeenCalledWith(registry, { environmentId, input: { code: "123456" } });
   await expect.element(screen.getByText("Test account")).toBeVisible();
   await expect
@@ -124,7 +142,8 @@ it("signs in with a password and second factor, repairs the token, changes routi
     .element(screen.getByRole("button", { name: "Open provider setup" }).first())
     .toBeVisible();
   await screen.getByRole("button", { name: "Repair token" }).click();
-  await expect.element(screen.getByText(/Unified token/)).toHaveTextContent("Unified token Ready");
+  await expect.element(screen.getByText("Unified token", { exact: true })).toBeVisible();
+  await expect.element(screen.getByText("Ready", { exact: true })).toBeVisible();
   await screen.getByRole("button", { name: "Refresh model catalog" }).click();
   expect(refresh).toHaveBeenCalledWith(registry, { environmentId, input: { forcePricing: true } });
   const filter = screen.getByRole("combobox", { name: "Catalog group filter" });
@@ -132,11 +151,28 @@ it("signs in with a password and second factor, repairs the token, changes routi
   expect(registry.get(mcode.statusAtom(environmentId))?.selectedFilterGroup).toBe("basic");
   for (const name of ["Direct", "meta-api.vip"]) {
     const choice = screen.getByRole("button", { name, exact: true });
+    await expect.element(choice).not.toHaveAttribute("data-pressed");
     await choice.click();
     await expect.element(choice).toHaveAttribute("aria-pressed", "true");
+    await expect.element(choice).toHaveAttribute("data-pressed", "");
   }
   await screen.getByRole("button", { name: "Sign out" }).click();
-  await expect.element(screen.getByLabelText("Username")).toBeVisible();
+  const settingsSignIn = screen.getByRole("button", { name: "Sign in to Mcode" });
+  await expect.element(settingsSignIn).toBeVisible();
+  await settingsSignIn.click();
+  await expect.element(page.getByLabelText("Username")).toBeVisible();
+  await page.getByRole("button", { name: "Maybe later" }).click();
+});
+
+it("offers to continue a pending two-factor verification from the account section", async () => {
+  using fixture = setup();
+  vi.mocked(mcode.getStatus.run).mockImplementation(() => fixture.apply(pendingTwoFactor));
+  await using screen = await render(fixture.ui);
+
+  await screen.getByRole("button", { name: "Continue verification" }).click();
+  await expect.element(page.getByRole("dialog", { name: "Two-factor verification" })).toBeVisible();
+  await expect.element(page.getByLabelText("Two-factor code")).toBeEnabled();
+  await page.getByRole("button", { name: "Maybe later" }).click();
 });
 
 it("opens browser authorization, shows its code and polls until connected", async () => {
@@ -158,8 +194,9 @@ it("opens browser authorization, shows its code and polls until connected", asyn
     );
   await using screen = await render(ui);
   using _timers = fakeTimers();
-  await screen.getByRole("button", { name: "Sign in with Google" }).click();
-  await expect.element(screen.getByText("A1B2")).toBeVisible();
+  await screen.getByRole("button", { name: "Sign in to Mcode" }).click();
+  await page.getByRole("button", { name: "Sign in with Google" }).click();
+  await expect.element(page.getByText("A1B2")).toBeVisible();
   expect(opened).toHaveBeenCalledWith(attempt.authorizationUrl);
   await act(() => vi.advanceTimersByTimeAsync(3000));
   expect(poll).toHaveBeenCalledWith(registry, { environmentId, input: { attemptId: "attempt" } });
@@ -185,16 +222,17 @@ it("cancels a browser attempt and offers another login when a later code expires
     .mockReturnValue(Effect.succeed({ state: "expired" }));
   await using screen = await render(ui);
   using _timers = fakeTimers();
-  const signIn = screen.getByRole("button", { name: "Sign in with GitHub" });
+  await screen.getByRole("button", { name: "Sign in to Mcode" }).click();
+  const signIn = page.getByRole("button", { name: "Sign in with GitHub" });
   await signIn.click();
-  await screen.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
   expect(cancel).toHaveBeenCalledWith(registry, { environmentId, input: { attemptId: "attempt" } });
   await act(() => vi.advanceTimersByTimeAsync(3000));
   expect(poll).not.toHaveBeenCalled();
   await signIn.click();
   await act(() => vi.advanceTimersByTimeAsync(3000));
   await expect
-    .element(screen.getByRole("alert"))
+    .element(page.getByRole("alert"))
     .toHaveTextContent("Browser sign-in expired. Try again.");
   await expect.element(signIn).toBeVisible();
 });

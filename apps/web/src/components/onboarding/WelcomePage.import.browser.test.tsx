@@ -482,16 +482,19 @@ it("finishes setup without landing when the imported project never reaches the c
   );
 });
 
-it("waits for a ready agent to start, and Start without an agent still finishes setup", async () => {
+it("allows setup to finish without a ready agent", async () => {
   using _now = setup();
   appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, []);
   await using _screen = await mountWelcome();
-  expect(button("Start").disabled).toBe(true);
+  expect(button("Start").disabled).toBe(false);
+  expect(pageText()).toContain(
+    "You can sign in to your Mcode account after entering to unlock models.",
+  );
   // With no agent turned on there is no history to look through.
   expect(pageText()).not.toContain("Find my projects");
   expect(state.scan).not.toHaveBeenCalled();
 
-  await click("Start without an agent");
+  await click("Start");
   await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
   expect(state.createProject).not.toHaveBeenCalled();
 });
@@ -689,7 +692,7 @@ it("keeps saved picks when Start comes before the project list loads", async () 
   expect(localStorage.getItem(welcomeImportSelectionKey(primaryId))).toBe(saved);
 });
 
-it("offers Update for a signed-in agent whose version is broken, and keeps Start off", async () => {
+it("offers Update for a signed-in agent whose version is broken and still lets setup finish", async () => {
   using _now = setup();
   appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
     {
@@ -708,7 +711,9 @@ it("offers Update for a signed-in agent whose version is broken, and keeps Start
     (element) => element.textContent?.trim() === "Update",
   );
   expect(update?.getAttribute("href")).toContain("/settings/providers");
-  expect(button("Import 2 projects and start").disabled).toBe(true);
+  expect(button("Import 2 projects and start").disabled).toBe(false);
+  await click("Import 2 projects and start");
+  await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
 });
 
 it("checks an agent again once its install command finishes in the setup terminal", async () => {

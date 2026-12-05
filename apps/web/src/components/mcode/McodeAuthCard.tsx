@@ -1,293 +1,223 @@
-import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { useAtomValue } from "@effect/atom-react";
 import { ProviderInstanceId, type EnvironmentId } from "@t3tools/contracts";
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { useNavigate } from "@tanstack/react-router";
-import { T, useGT } from "gt-react";
-import { useContext, useEffect, useEffectEvent, useState, type ReactNode } from "react";
+import { T, part, plural, useGT } from "gt-react";
+import { useState } from "react";
 import { isWebUrl } from "../../browser/webUrl";
 import { ensureLocalApi } from "../../localApi";
 import { mcode } from "../../state/mcode";
-import { formatEnvironmentQueryError } from "../../state/query";
 import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-
+import { Button, InlineButton } from "../ui/button";
+import { SettingsRow, SettingsSection } from "../settings/settingsLayout";
+import { T3AppIcon } from "../T3AppIcon";
+import { openMcodeAuthDialog } from "./McodeAuthDialog";
+import { useMcodeStatus } from "./useMcodeStatus";
 import { usePlatformCommand } from "./usePlatformCommand";
-
-function McodeSignIn({
-  environmentId,
-  twoFactor,
-}: {
-  environmentId: EnvironmentId;
-  twoFactor: boolean;
-}) {
-  const gt = useGT();
-  const { run, busy, error, setError } = usePlatformCommand(environmentId);
-  const allowed = useAtomValue(mcode.loginPassword.permissionAtom(environmentId));
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [visible, setVisible] = useState(false);
-  const [code, setCode] = useState("");
-  const [providers, setProviders] = useState<readonly ("github" | "google")[]>([]);
-  const [attempt, setAttempt] = useState<{
-    attemptId: string;
-    displayCode: string;
-    authorizationUrl: string;
-  } | null>(null);
-  const registry = useContext(RegistryContext);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- loads the browser methods offered by this environment.
-  useEffect(() => {
-    const controller = new AbortController();
-    if (allowed)
-      void runAtomCommand(
-        registry,
-        mcode.getBrowserAuthProviders,
-        { environmentId, input: {} },
-        { signal: controller.signal, reportFailure: false },
-      ).then((result) => {
-        if (!controller.signal.aborted && result._tag === "Success") setProviders(result.value);
-      });
-    return () => controller.abort();
-  }, [allowed, environmentId, registry]);
-  const poll = useEffectEvent(async (attemptId: string, signal: AbortSignal) => {
-    const result = await runAtomCommand(
-      registry,
-      mcode.pollBrowserLogin,
-      { environmentId, input: { attemptId } },
-      { reportFailure: false },
-    );
-    if (signal.aborted) return false;
-    if (result._tag === "Failure") setError(formatEnvironmentQueryError(result.cause));
-    else if (result.value.state !== "pending") {
-      setAttempt(null);
-      setError(result.value.state === "expired" ? gt`Browser sign-in expired. Try again.` : null);
-      return false;
-    }
-    return true;
-  });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- polls a single browser authorization attempt until completion or unmount.
-  useEffect(() => {
-    if (!attempt || !allowed) return;
-    const controller = new AbortController();
-    const tick = async () => {
-      if (await poll(attempt.attemptId, controller.signal)) timer = window.setTimeout(tick, 3000);
-    };
-    let timer = window.setTimeout(tick, 3000);
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [attempt, allowed]);
-  const open = (url: string) =>
-    isWebUrl(url)
-      ? ensureLocalApi()
-          .shell.openExternal(url)
-          .catch(() => setError(gt`Unable to open link.`))
-      : setError(gt`Unable to open link.`);
-  return (
-    <fieldset disabled={!allowed || busy} className="grid max-w-md gap-3">
-      {attempt ? (
-        <>
-          <span>
-            {gt`Verification code`} <strong>{attempt.displayCode}</strong>
-          </span>
-          <Button onClick={() => void open(attempt.authorizationUrl)}>
-            <T>Open sign-in page</T>
-          </Button>
-          <Button
-            variant="outline"
-            onClick={async () => {
-              if ((await run(mcode.cancelBrowserLogin, { attemptId: attempt.attemptId })) !== null)
-                setAttempt(null);
-            }}
-          >
-            <T>Cancel</T>
-          </Button>
-        </>
-      ) : (
-        <form
-          className="grid gap-3"
-          onSubmit={async (event) => {
-            event.preventDefault();
-            if (twoFactor) await run(mcode.verifyTwoFactor, { code: code.trim() });
-            else if (await run(mcode.loginPassword, { username: username.trim(), password }))
-              setPassword("");
-          }}
-        >
-          {twoFactor ? (
-            <label>
-              <T>Two-factor code</T>
-              <Input
-                required
-                autoComplete="one-time-code"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-              />
-            </label>
-          ) : (
-            <>
-              <label>
-                <T>Username</T>
-                <Input
-                  required
-                  autoComplete="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                />
-              </label>
-              <label>
-                <T>Password</T>
-                <Input
-                  required
-                  type={visible ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </label>
-              <Button type="button" variant="ghost-muted" onClick={() => setVisible(!visible)}>
-                {visible ? gt`Hide password` : gt`Show password`}
-              </Button>
-            </>
-          )}
-          <Button type="submit">{twoFactor ? gt`Verify code` : gt`Sign in`}</Button>
-          {twoFactor ? (
-            <Button type="button" variant="outline" onClick={() => void run(mcode.logout, {})}>
-              <T>Back</T>
-            </Button>
-          ) : (
-            providers.map((provider) => (
-              <Button
-                key={provider}
-                type="button"
-                variant="outline"
-                onClick={async () => {
-                  const started = await run(mcode.startBrowserLogin, { provider });
-                  if (started) {
-                    setAttempt(started);
-                    await open(started.authorizationUrl);
-                  }
-                }}
-              >
-                {provider === "github" ? gt`Sign in with GitHub` : gt`Sign in with Google`}
-              </Button>
-            ))
-          )}
-        </form>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </fieldset>
-  );
-}
 
 export function McodeAuthCard({
   environmentId,
   children,
 }: {
   environmentId: EnvironmentId;
-  children?: ReactNode;
+  children?: React.ReactNode;
 }) {
   const gt = useGT();
   const navigate = useNavigate();
-  const { run, busy, error } = usePlatformCommand(environmentId);
-  const status = useAtomValue(mcode.statusAtom(environmentId));
+  const status = useMcodeStatus(environmentId);
   const readable = useAtomValue(mcode.getStatus.permissionAtom(environmentId));
-  const manageable = useAtomValue(mcode.logout.permissionAtom(environmentId));
-  const load = useEffectEvent(() => {
-    void run(mcode.getStatus, {});
-  });
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the remote account when its environment becomes available.
-  useEffect(() => {
-    if (readable) load();
-  }, [readable]);
-  if (!readable)
-    return (
-      <p>
-        <T>Account details are unavailable for this connection.</T>
-      </p>
-    );
-  const cli = status?.runtime.managedInstances;
+  const repairAllowed = useAtomValue(mcode.repairToken.permissionAtom(environmentId));
+  const canLogout = useAtomValue(mcode.logout.permissionAtom(environmentId));
+  const { run, busy, error } = usePlatformCommand(environmentId);
+  const [linkError, setLinkError] = useState<string | null>(null);
+
+  const openWebsite = (url: string) => {
+    if (!isWebUrl(url)) {
+      setLinkError(gt`Unable to open link.`);
+      return;
+    }
+    void ensureLocalApi()
+      .shell.openExternal(url)
+      .catch(() => setLinkError(gt`Unable to open link.`));
+  };
+
   return (
-    <section className="grid gap-3 py-4 text-sm">
-      <h2 className="text-base font-semibold">
-        <T>Mcode Platform</T>
-      </h2>
-      {status?.connected && cli ? (
-        <>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge>{status.displayName || status.username}</Badge>
-            {status.balanceDisplay && (
-              <span>
-                {gt`Balance`} {status.balanceDisplay.symbol}
-                {status.balanceDisplay.amount}
-              </span>
-            )}
-            <span>
-              {gt`Unlocked models`} {status.models.length}
-            </span>
-            <Badge variant="outline">
-              {status.runtime.effectiveGatewayMode === "sidecar"
-                ? gt`yuanheng-core Sidecar`
-                : gt`Direct`}
-            </Badge>
-            {status.runtime.activeRoute}
-          </div>
-          <div>
-            {gt`Unified token`}{" "}
-            {status.sharedTokenStatus.state === "ready"
-              ? gt`Ready`
-              : status.sharedTokenStatus.state === "missing"
-                ? gt`Missing`
-                : gt`Invalid`}
-            {status.sharedTokenStatus.state !== "ready" && (
+    <>
+      <SettingsSection
+        title={gt`Mcode Platform`}
+        icon={<T3AppIcon className="size-4 rounded-sm" />}
+      >
+        {!readable ? (
+          <SettingsRow
+            title={gt`Account details unavailable`}
+            description={gt`Account details are unavailable for this connection.`}
+          />
+        ) : status === null ? (
+          <SettingsRow
+            title={gt`Loading Mcode account`}
+            description={gt`Your Mcode account status is loading.`}
+            control={
               <Button
-                disabled={busy || !manageable}
-                onClick={() => void run(mcode.repairToken, {})}
+                size="sm"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void run(mcode.getStatus, {})}
               >
-                <T>Repair token</T>
+                {busy ? <T>Loading…</T> : <T>Retry</T>}
               </Button>
+            }
+          />
+        ) : !status.connected ? (
+          <>
+            <SettingsRow
+              title={status.requiresTwoFactor ? gt`Two-factor verification` : gt`Sign in to Mcode`}
+              description={
+                status.requiresTwoFactor
+                  ? gt`Continue the pending two-factor verification to finish signing in.`
+                  : gt`Use your Meta API account and balance to unlock all platform models.`
+              }
+              control={
+                <Button size="sm" onClick={() => openMcodeAuthDialog(environmentId)}>
+                  {status.requiresTwoFactor ? (
+                    <T>Continue verification</T>
+                  ) : (
+                    <T>Sign in to Mcode</T>
+                  )}
+                </Button>
+              }
+            />
+            {isWebUrl(status.websiteUrl) && (
+              <SettingsRow
+                title={gt`Create an account`}
+                description={gt`Sign up for a Mcode account on the official website.`}
+                control={
+                  <InlineButton onClick={() => openWebsite(status.websiteUrl)}>
+                    <T>Sign up</T>
+                  </InlineButton>
+                }
+              />
             )}
-          </div>
-          {(["claude", "codex"] as const).map((host) => {
-            const installed = host === "claude" ? cli.claudeCliInstalled : cli.codexCliInstalled;
-            return (
-              <div key={host} className="flex items-center gap-2">
-                {host === "claude" ? gt`Claude Code` : gt`Codex CLI`}{" "}
-                {installed ? (
-                  gt`Installed`
-                ) : (
+          </>
+        ) : (
+          <>
+            <SettingsRow
+              title={status.displayName || status.username || gt`Mcode account`}
+              description={status.displayName && status.username ? status.username : undefined}
+              control={
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  {status.balanceDisplay ? (
+                    <Badge variant="outline">
+                      {gt`Balance`} {status.balanceDisplay.symbol}
+                      {status.balanceDisplay.amount}
+                    </Badge>
+                  ) : null}
+                  <Badge variant="outline">
+                    {gt`${plural(
+                      { count: status.models.length },
+                      {
+                        one: part`${{ count: status.models.length }} model unlocked`,
+                        other: part`${{ count: status.models.length }} models unlocked`,
+                      },
+                    )}`}
+                  </Badge>
+                  <Badge>
+                    {status.runtime.effectiveGatewayMode === "sidecar"
+                      ? gt`yuanheng-core Sidecar`
+                      : gt`Direct`}
+                  </Badge>
+                  {status.runtime.activeRoute ? (
+                    <span className="text-xs text-muted-foreground">
+                      {status.runtime.activeRoute}
+                    </span>
+                  ) : null}
+                </div>
+              }
+            />
+            <SettingsRow
+              title={gt`Unified token`}
+              description={gt`Shared token used by the managed Claude Code and Codex CLI providers.`}
+              status={
+                <Badge variant={status.sharedTokenStatus.state === "ready" ? "outline" : "warning"}>
+                  {status.sharedTokenStatus.state === "ready"
+                    ? gt`Ready`
+                    : status.sharedTokenStatus.state === "missing"
+                      ? gt`Missing`
+                      : gt`Invalid`}
+                </Badge>
+              }
+              control={
+                status.sharedTokenStatus.state === "ready" ? undefined : (
                   <Button
+                    size="sm"
                     variant="outline"
-                    onClick={() =>
-                      void navigate({
-                        to: "/settings/providers",
-                        search: {
-                          environmentId,
-                          instanceId: ProviderInstanceId.make("meta-" + host),
-                        },
-                      })
-                    }
+                    disabled={busy || !repairAllowed}
+                    onClick={() => void run(mcode.repairToken, {})}
                   >
-                    <T>Open provider setup</T>
+                    <T>Repair token</T>
                   </Button>
-                )}
-              </div>
-            );
-          })}
-          {children}
-        </>
-      ) : status ? (
-        <McodeSignIn environmentId={environmentId} twoFactor={status.requiresTwoFactor} />
-      ) : busy ? (
-        <p>
-          <T>Loading…</T>
-        </p>
-      ) : (
-        <Button onClick={() => void run(mcode.getStatus, {})}>
-          <T>Retry</T>
-        </Button>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </section>
+                )
+              }
+            />
+            {(["claude", "codex"] as const).map((host) => {
+              const installed =
+                host === "claude"
+                  ? status.runtime.managedInstances.claudeCliInstalled
+                  : status.runtime.managedInstances.codexCliInstalled;
+              const providerName = host === "claude" ? gt`Claude Code` : gt`Codex CLI`;
+              return (
+                <SettingsRow
+                  key={host}
+                  title={providerName}
+                  description={
+                    installed
+                      ? gt`The managed CLI is installed.`
+                      : gt`Install and configure the managed CLI for this account.`
+                  }
+                  status={
+                    <Badge variant="outline">{installed ? gt`Installed` : gt`Not installed`}</Badge>
+                  }
+                  control={
+                    installed ? undefined : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          void navigate({
+                            to: "/settings/providers",
+                            search: {
+                              environmentId,
+                              instanceId: ProviderInstanceId.make(`meta-${host}`),
+                            },
+                          })
+                        }
+                      >
+                        <T>Open provider setup</T>
+                      </Button>
+                    )
+                  }
+                />
+              );
+            })}
+            <SettingsRow
+              title={gt`Sign out`}
+              description={gt`Disconnect this Mcode account from the current environment.`}
+              control={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy || !canLogout}
+                  onClick={() => void run(mcode.logout, {})}
+                >
+                  <T>Sign out</T>
+                </Button>
+              }
+            />
+          </>
+        )}
+        {error || linkError ? (
+          <SettingsRow title={gt`Action failed`} description={error ?? linkError ?? undefined} />
+        ) : null}
+      </SettingsSection>
+      {status?.connected ? children : null}
+    </>
   );
 }

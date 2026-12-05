@@ -1,4 +1,3 @@
-import { McodeOnboardingSection } from "../mcode/McodeOnboardingSection";
 import { useAuth } from "@clerk/react";
 import { useAtomValue } from "@effect/atom-react";
 import type {
@@ -143,7 +142,8 @@ export function WelcomePage({
   const label =
     environments.find((environment) => environment.environmentId === environmentId)?.label ??
     gt`this computer`;
-  const agentReady = useWelcomeAgents(environmentId).readyCount > 0;
+  const { readyCount: readyAgentCount } = useWelcomeAgents(environmentId);
+  const agentReady = readyAgentCount > 0;
   // The phone and `t3` on PATH belong to the primary computer, so only it offers them.
   const isPrimary = usePrimaryEnvironmentId() === environmentId;
   // The same access Settings → Sharing & access checks.
@@ -304,11 +304,6 @@ export function WelcomePage({
               </T>
             </p>
             <div className="mt-10 border-t border-border/60">
-              <McodeOnboardingSection
-                environmentId={environmentId}
-                onStart={start}
-                disabled={isImporting}
-              />
               <AgentsSection
                 environmentId={environmentId}
                 label={label}
@@ -338,17 +333,12 @@ export function WelcomePage({
               {agentReady ? (
                 <span />
               ) : (
-                <Button variant="ghost-muted" disabled={isImporting} onClick={start}>
-                  <T>Start without an agent</T>
-                </Button>
+                <span className="text-xs text-muted-foreground">
+                  <T>You can sign in to your Mcode account after entering to unlock models.</T>
+                </span>
               )}
               <div className="flex items-center gap-3">
-                {agentReady ? null : (
-                  <span className="text-xs text-muted-foreground">
-                    <T>Set up one agent to start.</T>
-                  </span>
-                )}
-                <Button disabled={!agentReady || isImporting} onClick={start}>
+                <Button disabled={isImporting} onClick={start}>
                   {isImporting
                     ? selected.length > 0
                       ? gt`Importing…`

@@ -1,13 +1,13 @@
 import { useAtomValue } from "@effect/atom-react";
-import { useNavigate } from "@tanstack/react-router";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { RefreshCwIcon } from "lucide-react";
+import { RefreshCwIcon, LogInIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { isWebUrl } from "../../browser/webUrl";
 import { ensureLocalApi } from "../../localApi";
 import { mcode } from "../../state/mcode";
 import { Button } from "../ui/button";
+import { openMcodeAuthDialog } from "./McodeAuthDialog";
 import { useMcodeStatus } from "./useMcodeStatus";
 import { usePlatformCommand } from "./usePlatformCommand";
 
@@ -15,7 +15,6 @@ export function McodeSidebarAccountCard({ environmentId }: { environmentId: Envi
   const gt = useGT();
   const status = useMcodeStatus(environmentId);
   const allowed = useAtomValue(mcode.refresh.permissionAtom(environmentId));
-  const navigate = useNavigate();
   const { run, busy, error, setError } = usePlatformCommand(environmentId);
   const pending = useRef<string | null>(null);
   const onReturn = useEffectEvent(() => {
@@ -41,8 +40,12 @@ export function McodeSidebarAccountCard({ environmentId }: { environmentId: Envi
       <Button
         variant="ghost-muted"
         size="sm"
-        onClick={() => void navigate({ to: "/settings/mcode" })}
-      >{gt`Sign in to Mcode`}</Button>
+        className="w-full justify-start"
+        onClick={() => openMcodeAuthDialog(environmentId)}
+      >
+        <LogInIcon className="size-4" />
+        {gt`Sign in to Mcode`}
+      </Button>
     );
   return (
     <div className="grid gap-1 px-2 text-xs">
