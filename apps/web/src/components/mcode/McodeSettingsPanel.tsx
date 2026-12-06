@@ -23,7 +23,7 @@ export function McodeSettingsPanel({ environmentId }: { environmentId: Environme
   const status = useAtomValue(mcode.statusAtom(environmentId));
   return (
     <SettingsPageContainer>
-      <SettingsSearchTarget id="mcode">
+      <SettingsSearchTarget id="mcode" className="flex flex-col gap-8">
         <McodeAuthCard key={environmentId} environmentId={environmentId}>
           {status?.connected ? (
             <McodePreferences environmentId={environmentId} status={status} />
@@ -106,7 +106,9 @@ function McodePreferences({
                     disabled={!writable || busy}
                     onClick={() => void run(mcode.updatePreferences, { gatewayMode })}
                   >
-                    {gatewayMode === "sidecar" ? gt`yuanheng-core Sidecar` : gt`Direct`}
+                    {gatewayMode === "sidecar"
+                      ? gt`yuanheng-core Sidecar`
+                      : gt({ context: "gateway connection mode" })`Direct`}
                   </Button>
                 );
               })}

@@ -122,7 +122,7 @@ export function McodeAuthCard({
                   <Badge>
                     {status.runtime.effectiveGatewayMode === "sidecar"
                       ? gt`yuanheng-core Sidecar`
-                      : gt`Direct`}
+                      : gt({ context: "gateway connection mode" })`Direct`}
                   </Badge>
                   {status.runtime.activeRoute ? (
                     <span className="text-xs text-muted-foreground">

@@ -12376,7 +12376,7 @@
     ]
   ],
   "88a0cd540485e8be": "yuanheng-core Sidecar",
-  "f636a06002e8be68": "Direct",
+  "1a2861adfae00412": "Direct",
   "e3244a4069266290": "Unified token",
   "4f5fc6112a785f9d": "Shared token used by the managed Claude Code and Codex CLI providers.",
   "5d91deb6e6c5cb88": "Ready",
@@ -18381,6 +18381,7 @@
   "c9c17730fd1e34cc": "24-hour",
   "b20f155f055c7bce": "Stacked",
   "81d62ef87a847a55": "Split",
+  "f636a06002e8be68": "Direct",
   "3f661cf6f276edfa": "Hold",
   "555bc7814e684f24": "Double press",
   "99143ca58211f28b": "Hide successful",
