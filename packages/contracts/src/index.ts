@@ -89,4 +89,5 @@ export {
   McodePlatformError,
   McodePlatformStatus,
   McodeRuntimeStatus,
+  McodeSharedTokenStatus,
 } from "./mcode/platform.ts";

@@ -45,13 +45,13 @@ const boundary = <A>(run: () => Promise<A>) =>
     try: run,
     catch: (e) => (isPlatformError(e) ? e : err("Platform request or response failed.")),
   });
-const empty = (baseUrl: string): McodePlatformStatus => ({
+const empty = (baseUrl: string, browserOrigin: string): McodePlatformStatus => ({
   runtime: MCODE_IDLE_RUNTIME,
   connected: false,
   requiresTwoFactor: false,
   baseUrl,
-  websiteUrl: "https://meta-api.com",
-  topupUrl: "https://meta-api.com/console/topup",
+  websiteUrl: browserOrigin,
+  topupUrl: browserOrigin + "/console/topup",
   userId: null,
   username: null,
   displayName: null,
@@ -76,12 +76,10 @@ const make = Effect.gen(function* () {
   const { join } = yield* Path.Path;
   const dir = join((yield* ServerConfig).stateDir, "mcode");
   const path = join(dir, "platform-state.json");
-  const baseUrl = new URL(
-    yield* Config.String("MCODE_PLATFORM_BASE_URL").pipe(
-      Config.withDefault("https://meta-api.vip"),
-    ),
-  ).origin;
+  const configured = yield* Config.String("MCODE_PLATFORM_BASE_URL").pipe(Config.option);
+  const baseUrl = new URL(Option.getOrElse(configured, () => "https://meta-api.vip")).origin;
   const mock = (yield* Config.String("MCODE_PLATFORM_MOCK").pipe(Config.withDefault("0"))) === "1";
+  const browserOrigin = mock || Option.isSome(configured) ? baseUrl : "https://meta-api.com";
   const request: Request = mock
     ? mockRequest()
     : httpRequest(baseUrl, yield* FetchHttpClient.Fetch);
@@ -116,7 +114,7 @@ const make = Effect.gen(function* () {
         () => Effect.succeed(null),
       ),
     );
-    let current = empty(baseUrl);
+    let current = empty(baseUrl, browserOrigin);
     if (cached !== null) {
       const decoded = decodeCache(cached);
       if (
@@ -131,13 +129,19 @@ const make = Effect.gen(function* () {
     }
     return {
       ...current,
+      websiteUrl: browserOrigin,
+      topupUrl: browserOrigin + "/console/topup",
       ...(runtime ? { runtime } : {}),
       connected: s !== null,
       userId: s?.userId ?? null,
       requiresTwoFactor: (yield* get("pending-2fa")) !== null,
       sharedTokenStatus:
         s && !s.sharedApiToken && current.sharedTokenStatus.state === "ready"
-          ? { ...current.sharedTokenStatus, state: "invalid" as const }
+          ? {
+              ...current.sharedTokenStatus,
+              state: "invalid" as const,
+              reason: "key_unavailable" as const,
+            }
           : current.sharedTokenStatus,
     };
   });
@@ -261,7 +265,7 @@ const make = Effect.gen(function* () {
       attachServiceTiers(request, session, info.models, selectedFilterGroup ?? token.primaryGroup),
     );
     const value: McodePlatformStatus = {
-      ...(old?.userId === userId ? previous : empty(baseUrl)),
+      ...(old?.userId === userId ? previous : empty(baseUrl, browserOrigin)),
       gatewayMode: previous.gatewayMode,
       routePreference: previous.routePreference,
       ...info,
@@ -276,7 +280,9 @@ const make = Effect.gen(function* () {
     yield* set("session", yield* encodeSecrets(secrets));
     yield* remove("pending-2fa");
     yield* persist(value, secrets);
-    if (key) yield* remove(marker);
+    // Finding the row also confirms an earlier POST when the row is now invalid.
+    // Its owner can later delete and explicitly recreate it without a stale marker.
+    if (token.state !== "missing") yield* remove(marker);
     attempt = undefined;
     return yield* reconcile(value, key);
   });
@@ -339,8 +345,13 @@ const make = Effect.gen(function* () {
     ),
     getStatus: Effect.fn("McodePlatformService.getStatus")(function* () {
       if (!runtime || (runtime.sidecarHealthy && !managed.alive())) return yield* recover;
-      if (runtime.sidecarHealthy)
-        runtime = { ...runtime, activeRoute: yield* Effect.promise(managed.activeRoute) };
+      runtime = {
+        ...runtime,
+        ...(runtime.sidecarHealthy
+          ? { activeRoute: yield* Effect.promise(managed.activeRoute) }
+          : {}),
+        managedInstances: { ...runtime.managedInstances, ...(yield* managed.cliAvailability) },
+      };
       return yield* status;
     }, guard),
     loginPassword: Effect.fn("McodePlatformService.loginPassword")(function* (input: {
@@ -408,7 +419,7 @@ const make = Effect.gen(function* () {
       return {
         attemptId: id,
         displayCode,
-        authorizationUrl: baseUrl + "/desktop-login?request_id=" + requestId,
+        authorizationUrl: browserOrigin + "/desktop-login?request_id=" + requestId,
         expiresIn: 300,
       };
     }, guard),
@@ -486,7 +497,7 @@ const make = Effect.gen(function* () {
       yield* remove("session");
       yield* remove("pending-2fa");
       yield* clearCache;
-      return yield* reconcile(empty(baseUrl), null);
+      return yield* reconcile(empty(baseUrl, browserOrigin), null);
     }, guard),
     getResolvedCredentials: Effect.fn("McodePlatformService.getResolvedCredentials")(function* () {
       const current = yield* status;

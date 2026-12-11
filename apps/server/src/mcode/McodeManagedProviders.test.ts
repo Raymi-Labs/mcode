@@ -1,3 +1,6 @@
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as ModelManifest from "../provider/ModelManifest.ts";
+import { CodexInstallation } from "../provider/CodexInstallation.ts";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -108,6 +111,12 @@ it.effect.each(["sidecar", "direct"] as const)(
         Layer.provide(Sqlite.layerMemory),
       );
       const config = Config.layerTest(base, base);
+      const version = "0.166.0";
+      const codexTools = `${base}/tools/codex`;
+      const packageDir = `${codexTools}/${version}`;
+      const installedLayer = CodexInstallation.layer.pipe(
+        Layer.provide(Layer.merge(ModelManifest.layerTest, FetchHttpClient.layer)),
+      );
       const system =
         mode === "direct"
           ? Core.layer
@@ -150,6 +159,34 @@ it.effect.each(["sidecar", "direct"] as const)(
           claudeCliInstalled: false,
           codexCliInstalled: false,
         });
+        expect(current.defaultModelSelection).toMatchObject({
+          instanceId: claudeId,
+          model: "deepseek-chat",
+        });
+        if (mode === "direct") {
+          // The real resolver requires an active pointer, installation record, and intact package.
+          yield* fs.makeDirectory(`${packageDir}/bin`, { recursive: true });
+          yield* fs.makeDirectory(`${packageDir}/codex-path`);
+          for (const file of ["bin/codex", "bin/codex-code-mode-host", "codex-path/rg"])
+            yield* fs.writeFileString(`${packageDir}/${file}`, "fixture", { mode: 0o700 });
+          const target = "aarch64-apple-darwin";
+          yield* fs.writeFileString(
+            `${packageDir}/codex-package.json`,
+            JSON.stringify({ layoutVersion: 1, target, version, entrypoint: "bin/codex" }),
+          );
+          yield* fs.writeFileString(
+            `${packageDir}/.install-complete.json`,
+            JSON.stringify({ target, version, sha256: "fixture" }),
+          );
+          yield* fs.writeFileString(`${codexTools}/active.json`, JSON.stringify({ version }));
+          yield* api.updateSettings({ defaultModelSelection: null });
+          const withCli = yield* sync(platform, "synthetic-platform-key");
+          expect(withCli.runtime.managedInstances.codexCliInstalled).toBe(true);
+          expect(withCli.current.defaultModelSelection).toMatchObject({
+            instanceId: codexId,
+            model: "gpt-6-test",
+          });
+        }
         const stored = yield* fs.readFileString((yield* Config.ServerConfig).settingsPath);
         expect(stored).not.toContain("synthetic-platform-key");
         const dir = (yield* Config.ServerConfig).stateDir + "/mcode/providers/";
@@ -211,17 +248,50 @@ it.effect.each(["sidecar", "direct"] as const)(
         expect(
           decodeCodex(changed.current.providerInstances[codexId]?.config).customModels,
         ).toEqual([]);
-        const cleared = yield* sync(platform, null);
-        expect(cleared.current.textGenerators[genId]).toBeUndefined();
+        yield* fs.writeFileString(dir + claudeId + "/home/.credentials.json", "old");
+        const invalid = yield* sync(
+          {
+            ...platform,
+            sharedTokenStatus: {
+              ...platform.sharedTokenStatus,
+              state: "invalid",
+              reason: "disabled",
+            },
+          },
+          null,
+        );
+        expect(invalid.current.textGenerators[genId]).toBeUndefined();
+        expect(invalid.runtime.managedInstances).toMatchObject({
+          claudeInstanceId: claudeId,
+          codexInstanceId: codexId,
+        });
+        for (const id of [claudeId, codexId])
+          expect((yield* registry.getInstance(id))?.enabled).toBe(false);
+        expect(invalid.current.providerInstances[claudeId]?.environment).toEqual([
+          { name: "CLAUDE_CONFIG_DIR", value: dir + claudeId + "/home", sensitive: false },
+        ]);
+        expect(yield* fs.exists(dir + claudeId + "/home/.credentials.json")).toBe(false);
+        expect(yield* fs.exists(codexHome + "/auth.json")).toBe(false);
+        expect(invalid.current.defaultModelSelection).toEqual(
+          changed.current.defaultModelSelection,
+        );
+        const cleared = yield* sync({ ...platform, connected: false }, null);
+        expect(cleared.current.defaultModelSelection).toBeNull();
         expect(yield* registry.getInstance(claudeId)).toBeUndefined();
         expect(yield* registry.getInstance(codexId)).toBeUndefined();
-        expect(yield* fs.exists(codexHome + "/auth.json")).toBe(false);
+        const manual = { instanceId: ProviderInstanceId.make("codex"), model: "keep-me" };
+        yield* api.updateSettings({ defaultModelSelection: manual });
+        expect((yield* sync(platform, "repaired")).current.defaultModelSelection).toEqual(manual);
+        expect(
+          (yield* sync({ ...platform, connected: false }, null)).current.defaultModelSelection,
+        ).toEqual(manual);
         expect(yield* fs.readDirectory(home)).toEqual([]);
       }).pipe(
         Effect.provide(
           Layer.merge(
             Managed.layer.pipe(
               Layer.provide(system),
+              Layer.provide(installedLayer),
               Layer.provideMerge(settings),
               Layer.provideMerge(config),
             ),

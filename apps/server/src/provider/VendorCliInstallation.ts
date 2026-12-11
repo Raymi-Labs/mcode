@@ -233,11 +233,12 @@ export const make = Effect.fn("VendorCliInstallation.make")(function* (
   const runScript = Effect.fn("VendorCliInstallation.runScript")(function* (
     driver: VendorCliInstallDriver,
     env: NodeJS.ProcessEnv,
+    script: { command: string; args: ReadonlyArray<string>; shell?: boolean },
   ) {
-    const script = scriptCommand(driver, platform);
     return yield* Effect.gen(function* () {
       const child = yield* spawner.spawn(
         ChildProcess.make(script.command, script.args, {
+          shell: script.shell ?? false,
           env,
           extendEnv: false,
           // No TTY and no input: a script that asks a question reads end-of-file and stops.
@@ -384,27 +385,60 @@ export const make = Effect.fn("VendorCliInstallation.make")(function* (
           const existing = yield* verify.pipe(Effect.option);
           if (Option.isSome(existing)) return yield* succeed(existing.value);
           yield* update({ phase: "downloading", message: `Running the ${name} installer.` });
-          const script = yield* runScript(driver, input.env).pipe(Effect.result);
-          const scriptFailure =
-            script._tag === "Failure"
-              ? script.failure
-              : script.success !== 0
-                ? failure(
-                    driver,
-                    "install",
-                    `The ${name} installer failed (exit code ${script.success}).`,
-                  )
-                : undefined;
-          if (scriptFailure === undefined) {
-            // Lookups remember a missing command for a while; the CLI exists now.
+          // Installers only need OS paths and network configuration. In particular
+          // npm lifecycle scripts must never receive an instance's API credentials.
+          const installEnv =
+            driver === "claudeAgent"
+              ? Object.fromEntries(
+                  Object.entries(input.env).filter(([key]) =>
+                    /^(PATH|PATHEXT|HOME|USER|USERPROFILE|APPDATA|LOCALAPPDATA|SYSTEMDRIVE|SYSTEMROOT|PROGRAMDATA|WINDIR|COMSPEC|PROGRAMFILES(?:\(X86\))?|TEMP|TMP|TMPDIR|SHELL|LANG|LC_ALL|CLAUDE_CONFIG_DIR|XDG_(?:DATA|CACHE|CONFIG)_HOME|(?:HTTP|HTTPS|ALL|NO)_PROXY|SSL_CERT_FILE|CURL_CA_BUNDLE|NODE_EXTRA_CA_CERTS|NPM_CONFIG_(?:REGISTRY|PREFIX|CACHE|CAFILE)|VOLTA_HOME|FNM_DIR|NVM_DIR|ASDF_DIR)$/iu.test(
+                      key,
+                    ),
+                  ),
+                )
+              : input.env;
+          const runAndVerify = Effect.fnUntraced(function* (
+            command: Parameters<typeof runScript>[2],
+            label: string,
+          ) {
+            const exit = yield* runScript(driver, installEnv, command);
+            if (exit !== 0)
+              return yield* failure(driver, "install", `The ${label} failed (exit code ${exit}).`);
             (yield* CommandResolutionCache).clear();
             yield* update({ phase: "verifying", message: `Checking the new ${name} CLI.` });
-            const installed = yield* verify.pipe(Effect.result);
-            if (installed._tag === "Success") return yield* succeed(installed.success);
-            if (!input.fallback) return yield* installed.failure;
-          } else if (!input.fallback) {
-            return yield* scriptFailure;
+            return yield* verify;
+          });
+          const official = yield* runAndVerify(
+            scriptCommand(driver, platform),
+            `${name} installer`,
+          ).pipe(Effect.result);
+          if (official._tag === "Success") return yield* succeed(official.success);
+          if (driver === "claudeAgent") {
+            const npm = yield* resolveCommandPath("npm", { env: installEnv }).pipe(
+              Effect.provideService(FileSystem.FileSystem, fileSystem),
+              Effect.provideService(Path.Path, path),
+            );
+            if (!npm)
+              return yield* failure(
+                driver,
+                "install",
+                `${official.failure.detail} The npm fallback is unavailable. Install Node.js with npm or check access to claude.ai, then retry.`,
+              );
+            yield* update({ phase: "downloading", message: "Trying the Claude Code npm package." });
+            const command = yield* resolveSpawnCommand(
+              npm,
+              ["install", "-g", "@anthropic-ai/claude-code@latest"],
+              { env: installEnv },
+            );
+            const result = yield* runAndVerify(command, "npm installation").pipe(Effect.result);
+            if (result._tag === "Success") return yield* succeed(result.success);
+            return yield* failure(
+              driver,
+              "install",
+              `${official.failure.detail} npm fallback: ${result.failure.detail} Check the npm registry connection, global prefix permissions and PATH, then retry.`,
+            );
           }
+          if (!input.fallback) return yield* official.failure;
           yield* Effect.logInfo(
             "Vendor CLI installer did not produce a usable CLI; using fallback.",
             {

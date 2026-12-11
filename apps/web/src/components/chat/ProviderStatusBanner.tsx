@@ -22,6 +22,8 @@ import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { RefreshIcon } from "../ui/refresh-icon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { McodeErrorHint } from "../mcode/McodeErrorHint";
+import { classifyMcodeErrorHint } from "../mcode/mcodeErrorHints";
 
 function getIncompatibleVersion(status: ServerProvider) {
   const compatibility = status.compatibilityAdvisory;
@@ -284,6 +286,14 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
             >
               {message}
             </SharedTooltipTrigger>
+            {classifyMcodeErrorHint(message) ? (
+              <McodeErrorHint
+                environmentId={environmentId}
+                error={message}
+                instanceId={status.instanceId}
+                hideInstallAction={Boolean(onOpenProviderSetup) && hasProviderSetup(status)}
+              />
+            ) : null}
             <div className="flex flex-wrap items-center justify-end gap-3">
               {onOpenProviderSetup && hasProviderSetup(status) ? (
                 <InlineButton onClick={() => onOpenProviderSetup(status.instanceId)}>

@@ -17,6 +17,8 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import { parseUpdateManifest } from "../../../../scripts/lib/update-manifest.ts";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
@@ -315,6 +317,51 @@ function parseAppUpdateYml(raw: string): Effect.Effect<Option.Option<AppUpdateYm
   );
 }
 
+const MCODE_PRIMARY_FEED = "https://meta-api.com/mcode/update";
+const MCODE_R2_FEED = "https://download.meta-api.vip/mcode/update";
+const MAX_MANIFEST_BYTES = 256 * 1024;
+
+function probeMcodeManifest(send: typeof globalThis.fetch, url: string, platform: string) {
+  return Effect.tryPromise({
+    try: async (signal) => {
+      const response = await send(url, {
+        signal,
+        redirect: "error",
+        credentials: "omit",
+        cache: "no-store",
+      });
+      const reader = response.body?.getReader();
+      if (!reader) return false;
+      try {
+        if (
+          response.status !== 200 ||
+          /html/i.test(response.headers.get("content-type") ?? "") ||
+          Number(response.headers.get("content-length")) > MAX_MANIFEST_BYTES
+        )
+          return false;
+        const decoder = new TextDecoder("utf-8", { fatal: true });
+        let bytes = 0;
+        let text = "";
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          bytes += value.byteLength;
+          if (bytes > MAX_MANIFEST_BYTES) return false;
+          text += decoder.decode(value, { stream: true });
+        }
+        parseUpdateManifest(text + decoder.decode(), url, platform);
+        return true;
+      } finally {
+        await reader.cancel();
+      }
+    },
+    catch: () => "unavailable" as const,
+  }).pipe(
+    Effect.timeout("4 seconds"),
+    Effect.orElseSucceed(() => false),
+  );
+}
+
 function createBaseUpdateState(
   channel: DesktopUpdateChannel,
   disabledReason: Option.Option<string>,
@@ -408,6 +455,7 @@ export const make = Effect.gen(function* () {
   const desktopSettings = yield* DesktopAppSettings.DesktopAppSettings;
   const policy = yield* DesktopUpdatePolicy.DesktopUpdatePolicy;
   // Any user can set the mock flag, so it never replaces an administrator's update source.
+  const fetchManifest = yield* FetchHttpClient.Fetch;
   const mockUpdates = config.mockUpdates && policy.message === null;
 
   const appUpdateYmlConfigRef = yield* Ref.make<Option.Option<AppUpdateYmlConfig>>(Option.none());
@@ -606,6 +654,32 @@ export const make = Effect.gen(function* () {
   const runUpdaterCheck = Effect.fn("desktop.updates.runUpdaterCheck")(function* (
     allowDowngrade: boolean,
   ) {
+    const packaged = Option.getOrUndefined(yield* Ref.get(appUpdateYmlConfigRef));
+    const feed = packaged?.url?.replace(/\/+$/u, "");
+    if (
+      !mockUpdates &&
+      policy.feedUrl === undefined &&
+      packaged?.provider === "generic" &&
+      (feed === MCODE_PRIMARY_FEED || feed === MCODE_R2_FEED)
+    ) {
+      const { platform, processArch } = environment;
+      const suffix =
+        platform === "darwin"
+          ? "-mac"
+          : platform === "linux"
+            ? `-linux${processArch === "x64" ? "" : `-${processArch}`}`
+            : "";
+      const { channel } = yield* Ref.get(updateStateRef);
+      const available = yield* probeMcodeManifest(
+        fetchManifest,
+        `${MCODE_PRIMARY_FEED}/${channel}${suffix}.yml`,
+        platform,
+      );
+      yield* electronUpdater.setFeedURL({
+        provider: "generic",
+        url: available ? MCODE_PRIMARY_FEED : MCODE_R2_FEED,
+      });
+    }
     const restoreDowngrade = yield* electronUpdater.allowDowngrade;
     if (allowDowngrade) yield* electronUpdater.setAllowDowngrade(true);
     return yield* electronUpdater.checkForUpdates.pipe(
@@ -1224,9 +1298,18 @@ export const make = Effect.gen(function* () {
           if (isOffered(state) && state.availableVersion === info.version) return;
 
           const checkedAt = yield* currentIsoTimestamp;
+          const usesGenericUpdateFeed = yield* Ref.get(appUpdateYmlConfigRef).pipe(
+            Effect.map(
+              (appUpdateYmlConfig) =>
+                Option.isSome(appUpdateYmlConfig) &&
+                appUpdateYmlConfig.value.provider === "generic",
+            ),
+          );
           const { releaseNotes, omittedReleaseCount } = normalizeDesktopUpdateReleaseNotes(
-            // A mirror's notes come from the offered version's own manifest, not a GitHub feed entry.
-            policy.feedUrl !== undefined ? info.releaseNotes : releaseNotesOfOfferedVersion(info),
+            // Generic feeds use their offered manifest's notes, not GitHub release-name matching.
+            policy.feedUrl !== undefined || usesGenericUpdateFeed
+              ? info.releaseNotes
+              : releaseNotesOfOfferedVersion(info),
             info.version,
             state.channel,
             info.releaseDate,

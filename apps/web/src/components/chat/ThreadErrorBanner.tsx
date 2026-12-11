@@ -1,4 +1,8 @@
-import type { OrchestrationV2ProviderFailureClass } from "@t3tools/contracts";
+import type {
+  EnvironmentId,
+  OrchestrationV2ProviderFailureClass,
+  ProviderInstanceId,
+} from "@t3tools/contracts";
 import {
   CHATGPT_USAGE_LIMIT_CODE,
   CHATGPT_WORKSPACE_ADMIN_REQUEST,
@@ -15,6 +19,8 @@ import { CircleAlertIcon, XIcon } from "lucide-react";
 import { OpenAI } from "../Icons";
 import { ChatGptUsageButton } from "../settings/ChatGptUsageButton";
 import { ExpandableText } from "../settings/ExpandableText";
+import { McodeErrorHint } from "../mcode/McodeErrorHint";
+import { classifyMcodeErrorHint } from "../mcode/mcodeErrorHints";
 
 export function copyAdminRequest() {
   void writeTextToClipboard(CHATGPT_WORKSPACE_ADMIN_REQUEST, {
@@ -84,10 +90,15 @@ export const ThreadErrorBanner = memo(function ThreadErrorBanner({
   onDismiss,
   errorClass,
   errorCode,
+  environmentId,
+  instanceId,
 }: {
   error: string | null;
   errorClass?: OrchestrationV2ProviderFailureClass | null;
   errorCode?: string | null;
+  /** Lets a managed-engine failure offer a fix, such as refreshing the Mcode balance. */
+  environmentId?: EnvironmentId | undefined;
+  instanceId?: ProviderInstanceId | null | undefined;
   onDismiss?: () => void;
 }) {
   const gt = useGT();
@@ -114,6 +125,11 @@ export const ThreadErrorBanner = memo(function ThreadErrorBanner({
                   {gt`You've reached your workspace's limit for using your ChatGPT plan in other apps. Copy a request to ask your workspace admin for increased usage limits.`}
                 </p>
               ) : null}
+            </div>
+          ) : environmentId && classifyMcodeErrorHint(error) ? (
+            <div className="space-y-2">
+              <ExpandableText text={error} collapsedText={getThreadErrorBannerMessage(error)} />
+              <McodeErrorHint environmentId={environmentId} error={error} instanceId={instanceId} />
             </div>
           ) : (
             <ExpandableText text={error} collapsedText={getThreadErrorBannerMessage(error)} />

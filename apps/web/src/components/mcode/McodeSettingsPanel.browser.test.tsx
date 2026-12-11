@@ -14,11 +14,12 @@ import {
 } from "@t3tools/contracts";
 import { RegistryContext } from "@effect/atom-react";
 import * as Effect from "effect/Effect";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import { Atom, AsyncResult, AtomRegistry } from "effect/reactivity";
 import { expect, it, vi } from "vite-plus/test";
 import { act, fakeTimers, render } from "../../../test/render";
 import { ensureLocalApi } from "../../localApi";
 import { mcode } from "../../state/mcode";
+import { serverEnvironment } from "../../state/server";
 import { McodeSettingsPanel } from "./McodeSettingsPanel";
 import { McodeAuthDialogHost } from "./McodeAuthDialog";
 
@@ -78,6 +79,21 @@ function setup() {
     mcode.updatePreferences,
   ])
     vi.spyOn(command, "permissionAtom").mockReturnValue(allowed);
+  // The engine rows read install state from the server; these tests have none to install.
+  const idleInstall = Atom.make(
+    AsyncResult.success({
+      driver: ProviderDriverKind.make("codex"),
+      operationId: null,
+      phase: "idle" as const,
+      downloadedBytes: 0,
+      totalBytes: null,
+      version: null,
+      installedVersion: null,
+      canRemove: false,
+      message: null,
+    }),
+  );
+  vi.spyOn(serverEnvironment, "providerInstallState").mockReturnValue(idleInstall as never);
   const apply = (status: McodePlatformStatus) =>
     Effect.sync(() => {
       registry.set(mcode.statusAtom(environmentId), status);
@@ -139,7 +155,7 @@ it("signs in with a password and second factor, repairs the token, changes routi
     .element(screen.getByText("Balance", { exact: false }))
     .toHaveTextContent("Balance $12");
   await expect
-    .element(screen.getByRole("button", { name: "Open provider setup" }).first())
+    .element(screen.getByRole("button", { name: "One-click install" }).first())
     .toBeVisible();
   await screen.getByRole("button", { name: "Repair token" }).click();
   await expect.element(screen.getByText("Unified token", { exact: true })).toBeVisible();
@@ -249,6 +265,7 @@ it("refreshes the account balance once on returning from top-up", async () => {
     </RegistryContext.Provider>,
   );
   await expect.element(screen.getByText("$12")).toBeVisible();
+  await expect.element(screen.getByText("ID: 123")).toBeVisible();
   await screen.getByRole("button", { name: "Refresh balance" }).click();
   await screen.getByRole("button", { name: "Top up" }).click();
   expect(opened).toHaveBeenCalledWith(connected.topupUrl);

@@ -7,6 +7,7 @@ import { isWebUrl } from "../../browser/webUrl";
 import { ensureLocalApi } from "../../localApi";
 import { mcode } from "../../state/mcode";
 import { Button } from "../ui/button";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { openMcodeAuthDialog } from "./McodeAuthDialog";
 import { useMcodeStatus } from "./useMcodeStatus";
 import { usePlatformCommand } from "./usePlatformCommand";
@@ -47,10 +48,23 @@ export function McodeSidebarAccountCard({ environmentId }: { environmentId: Envi
         {gt`Sign in to Mcode`}
       </Button>
     );
+  const accountName = status.displayName || status.username || gt`Mcode account`;
+  const accountId = status.userId ? gt`ID: ${{ id: status.userId }}` : null;
+  const accountLabel = [status.username, accountId].filter(Boolean).join(" · ");
   return (
     <div className="grid gap-1 px-2 text-xs">
       <div className="flex items-center justify-between gap-1">
-        <strong className="truncate">{status.displayName || status.username}</strong>
+        <SharedTooltipTrigger
+          render={<span className="flex min-w-0 items-baseline gap-1.5" />}
+          label={accountLabel || accountName}
+        >
+          <strong className="truncate">{accountName}</strong>
+          {accountId ? (
+            <span className="shrink-0 text-2xs text-muted-foreground tabular-nums">
+              {accountId}
+            </span>
+          ) : null}
+        </SharedTooltipTrigger>
         <Button
           variant="ghost-muted"
           size="icon-xs"

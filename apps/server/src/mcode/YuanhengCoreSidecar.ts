@@ -6,6 +6,7 @@ import * as NodePath from "node:path";
 import * as NodeTimersPromises from "node:timers/promises";
 import * as NodeUtil from "node:util";
 import type { McodePlatformStatus, McodeRuntimeStatus } from "@t3tools/contracts";
+import { vendorCliInstallDirectories } from "@t3tools/shared/vendorCliInstall";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -13,6 +14,7 @@ import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
 import * as S from "effect/Schema";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import { CodexInstallation } from "../provider/CodexInstallation.ts";
 import { ServerConfig } from "../config.ts";
 import { privateWrite, managedDirectory } from "./managedFiles.ts";
 
@@ -165,6 +167,7 @@ export function createCoreSidecar(
   request: typeof globalThis.fetch,
   resources?: string,
   onExit?: () => void,
+  hasManagedCodex?: () => Promise<boolean>,
 ) {
   const dir = NodePath.join(state, "mcode", "yuanheng-core");
   const childEnv = {
@@ -175,11 +178,13 @@ export function createCoreSidecar(
     HOME: dir,
     USERPROFILE: dir,
   };
-  const paths = (name: string) =>
-    (env.PATH ?? "")
-      .split(NodePath.delimiter)
-      .filter(Boolean)
-      .map((p) => NodePath.join(p, name));
+  const pathApi = platform === "win32" ? NodePath.win32 : NodePath.posix;
+  const pathValue =
+    platform === "win32"
+      ? Object.entries(env).findLast(([key]) => key.toUpperCase() === "PATH")?.[1]
+      : env.PATH;
+  const directories = (pathValue ?? "").split(pathApi.delimiter).filter(Boolean);
+  const paths = (name: string) => directories.map((p) => pathApi.join(p, name));
   const resourcesDir = env.MCODE_RESOURCES_PATH ?? resources;
   const filename = platform === "win32" ? "yuanheng-core.exe" : "yuanheng-core";
   const discover = () =>
@@ -306,12 +311,18 @@ export function createCoreSidecar(
     stop,
     alive,
     activeRoute: async () => (readRoute ? readRoute().catch(() => null) : null),
-    cliInstalled: async (name: string) =>
-      !!(await executable(
-        platform === "win32"
-          ? [".exe", ".cmd", ".bat"].flatMap((ext) => paths(name + ext))
-          : paths(name),
-      )),
+    cliInstalled: async (name: "claude" | "codex") => {
+      const folders = new Set([
+        ...directories,
+        ...vendorCliInstallDirectories({ platform, home, env }),
+      ]);
+      const extensions = platform === "win32" ? [".exe", ".cmd", ".bat"] : [""];
+      const candidates = [...folders].flatMap((folder) =>
+        extensions.map((ext) => pathApi.join(folder, name + ext)),
+      );
+      if (await executable(candidates)) return true;
+      return name === "codex" && (await hasManagedCodex?.()) === true;
+    },
   };
 }
 
@@ -323,6 +334,9 @@ const make = Effect.gen(function* () {
       ? process.resourcesPath
       : undefined);
   const exits = yield* Queue.sliding<void>(1);
+  const installation = yield* CodexInstallation;
+  const run = Effect.runPromiseWith(yield* Effect.context<never>());
+  const hasManagedCodex = Effect.isSuccess(installation.resolve("managed"));
   const sidecar = createCoreSidecar(
     (yield* ServerConfig).stateDir,
     yield* HostProcess.HomeDirectory,
@@ -331,6 +345,7 @@ const make = Effect.gen(function* () {
     yield* FetchHttpClient.Fetch,
     resources,
     () => Queue.offerUnsafe(exits, undefined),
+    () => run(hasManagedCodex),
   );
   yield* Effect.addFinalizer(() => Effect.promise(sidecar.stop));
   return { ...sidecar, unexpectedExit: Queue.take(exits) };

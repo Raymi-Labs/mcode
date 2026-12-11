@@ -108,6 +108,8 @@ import { TextGeneratorsSettings } from "./TextGeneratorsSettings";
 import { UsageProviderSettings } from "./UsageProviderSettings";
 import { ProviderSetupSection, readAntigravityAuthMethod } from "./ProviderSetupSection";
 import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
+import { isMcodeInstance } from "../mcode/modelRouting";
+import { McodeManagedTokenNotice } from "../mcode/McodeManagedTokenNotice";
 import { CodexSetupSection, CodexManagedRuntimeFields } from "./CodexSetupSection";
 import { readCodexSetupMode } from "./CodexSetupSection.logic";
 import { getProviderReinstallCommand } from "./providerStatus";
@@ -1144,6 +1146,9 @@ export function EnvironmentProviderSettings({
               <ScrollArea scrollFade chainVerticalScroll className="@min-[48rem]/providers:h-full">
                 {/* Flat sections run dividers edge to edge and inset text like the list beside them. */}
                 <div className="space-y-6 py-4">
+                  {isMcodeInstance(selectedRow.instanceId) ? (
+                    <McodeManagedTokenNotice environmentId={environmentId} />
+                  ) : null}
                   {renderProviderInstance(selectedRow, "editor")}
                 </div>
               </ScrollArea>
@@ -1374,6 +1379,8 @@ function ProviderInstanceRow({
       }
     : undefined;
   const codexSetupMode = driver === "codex" ? readCodexSetupMode(instance.config) : null;
+  // Mcode signs its managed instances in with the platform token, never a vendor account.
+  const mcodeManaged = isMcodeInstance(instanceId);
   const recommendedVersion = liveProvider?.compatibilityAdvisory?.recommendedVersion;
   const canInstallRecommended =
     !readOnly &&
@@ -1424,7 +1431,7 @@ function ProviderInstanceRow({
             displayName={driverOption?.label ?? "Antigravity"}
             managedRuntime
           />
-        ) : mode === "editor" && codexSetupMode === "managed" ? (
+        ) : mode === "editor" && codexSetupMode === "managed" && !mcodeManaged ? (
           <CodexSetupSection
             environmentId={environmentId}
             instanceId={instanceId}
@@ -1457,9 +1464,11 @@ function ProviderInstanceRow({
             readOnly={readOnly}
             onEnable={() => actions.enableInstance(instanceId, { ...instance, enabled: true })}
             displayName={driverOption?.label ?? liveProvider.displayName ?? String(driver)}
+            hideAuthentication={mcodeManaged}
           />
         ) : mode === "editor" &&
           !readOnly &&
+          !mcodeManaged &&
           liveProvider &&
           (liveProvider.setup?.canAuthenticate ||
             (liveProvider.driver === "acpRegistry" && liveProvider.installed)) ? (

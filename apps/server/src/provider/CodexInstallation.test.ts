@@ -9,6 +9,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
 import * as FileSystem from "effect/FileSystem";
+import * as Logger from "effect/Logger";
 import * as Option from "effect/Option";
 import * as PlatformError from "effect/PlatformError";
 import * as Exit from "effect/Exit";
@@ -44,6 +45,9 @@ const makeHarness = Effect.fn("test.makeCodexInstallation")(function* (
     runtimeRenameFailures?: number;
     /** Served by URL instead of the pinned package. */
     responses?: Readonly<Record<string, () => Response>>;
+    /** Simulates a request whose response headers never arrive. */
+    unresponsiveUrl?: string;
+    responsePending?: Deferred.Deferred<void>;
   } = {},
 ) {
   const fs = yield* FileSystem.FileSystem;
@@ -61,7 +65,7 @@ const makeHarness = Effect.fn("test.makeCodexInstallation")(function* (
       { mode: 0o755 },
     );
   }
-  let downloads = 0;
+  const urls: string[] = [];
   const digest = yield* Digest.Digest;
   const sha256 = Hex.encode(yield* digest.digest(Digest.sha256, archive).pipe(Effect.orDie));
   let runtimeRenameFailures = input.runtimeRenameFailures ?? 0;
@@ -113,8 +117,12 @@ const makeHarness = Effect.fn("test.makeCodexInstallation")(function* (
     Effect.provideService(
       HttpClient.HttpClient,
       HttpClient.make((request) =>
-        Effect.sync(() => {
-          downloads++;
+        Effect.gen(function* () {
+          urls.push(request.url);
+          if (request.url === input.unresponsiveUrl) {
+            if (input.responsePending) yield* Deferred.succeed(input.responsePending, undefined);
+            return yield* Effect.never;
+          }
           const respond = input.responses?.[request.url];
           if (respond) return HttpClientResponse.fromWeb(request, respond());
           return Object.defineProperty(
@@ -138,7 +146,8 @@ const makeHarness = Effect.fn("test.makeCodexInstallation")(function* (
     localBinaryPath,
     probeLog,
     failedRenames,
-    downloads: () => downloads,
+    urls,
+    downloads: () => urls.length,
   };
 });
 const terminalState = (installation: CodexInstallation.CodexInstallation["Service"]) =>
@@ -473,6 +482,82 @@ it.effect("updates an older supported managed installation to the pinned release
     expect((yield* restarted.installation.resolve()).version).toBe("0.156.1");
     expect(restarted.downloads()).toBe(1);
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+);
+
+it.effect.each(["valid", "corrupt", "unavailable"] as const)(
+  "uses a verified mirror and retries GitHub on a %s response when necessary",
+  (mode) => {
+    const logs: string[] = [];
+    return Effect.gen(function* () {
+      const base = "https://mirror.invalid/codex";
+      const url = `${base}/rust-v${asset.version}/codex-package-${asset.target}.tar.gz`;
+      const h = yield* makeHarness({
+        environment: { MCODE_CODEX_MIRROR_BASE: base + "/" },
+        responses: {
+          [url]: () =>
+            mode === "unavailable"
+              ? new Response(null, { status: 503 })
+              : new Response(mode === "valid" ? archive : new Uint8Array(archive.length)),
+        },
+      });
+      yield* h.installation.start;
+      expect((yield* terminalState(h.installation)).phase).toBe("succeeded");
+      expect(h.urls).toEqual(mode === "valid" ? [url] : [url, asset.url]);
+      if (mode !== "valid")
+        expect(logs.join("\n")).toContain(
+          "The Codex mirror download failed; retrying from the official GitHub release.",
+        );
+      expect((yield* h.installation.resolve()).source).toBe("managed");
+    }).pipe(
+      Effect.scoped,
+      Effect.withLogger(Logger.make(({ message }) => logs.push(String(message)))),
+      Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+    );
+  },
+);
+
+it.effect.each([
+  { base: "http://localhost:8472/codex", allowed: true },
+  { base: "http://127.0.0.1:8472/codex", allowed: true },
+  { base: "http://[::1]:8472/codex", allowed: true },
+  { base: "http://mirror.invalid/codex", allowed: false },
+  { base: "http://user:secret@mirror.invalid/codex?token=secret", allowed: false },
+] as const)("allows only secure or loopback Codex mirrors ($base)", ({ base, allowed }) => {
+  const logs: string[] = [];
+  return Effect.gen(function* () {
+    const url = `${base}/rust-v${asset.version}/codex-package-${asset.target}.tar.gz`;
+    const h = yield* makeHarness({ environment: { MCODE_CODEX_MIRROR_BASE: base } });
+    yield* h.installation.start;
+    expect((yield* terminalState(h.installation)).phase).toBe("succeeded");
+    expect(h.urls).toEqual(allowed ? [url] : [asset.url]);
+    if (!allowed) {
+      const serializedLogs = logs.join("\n");
+      expect(serializedLogs).toContain("Ignoring the Codex mirror");
+      expect(serializedLogs).not.toContain("secret");
+      expect(serializedLogs).not.toContain(base);
+    }
+  }).pipe(
+    Effect.scoped,
+    Effect.withLogger(Logger.make(({ message }) => logs.push(String(message)))),
+    Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+  );
+});
+
+it.effect("reports a response-header timeout as a download timeout", () =>
+  Effect.gen(function* () {
+    const responsePending = yield* Deferred.make<void>();
+    const h = yield* makeHarness({ unresponsiveUrl: asset.url, responsePending });
+    yield* h.installation.start;
+    yield* Deferred.await(responsePending);
+    yield* TestClock.adjust("21 seconds");
+    const result = yield* terminalState(h.installation);
+    expect(result.phase).toBe("failed");
+    expect(result.message).toContain("timed out while waiting for response headers");
+    expect(result.message).not.toContain("disk space");
+  }).pipe(
+    Effect.scoped,
+    Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, TestClock.layer())),
+  ),
 );
 
 it.effect("rejects corrupted downloads without publishing a runtime", () =>

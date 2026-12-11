@@ -235,8 +235,9 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
       if (refuseCustomExecutable && binaryPath && binaryPath !== "codex") {
         return yield* customExecutable();
       }
-      // Managed setup keeps T3's private download; any other Codex uses OpenAI's script.
-      return config.setupMode === "managed"
+      // Mcode uses its own credentials with the same verified native download.
+      return config.setupMode === "managed" ||
+        (instanceId === "meta-codex" && (!binaryPath || binaryPath === "codex"))
         ? { driver, route: managedRoute(codexInstallation) }
         : { driver, route: vendorRoute("codex", env) };
     }
@@ -301,6 +302,22 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
   yield* antigravityInstallation.changes.pipe(
     succeededOnce,
     Stream.runForEach(() => checkManagedRuntimeInstances().pipe(Effect.ignore({ log: true }))),
+    Effect.forkIn(scope),
+  );
+  // Version changes also cover removal. A successful reinstallation at the same
+  // version needs a new probe too. Subscribe once for both cases.
+  yield* codexInstallation.changes.pipe(
+    Stream.zipWithPrevious,
+    Stream.filter(
+      ([previous, current]) =>
+        (Option.isSome(previous) && previous.value.installedVersion !== current.installedVersion) ||
+        (current.phase === "succeeded" &&
+          current.operationId !== null &&
+          (Option.isNone(previous) ||
+            previous.value.phase !== "succeeded" ||
+            previous.value.operationId !== current.operationId)),
+    ),
+    Stream.runForEach(() => refreshDriverInstances(CODEX).pipe(Effect.ignore({ log: true }))),
     Effect.forkIn(scope),
   );
   // A vendor script finished: re-probe so instances report the new CLI without a restart. A

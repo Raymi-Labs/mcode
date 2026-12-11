@@ -1,3 +1,4 @@
+import type * as Scope from "effect/Scope";
 import {
   ProviderSetupError,
   type ProviderAuthMethod,
@@ -39,6 +40,7 @@ export const makeCodexCliAuth = Effect.fn("makeCodexCliAuth")(function* (options
   readonly instanceId: ProviderInstanceId;
   /** Instances that share this key share one Codex home, so one sign-in affects all of them. */
   readonly credentialKey: string;
+  readonly resolveBinaryPath?: Effect.Effect<string, never, Scope.Scope>;
   readonly launch: {
     readonly binaryPath: string;
     readonly homePath?: string | undefined;
@@ -58,7 +60,10 @@ export const makeCodexCliAuth = Effect.fn("makeCodexCliAuth")(function* (options
     });
 
   const openClient = (operation: string) =>
-    withCodexAppServerClient({ ...options.launch, cwd: process.cwd() }).pipe(
+    (options.resolveBinaryPath ?? Effect.succeed(options.launch.binaryPath)).pipe(
+      Effect.flatMap((binaryPath) =>
+        withCodexAppServerClient({ ...options.launch, binaryPath, cwd: process.cwd() }),
+      ),
       Effect.map(({ client }) => client),
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
       Effect.mapError((cause) =>

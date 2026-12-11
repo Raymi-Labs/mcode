@@ -57,6 +57,32 @@ it("falls back to the selected HTTPS origin when the binary is absent or cannot 
     gatewayEndpoint: "https://meta-api.com",
   });
 });
+it("discovers CLI executables on PATH, in vendor folders and in the active managed Codex package", async () => {
+  const make = (path: string, managed?: () => Promise<boolean>) =>
+    createCoreSidecar(
+      root,
+      root,
+      { PATH: path, HOME: root },
+      "darwin",
+      globalThis.fetch,
+      undefined,
+      undefined,
+      managed,
+    );
+  const bin = NodePath.join(root, ".local", "bin");
+  const other = NodePath.join(root, "other");
+  await NodeFSP.mkdir(bin, { recursive: true });
+  await NodeFSP.mkdir(other);
+  await NodeFSP.writeFile(NodePath.join(bin, "claude"), "fixture", { mode: 0o700 });
+  const codex = NodePath.join(other, "codex");
+  await NodeFSP.writeFile(codex, "fixture", { mode: 0o700 });
+  expect(await make("").cliInstalled("claude")).toBe(true);
+  expect(await make("").cliInstalled("codex")).toBe(false);
+  expect(await make(other).cliInstalled("codex")).toBe(true);
+  expect(await make("", async () => true).cliInstalled("codex")).toBe(true);
+  await NodeFSP.rm(codex);
+  expect(await make("", async () => false).cliInstalled("codex")).toBe(false);
+});
 const realBinary = process.env.MCODE_TEST_CORE_BIN;
 it.each(["fixture", ...(realBinary ? ["native"] : [])])(
   "configures, reloads, switches routes and reaps the %s child",

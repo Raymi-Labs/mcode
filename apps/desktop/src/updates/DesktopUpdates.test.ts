@@ -35,6 +35,193 @@ const nextPublishedState = (emit: () => void) =>
   });
 
 describe("DesktopUpdates", () => {
+  it.effect("uses a packaged generic app-update.yml without a managed feed policy", () => {
+    const harness = makeHarness({
+      appUpdateYml:
+        "provider: generic\nurl: https://download.meta-api.vip/mcode/update\nupdaterCacheDirName: mcode-updater\n",
+      env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+    });
+
+    return Effect.scoped(
+      Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+
+        const configured = yield* updates.getState;
+        assert.isTrue(configured.enabled);
+        assert.equal(configured.status, "idle");
+
+        const check = yield* updates.check("menu");
+        assert.isTrue(check.checked);
+        assert.equal(harness.checkCount(), 1);
+        assert.deepEqual(harness.feedUrls(), [
+          { provider: "generic", url: "https://download.meta-api.vip/mcode/update" },
+        ]);
+
+        harness.emit("update-available", {
+          version: "1.2.4",
+          releaseName: "Mcode stable release",
+          releaseNotes: "- fix: generic feed release notes",
+        });
+        yield* flushCallbacks;
+
+        const offered = yield* updates.getState;
+        assert.equal(offered.status, "available");
+        assert.equal(offered.availableVersion, "1.2.4");
+        assert.deepEqual(offered.releaseNotes, [
+          { version: "1.2.4", items: ["fix: generic feed release notes"], totalItems: 1 },
+        ]);
+      }),
+    ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+  });
+
+  it.effect.each([
+    {
+      mode: "enterprise feed",
+      env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+      policy: {
+        ...DesktopUpdatePolicy.unmanagedUpdatePolicy,
+        feedUrl: "https://updates.example.com/mcode",
+        message: "Example Corp manages Mcode updates.",
+      },
+      expectedFeedUrl: "https://updates.example.com/mcode",
+    },
+    {
+      mode: "mock updates",
+      env: { T3CODE_DESKTOP_MOCK_UPDATES: "true" },
+      policy: DesktopUpdatePolicy.unmanagedUpdatePolicy,
+      expectedFeedUrl: "http://localhost:4141",
+    },
+  ] as const)(
+    "skips the packaged .com manifest probe when using $mode",
+    ({ env, policy, expectedFeedUrl }) => {
+      const probes: string[] = [];
+      const harness = makeHarness({
+        appUpdateYml: "provider: generic\nurl: https://meta-api.com/mcode/update\n",
+        env,
+        policy,
+        fetchManifest: async (url) => {
+          probes.push(String(url));
+          return new Response(null, { status: 200 });
+        },
+      });
+
+      return Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+        yield* updates.check("menu");
+        assert.deepEqual(probes, []);
+        assert.deepEqual(harness.feedUrls(), [{ provider: "generic", url: expectedFeedUrl }]);
+        assert.equal(harness.checkCount(), 1);
+      }).pipe(Effect.scoped, Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+    },
+  );
+
+  it.effect.each([
+    {
+      platform: "darwin",
+      manifest: "latest-mac.yml",
+      response: "valid",
+      origin: "https://meta-api.com",
+    },
+    {
+      platform: "win32",
+      manifest: "latest.yml",
+      response: "valid",
+      origin: "https://meta-api.com",
+    },
+    {
+      platform: "win32",
+      manifest: "latest.yml",
+      response: "html",
+      origin: "https://download.meta-api.vip",
+    },
+    {
+      platform: "darwin",
+      manifest: "latest-mac.yml",
+      response: "network",
+      origin: "https://download.meta-api.vip",
+    },
+    {
+      platform: "darwin",
+      manifest: "latest-mac.yml",
+      response: "redirect",
+      origin: "https://download.meta-api.vip",
+    },
+    {
+      platform: "darwin",
+      manifest: "latest-mac.yml",
+      response: "incomplete",
+      origin: "https://download.meta-api.vip",
+    },
+  ] as const)(
+    "selects $origin for $platform when the primary manifest is $response",
+    ({ platform, manifest, response, origin }) => {
+      const probes: Array<{ url: string; redirect?: RequestRedirect | undefined }> = [];
+      const harness = makeHarness({
+        platform,
+        appUpdateYml: "provider: generic\nurl: https://meta-api.com/mcode/update/\n",
+        env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+        fetchManifest: async (url, init) => {
+          probes.push({ url: String(url), redirect: init?.redirect });
+          if (response === "network") throw new Error("offline");
+          if (response === "html") return new Response("<!doctype html><title>SPA</title>");
+          if (response === "redirect") return Response.redirect("https://other.invalid/", 302);
+          if (response === "incomplete") return new Response("version: 1.2.4\n");
+          return new Response(
+            "version: 1.2.4\nfiles:\n  - url: update.zip\n    sha512: abc\n    size: 10\nreleaseDate: '2026-12-01'\n",
+          );
+        },
+      });
+      return Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+        yield* updates.check("menu");
+        assert.deepEqual(probes, [
+          { url: `https://meta-api.com/mcode/update/${manifest}`, redirect: "error" },
+        ]);
+        assert.deepEqual(harness.feedUrls(), [
+          { provider: "generic", url: `${origin}/mcode/update` },
+        ]);
+        assert.equal(harness.checkCount(), 1);
+      }).pipe(Effect.scoped, Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+    },
+  );
+  it.effect("aborts an unresponsive primary probe after four seconds and checks R2", () =>
+    Effect.gen(function* () {
+      const started = yield* Deferred.make<void>();
+      let aborted = false;
+      const harness = makeHarness({
+        appUpdateYml: "provider: generic\nurl: https://download.meta-api.vip/mcode/update\n",
+        env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+        fetchManifest: (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener(
+              "abort",
+              () => {
+                aborted = true;
+                reject(new Error("aborted"));
+              },
+              { once: true },
+            );
+            Deferred.doneUnsafe(started, Effect.void);
+          }),
+      });
+      yield* Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+        const checking = yield* updates.check("menu").pipe(Effect.forkChild);
+        yield* Deferred.await(started);
+        yield* TestClock.adjust("4 seconds");
+        yield* Fiber.join(checking);
+        assert.isTrue(aborted);
+        assert.deepEqual(harness.feedUrls(), [
+          { provider: "generic", url: "https://download.meta-api.vip/mcode/update" },
+        ]);
+      }).pipe(Effect.scoped, Effect.provide(harness.layer));
+    }).pipe(Effect.provide(TestClock.layer())),
+  );
+
   it.effect("updates Linux .deb installs and leaves other non-AppImage installs off", () =>
     Effect.gen(function* () {
       const linuxState = (packageType: string | undefined) =>

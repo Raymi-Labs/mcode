@@ -10,6 +10,7 @@ import {
   ANTIGRAVITY_AUTH_METHODS,
   type AntigravityAuthMethod,
   type EnvironmentId,
+  type ProviderInstallState,
   type ProviderInstanceId,
   type ServerProvider,
 } from "@t3tools/contracts";
@@ -40,6 +41,37 @@ interface ProviderSetupSectionProps {
   readonly displayName: string;
   // Antigravity can also download a runtime T3 Code manages, next to a CLI on PATH.
   readonly managedRuntime?: boolean;
+  // Mcode signs managed instances in with its platform token, so vendor sign-in would mislead.
+  readonly hideAuthentication?: boolean;
+}
+
+/** The download bar for an install that knows its size; renders nothing otherwise. */
+export function ProviderInstallProgress({
+  installation,
+  label,
+}: {
+  readonly installation: ProviderInstallState | null;
+  readonly label: string;
+}) {
+  if (
+    installation?.phase !== "downloading" ||
+    installation.totalBytes === null ||
+    installation.totalBytes <= 0
+  ) {
+    return null;
+  }
+  return (
+    <progress
+      aria-label={label}
+      // Forced-colors mode repaints the track and fill as Canvas, and
+      // appearance:auto cannot bring the native widget back: the
+      // preflight border reset marks every <progress> as author-styled,
+      // so Chromium keeps its fallback paint. Use system colors instead.
+      className="block h-1 w-full appearance-none overflow-hidden rounded-full bg-muted forced-colors:border [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary forced-colors:[&::-moz-progress-bar]:bg-[Highlight] [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary forced-colors:[&::-webkit-progress-value]:bg-[Highlight]"
+      value={installation.downloadedBytes}
+      max={installation.totalBytes}
+    />
+  );
 }
 
 export function readAntigravityAuthMethod(config: unknown): AntigravityAuthMethod {
@@ -97,6 +129,7 @@ export function ProviderSetupSection(props: ProviderSetupSectionProps) {
           enabled={props.enabled}
           name={name}
           managedRuntime={props.managedRuntime ?? false}
+          hideAuthentication={props.hideAuthentication ?? false}
         />
       )}
     </section>
@@ -112,6 +145,7 @@ function ProviderSetupActions({
   binaryPath,
   name,
   managedRuntime,
+  hideAuthentication,
 }: Pick<
   ProviderSetupSectionProps,
   "environmentId" | "environmentLabel" | "instanceId" | "enabled" | "binaryPath"
@@ -120,10 +154,14 @@ function ProviderSetupActions({
   readonly authMethod: AntigravityAuthMethod;
   readonly name: string;
   readonly managedRuntime: boolean;
+  readonly hideAuthentication: boolean;
 }) {
   const gt = useGT();
   const target = { environmentId, input: { instanceId } };
-  const authQuery = useEnvironmentQuery(serverEnvironment.providerAuthState(target), useMessages());
+  const authQuery = useEnvironmentQuery(
+    hideAuthentication ? null : serverEnvironment.providerAuthState(target),
+    useMessages(),
+  );
   const installQuery = useEnvironmentQuery(
     serverEnvironment.providerInstallState(target),
     useMessages(),
@@ -244,20 +282,10 @@ function ProviderSetupActions({
               {installationStatusMessage}
             </p>
             <div className="h-1">
-              {installation?.phase === "downloading" &&
-              installation.totalBytes !== null &&
-              installation.totalBytes > 0 ? (
-                <progress
-                  aria-label={gt`${{ name }} download`}
-                  // Forced-colors mode repaints the track and fill as Canvas, and
-                  // appearance:auto cannot bring the native widget back: the
-                  // preflight border reset marks every <progress> as author-styled,
-                  // so Chromium keeps its fallback paint. Use system colors instead.
-                  className="block h-1 w-full appearance-none overflow-hidden rounded-full bg-muted forced-colors:border [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary forced-colors:[&::-moz-progress-bar]:bg-[Highlight] [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary forced-colors:[&::-webkit-progress-value]:bg-[Highlight]"
-                  value={installation.downloadedBytes}
-                  max={installation.totalBytes}
-                />
-              ) : null}
+              <ProviderInstallProgress
+                installation={installation}
+                label={gt`${{ name }} download`}
+              />
             </div>
             {!installActive &&
             installation?.message &&
@@ -340,13 +368,15 @@ function ProviderSetupActions({
         }
       />
 
-      <ProviderAuthenticationSection
-        environmentId={environmentId}
-        environmentLabel={environmentLabel}
-        instanceId={instanceId}
-        provider={provider}
-        readOnly={false}
-      />
+      {hideAuthentication ? null : (
+        <ProviderAuthenticationSection
+          environmentId={environmentId}
+          environmentLabel={environmentLabel}
+          instanceId={instanceId}
+          provider={provider}
+          readOnly={false}
+        />
+      )}
 
       {error || queryError ? (
         <div className="grid gap-2 px-3 py-3 sm:px-4">

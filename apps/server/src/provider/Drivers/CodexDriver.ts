@@ -1,3 +1,5 @@
+import { mcodeCodexEnvironment, mcodeProviderHome } from "../../mcode/codexRuntime.ts";
+import { resolveCommandPath } from "@t3tools/shared/shell";
 import { resolveProviderProbeTimeoutMs } from "@t3tools/provider-core/server/snapshotProbe";
 import { CodexSettings, ProviderDriverKind } from "@t3tools/contracts";
 import * as Digest from "effect/crypto/Digest";
@@ -183,7 +185,8 @@ export const CodexDriver: ProviderDriver<
     enabled,
     config,
   }) {
-    if (config.setupMode === "managed")
+    const isMcode = instanceId === "meta-codex";
+    if (!isMcode && config.setupMode === "managed")
       return yield* makeManagedCodexProvider({
         instanceId,
         displayName,
@@ -204,13 +207,24 @@ export const CodexDriver: ProviderDriver<
     const modelCatalog = yield* ModelCatalog.ModelCatalog;
     const currentCatalog = modelCatalog.current(DRIVER_KIND);
     const processEnv = yield* withVendorCliInstallPath(
-      yield* mergeProviderInstanceEnvironment(environment, yield* HostProcess.Environment),
+      mcodeCodexEnvironment(
+        instanceId,
+        yield* mergeProviderInstanceEnvironment(environment, yield* HostProcess.Environment),
+      ),
     );
-    const environmentHome = processEnv.CODEX_HOME;
-    const homeConfig =
-      !config.homePath.trim() && environmentHome?.trim()
-        ? { ...config, homePath: environmentHome }
-        : config;
+    // Only the private home contains the matching gateway config and credentials.
+    // Even a stale restored provider entry must not open the host's Codex account.
+    let homeConfig = config;
+    if (isMcode) {
+      const homePath = mcodeProviderHome(
+        pathService,
+        (yield* ServerConfig.ServerConfig).stateDir,
+        instanceId,
+      );
+      homeConfig = { ...config, homePath, shadowHomePath: "", setupMode: "existing" };
+    } else if (!config.homePath.trim() && processEnv.CODEX_HOME?.trim()) {
+      homeConfig = { ...config, homePath: processEnv.CODEX_HOME };
+    }
     const homeLayout = yield* resolveCodexHomeLayout(homeConfig);
     const continuationIdentity = codexContinuationIdentity(homeLayout);
     const stampInstance = withInstanceIdentity({
@@ -222,7 +236,7 @@ export const CodexDriver: ProviderDriver<
     });
     const stampIdentity: typeof stampInstance = (draft) => ({
       ...stampInstance(draft),
-      // The vendor installer puts `codex` on PATH, so it cannot fill a custom binary path.
+      // A downloaded CLI cannot replace an explicitly selected executable.
       setup: {
         canAuthenticate: true,
         canInstall: ["", "codex"].includes(config.binaryPath.trim()),
@@ -240,12 +254,43 @@ export const CodexDriver: ProviderDriver<
       ),
     );
     const effectiveConfig = {
-      ...config,
+      ...homeConfig,
       enabled,
       binaryPath: expandHomePath(config.binaryPath, yield* HostProcess.HomeDirectory),
       homePath: homeLayout.effectiveHomePath ?? "",
       launchArgs: codexHomeLaunchArgs(pathService, homeLayout, config.launchArgs),
     } satisfies CodexSettings;
+    const usesMcodeBinary = isMcode && ["", "codex"].includes(config.binaryPath.trim());
+    // Resolve at launch: an instance may already exist when its download finishes.
+    // Keep the user's PATH/vendor install ahead of the managed package, and take
+    // a lease for sessions so an update cannot prune a running release.
+    const localBinary = resolveCommandPath("codex", { env: processEnv }).pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, pathService),
+    );
+    const pickBinary = <R>(
+      managed: Effect.Effect<
+        CodexInstallation.CodexExecutable,
+        CodexInstallation.CodexInstallationError,
+        R
+      >,
+    ) =>
+      usesMcodeBinary
+        ? localBinary.pipe(
+            Effect.filterOrElse(
+              (local) => local !== null,
+              () =>
+                managed.pipe(
+                  Effect.map((cli) => cli.executablePath),
+                  Effect.orElseSucceed(() => "codex"),
+                ),
+            ),
+          )
+        : Effect.succeed(effectiveConfig.binaryPath);
+    const binary = pickBinary(Effect.suspend(() => installation.resolve("managed")));
+    const leasedBinary = usesMcodeBinary
+      ? pickBinary(Effect.suspend(() => installation.acquire("managed")))
+      : undefined;
     const resolveInstallation = yield* makeCachedProviderMaintenanceResolution(
       resolveProviderMaintenanceCapabilitiesEffect(
         makeCodexMaintenanceResolver(homeLayout.sharedHomePath),
@@ -280,6 +325,7 @@ export const CodexDriver: ProviderDriver<
           Effect.map((value) => value.models),
         ),
         compatibility: installation.compatibility,
+        ...(leasedBinary ? { resolveBinaryPath: leasedBinary } : {}),
       },
     ).pipe(
       Effect.mapError(
@@ -298,7 +344,10 @@ export const CodexDriver: ProviderDriver<
     const checkProvider = modelCatalog.refreshInBackground.pipe(
       Effect.andThen(
         Effect.zipWith(
-          checkCodexProviderStatus(effectiveConfig, undefined, processEnv).pipe(
+          binary.pipe(
+            Effect.flatMap((binaryPath) =>
+              checkCodexProviderStatus({ ...effectiveConfig, binaryPath }, undefined, processEnv),
+            ),
             Effect.provideService(Scope.Scope, providerScope),
           ),
           currentCatalog,
@@ -313,11 +362,16 @@ export const CodexDriver: ProviderDriver<
     const codexHelper = yield* makeCodexAppServerHelper().pipe(
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
     );
-    const checkUsageLimits = probeCodexUsageLimits({
-      helper: codexHelper,
-      codexSettings: effectiveConfig,
-      environment: processEnv,
-    }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner));
+    const checkUsageLimits = binary.pipe(
+      Effect.flatMap((binaryPath) =>
+        probeCodexUsageLimits({
+          helper: codexHelper,
+          codexSettings: { ...effectiveConfig, binaryPath },
+          environment: processEnv,
+        }),
+      ),
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+    );
     const snapshotSettings = yield* makeProviderSnapshotSettingsSource(effectiveConfig);
     const snapshot = yield* makeManagedServerProvider<ProviderSnapshotSettings<CodexSettings>>({
       resolveMaintenance,
@@ -361,6 +415,7 @@ export const CodexDriver: ProviderDriver<
     const auth = yield* makeCodexCliAuth({
       instanceId,
       credentialKey: `codex:${accountKey}`,
+      ...(leasedBinary ? { resolveBinaryPath: leasedBinary } : {}),
       launch: {
         binaryPath: effectiveConfig.binaryPath,
         homePath: effectiveConfig.homePath,
@@ -376,6 +431,8 @@ export const CodexDriver: ProviderDriver<
       effectiveConfig,
       processEnv,
       snapshot.getSnapshot,
+      undefined,
+      leasedBinary,
     );
     const probeSkills = yield* makeCodexSkillsProbe(codexHelper).pipe(
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
@@ -385,13 +442,18 @@ export const CodexDriver: ProviderDriver<
         ? snapshot.getSnapshot
         : Effect.all([
             snapshot.getSnapshot,
-            probeSkills({
-              binaryPath: effectiveConfig.binaryPath,
-              homePath: effectiveConfig.homePath,
-              launchArgs: resolveCodexLaunchArgs(effectiveConfig.launchArgs, processEnv),
-              cwd,
-              environment: processEnv,
-            }).pipe(Effect.timeout(resolveProviderProbeTimeoutMs("codex", 20_000, processEnv))),
+            binary.pipe(
+              Effect.flatMap((binaryPath) =>
+                probeSkills({
+                  binaryPath,
+                  homePath: effectiveConfig.homePath,
+                  launchArgs: resolveCodexLaunchArgs(effectiveConfig.launchArgs, processEnv),
+                  cwd,
+                  environment: processEnv,
+                }),
+              ),
+              Effect.timeout(resolveProviderProbeTimeoutMs("codex", 20_000, processEnv)),
+            ),
           ]).pipe(
             Effect.map(([machineSnapshot, skills]) => ({ ...machineSnapshot, skills })),
             Effect.mapError(
@@ -412,7 +474,7 @@ export const CodexDriver: ProviderDriver<
         .redeem(accountKey, (idempotencyKey) =>
           Effect.gen(function* () {
             const { client } = yield* withCodexAppServerClient({
-              binaryPath: effectiveConfig.binaryPath,
+              binaryPath: yield* leasedBinary ?? binary,
               homePath: effectiveConfig.homePath,
               launchArgs: resolveCodexLaunchArgs(effectiveConfig.launchArgs, processEnv),
               cwd: process.cwd(),

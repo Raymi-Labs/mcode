@@ -63,6 +63,7 @@ const makeHarness = Effect.fn("providerInstallation.test.makeHarness")(function*
     settings?: Parameters<typeof ServerSettings.layerTest>[0];
     /** The states an install passes through, whoever started it. */
     installStates?: ReadonlyArray<ProviderInstallState>;
+    codexStates?: ReadonlyArray<ProviderInstallState>;
     /** A managed Antigravity runtime is on disk. */
     managedRuntime?: boolean;
     /** A compatible `agy` resolves on PATH. */
@@ -76,6 +77,7 @@ const makeHarness = Effect.fn("providerInstallation.test.makeHarness")(function*
   const calls: string[] = [];
   const vendorStarts: VendorCliInstallation.VendorCliInstallInput[] = [];
   const observed = yield* Deferred.make<void>();
+  const codexObserved = yield* Deferred.make<void>();
   let protectedPaths: ReadonlyArray<string> = [];
   const configured = input.instance ?? instance();
   const all = [configured, ...(input.others ?? [])];
@@ -135,7 +137,9 @@ const makeHarness = Effect.fn("providerInstallation.test.makeHarness")(function*
           return { ...state, driver: ProviderDriverKind.make("codex") };
         }),
       state: Effect.succeed({ ...state, driver: ProviderDriverKind.make("codex") }),
-      changes: Stream.succeed({ ...state, driver: ProviderDriverKind.make("codex") }),
+      changes: Stream.fromIterable(
+        input.codexStates ?? [{ ...state, driver: ProviderDriverKind.make("codex") }],
+      ).pipe(Stream.ensuring(Deferred.succeed(codexObserved, undefined))),
       checkForUpdate: Effect.void,
       remove: (paths) =>
         Effect.sync(() => {
@@ -192,6 +196,7 @@ const makeHarness = Effect.fn("providerInstallation.test.makeHarness")(function*
     calls,
     vendorStarts,
     observed,
+    codexObserved,
     refreshedInstances,
     protectedPaths: () => protectedPaths,
   };
@@ -318,6 +323,32 @@ describe("provider installation routing", () => {
       }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 
+  it.effect(
+    "routes Mcode to the verified Codex download and refreshes every Codex instance once",
+    () =>
+      Effect.gen(function* () {
+        const id = ProviderInstanceId.make("meta-codex");
+        const other = ProviderInstanceId.make("other-codex");
+        const kind = ProviderDriverKind.make("codex");
+        const h = yield* makeHarness({
+          instance: instance(kind, id),
+          others: [instance(kind, other), instance()],
+          settings: {
+            providerInstances: { [id]: { driver: kind, config: { binaryPath: "codex" } } },
+          },
+          codexStates: [
+            installed("native-1", "downloading"),
+            installed("native-1", "succeeded"),
+            installed("native-1", "succeeded"),
+          ],
+        });
+        yield* h.router.start({ instanceId: id });
+        yield* Deferred.await(h.codexObserved);
+        assert.include(h.calls, "codex-start");
+        assert.isEmpty(h.vendorStarts);
+        assert.sameMembers(h.refreshedInstances, [id, other]);
+      }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
   it.effect.each([
     { operationId: "vendor-1", expected: "vendor-cancel:antigravity" },
     { operationId: "install-1", expected: "cancel" },

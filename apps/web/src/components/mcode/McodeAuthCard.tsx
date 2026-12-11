@@ -1,6 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
 import { ProviderInstanceId, type EnvironmentId } from "@t3tools/contracts";
-import { useNavigate } from "@tanstack/react-router";
 import { T, part, plural, useGT } from "gt-react";
 import { useState } from "react";
 import { isWebUrl } from "../../browser/webUrl";
@@ -11,6 +10,7 @@ import { Button, InlineButton } from "../ui/button";
 import { SettingsRow, SettingsSection } from "../settings/settingsLayout";
 import { T3AppIcon } from "../T3AppIcon";
 import { openMcodeAuthDialog } from "./McodeAuthDialog";
+import { McodeEngineRow } from "./McodeEngineRow";
 import { useMcodeStatus } from "./useMcodeStatus";
 import { usePlatformCommand } from "./usePlatformCommand";
 
@@ -22,7 +22,6 @@ export function McodeAuthCard({
   children?: React.ReactNode;
 }) {
   const gt = useGT();
-  const navigate = useNavigate();
   const status = useMcodeStatus(environmentId);
   const readable = useAtomValue(mcode.getStatus.permissionAtom(environmentId));
   const repairAllowed = useAtomValue(mcode.repairToken.permissionAtom(environmentId));
@@ -31,6 +30,7 @@ export function McodeAuthCard({
   const [linkError, setLinkError] = useState<string | null>(null);
 
   const openWebsite = (url: string) => {
+    setLinkError(null);
     if (!isWebUrl(url)) {
       setLinkError(gt`Unable to open link.`);
       return;
@@ -39,6 +39,36 @@ export function McodeAuthCard({
       .shell.openExternal(url)
       .catch(() => setLinkError(gt`Unable to open link.`));
   };
+
+  const token = status?.sharedTokenStatus;
+  const describeToken = (): string => {
+    if (token === undefined || token.state === "ready") {
+      return gt`Shared token used by the managed Claude Code and Codex CLI providers.`;
+    }
+    const reason = token.reason ?? null;
+    switch (reason) {
+      case "disabled":
+        return gt`The platform unified token is disabled. Enable or delete it in the website console, then select Repair token.`;
+      case "expired":
+        return gt`The platform unified token has expired. Resolve it in the website console, then select Repair token.`;
+      case "quota_exhausted":
+        return gt`This token's own quota is used up. Adjust or delete it in the website console, then select Repair token.`;
+      case "invalid_routing":
+        return gt`The unified token's group routing is invalid. Delete this token in the website console, then select Repair token.`;
+      case "deleted":
+        return gt`The unified token was deleted on the platform. Select Repair token to recreate it automatically.`;
+      case "key_unavailable":
+        return gt`The unified token key could not be read. Select Repair token to try again, or check it in the website console.`;
+      case "unknown_status":
+      case null:
+        return token.state === "missing"
+          ? gt`There is no unified token yet. Select Repair token to create one automatically.`
+          : gt`The unified token is unusable. Check it in the website console, then select Repair token.`;
+      default:
+        return reason satisfies never;
+    }
+  };
+  const tokenDiagnosis = describeToken();
 
   return (
     <>
@@ -101,7 +131,14 @@ export function McodeAuthCard({
           <>
             <SettingsRow
               title={status.displayName || status.username || gt`Mcode account`}
-              description={status.displayName && status.username ? status.username : undefined}
+              description={
+                <span className="flex flex-wrap gap-x-2 gap-y-1">
+                  {status.displayName && status.username ? <span>{status.username}</span> : null}
+                  {status.userId ? (
+                    <span className="tabular-nums">{gt`ID: ${{ id: status.userId }}`}</span>
+                  ) : null}
+                </span>
+              }
               control={
                 <div className="flex flex-wrap items-center justify-end gap-2">
                   {status.balanceDisplay ? (
@@ -134,7 +171,7 @@ export function McodeAuthCard({
             />
             <SettingsRow
               title={gt`Unified token`}
-              description={gt`Shared token used by the managed Claude Code and Codex CLI providers.`}
+              description={tokenDiagnosis}
               status={
                 <Badge variant={status.sharedTokenStatus.state === "ready" ? "outline" : "warning"}>
                   {status.sharedTokenStatus.state === "ready"
@@ -146,57 +183,45 @@ export function McodeAuthCard({
               }
               control={
                 status.sharedTokenStatus.state === "ready" ? undefined : (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy || !repairAllowed}
-                    onClick={() => void run(mcode.repairToken, {})}
-                  >
-                    <T>Repair token</T>
-                  </Button>
-                )
-              }
-            />
-            {(["claude", "codex"] as const).map((host) => {
-              const installed =
-                host === "claude"
-                  ? status.runtime.managedInstances.claudeCliInstalled
-                  : status.runtime.managedInstances.codexCliInstalled;
-              const providerName = host === "claude" ? gt`Claude Code` : gt`Codex CLI`;
-              return (
-                <SettingsRow
-                  key={host}
-                  title={providerName}
-                  description={
-                    installed
-                      ? gt`The managed CLI is installed.`
-                      : gt`Install and configure the managed CLI for this account.`
-                  }
-                  status={
-                    <Badge variant="outline">{installed ? gt`Installed` : gt`Not installed`}</Badge>
-                  }
-                  control={
-                    installed ? undefined : (
+                  <div className="flex flex-wrap items-center gap-2 @min-[32rem]/settings-row:justify-end">
+                    {status.sharedTokenStatus.state === "invalid" && isWebUrl(status.websiteUrl) ? (
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() =>
-                          void navigate({
-                            to: "/settings/providers",
-                            search: {
-                              environmentId,
-                              instanceId: ProviderInstanceId.make(`meta-${host}`),
-                            },
-                          })
-                        }
+                        onClick={() => openWebsite(status.websiteUrl)}
                       >
-                        <T>Open provider setup</T>
+                        <T>Open website console</T>
                       </Button>
-                    )
-                  }
-                />
-              );
-            })}
+                    ) : null}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy || !repairAllowed}
+                      onClick={() => void run(mcode.repairToken, {})}
+                    >
+                      <T>Repair token</T>
+                    </Button>
+                  </div>
+                )
+              }
+            />
+            {(["claude", "codex"] as const).map((host) => (
+              <McodeEngineRow
+                key={host}
+                environmentId={environmentId}
+                instanceId={ProviderInstanceId.make(
+                  (host === "claude"
+                    ? status.runtime.managedInstances.claudeInstanceId
+                    : status.runtime.managedInstances.codexInstanceId) ?? `meta-${host}`,
+                )}
+                providerName={host === "claude" ? gt`Claude Code` : gt`Codex CLI`}
+                cliInstalled={
+                  host === "claude"
+                    ? status.runtime.managedInstances.claudeCliInstalled
+                    : status.runtime.managedInstances.codexCliInstalled
+                }
+              />
+            ))}
             <SettingsRow
               title={gt`Sign out`}
               description={gt`Disconnect this Mcode account from the current environment.`}

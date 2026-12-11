@@ -1,3 +1,4 @@
+import type { McodeSharedTokenStatus } from "@t3tools/contracts";
 import { fail, list, object, string, type Request, type Session } from "./upstream.ts";
 const name = "元衡桌面端 - 统一令牌";
 async function find(request: Request, session: Session, saved: number | null) {
@@ -53,6 +54,7 @@ export async function resolveToken(
     if (saved !== null && !repair)
       return {
         state: "missing",
+        reason: "deleted",
         tokenId: saved,
         primaryGroup: null,
         routedGroups: [],
@@ -91,23 +93,35 @@ export async function resolveToken(
         (g): g is string => typeof g === "string" && g.length > 0 && g.trim() === g && g !== "auto",
       )
     : [];
-  if (
-    row.status !== 1 ||
-    (Number(row.expired_time) > 0 && Number(row.expired_time) <= now / 1000) ||
-    (row.unlimited_quota !== true && !(Number(row.remain_quota) > 0)) ||
+  const invalidRouting =
     !Array.isArray(routes) ||
     routes.length !== routedGroups.length ||
     !routedGroups.length ||
     routedGroups.length > 100 ||
     new Set(routedGroups).size !== routedGroups.length ||
-    routedGroups[0] !== row.group
-  )
-    return { state: "invalid", tokenId, primaryGroup: null, routedGroups: [], key: null } as const;
-  const raw = string(
-    object((await request("/api/token/" + tokenId + "/key", session)).body.data).key,
-  ).trim();
-  if (raw.length > 4096 || /\s|\*/.test(raw) || raw === "sk-")
-    return fail("Invalid upstream API key.");
+    routedGroups[0] !== row.group;
+  // A repair may recreate a confirmed deletion. Never re-enable an existing
+  // token, increase its quota, change its routing, or revoke it on the user's behalf.
+  const invalid = (reason: NonNullable<McodeSharedTokenStatus["reason"]>) =>
+    ({
+      state: "invalid",
+      reason,
+      tokenId,
+      primaryGroup: null,
+      routedGroups: [],
+      key: null,
+    }) as const;
+  if (row.status === 2) return invalid("disabled");
+  if (row.status === 3 || (Number(row.expired_time) > 0 && Number(row.expired_time) <= now / 1000))
+    return invalid("expired");
+  if (row.status === 4 || (row.unlimited_quota !== true && !(Number(row.remain_quota) > 0)))
+    return invalid("quota_exhausted");
+  if (row.status !== 1) return invalid("unknown_status");
+  if (invalidRouting) return invalid("invalid_routing");
+  const value = object((await request("/api/token/" + tokenId + "/key", session)).body.data).key;
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw || raw.length > 4096 || /\s|\*/.test(raw) || raw === "sk-")
+    return invalid("key_unavailable");
   const key = raw.startsWith("sk-") ? raw : "sk-" + raw;
   if (repair || (saved !== null && saved !== tokenId)) {
     const available = list((await request("/v1/models", undefined, undefined, key)).body.data);

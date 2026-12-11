@@ -146,8 +146,10 @@ export interface CodexExecutable {
 }
 interface CodexInstallationService {
   readonly managedDirectory: string;
-  readonly resolve: () => Effect.Effect<CodexExecutable, CodexInstallationError>;
-  readonly acquire: () => Effect.Effect<CodexExecutable, CodexInstallationError, Scope.Scope>;
+  readonly resolve: (source?: "managed") => Effect.Effect<CodexExecutable, CodexInstallationError>;
+  readonly acquire: (
+    source?: "managed",
+  ) => Effect.Effect<CodexExecutable, CodexInstallationError, Scope.Scope>;
   readonly compatibility: (
     version: string,
   ) => Effect.Effect<ServerProviderCompatibilityAdvisory | undefined>;
@@ -394,10 +396,10 @@ export const makeCodexInstallation = Effect.fn("makeCodexInstallation")(function
       wrapFailure("resolve", "Codex is not installed in Mcode. Install it to continue."),
     ),
   );
-  const acquire = Effect.fn("CodexInstallation.acquire")(function* () {
+  const acquire = Effect.fn("CodexInstallation.acquire")(function* (source?: "managed") {
     return yield* Effect.acquireRelease(
       gate.withPermit(
-        resolve().pipe(
+        resolve(source).pipe(
           Effect.tap((executable) =>
             Effect.sync(() => {
               const key = executable.managedVersionDirectory ?? executable.executablePath;
@@ -536,7 +538,8 @@ export const makeCodexInstallation = Effect.fn("makeCodexInstallation")(function
     },
     Effect.orElseSucceed(() => null),
   );
-  const resolve = Effect.fn("CodexInstallation.resolve")(function* () {
+  const resolve = Effect.fn("CodexInstallation.resolve")(function* (source?: "managed") {
+    if (source === "managed") return yield* resolveManaged();
     const local = yield* resolveLocal();
     return local ?? (yield* resolveManaged());
   });
@@ -672,49 +675,108 @@ export const makeCodexInstallation = Effect.fn("makeCodexInstallation")(function
       const archivePath = path.join(staging, "download.tar.gz");
       const runtime = path.join(staging, "runtime");
       yield* fs.makeDirectory(runtime);
-      const hash = NodeCrypto.createHash("sha256");
-      const maxArchiveBytes = release.archiveBytes ?? UPSTREAM_MAX_ARCHIVE_BYTES;
-      let downloadedBytes = 0;
-      let lastProgressAt = yield* Clock.currentTimeMillis;
-      const response = yield* http
-        .execute(HttpClientRequest.get(release.url))
-        .pipe(Effect.flatMap(HttpClientResponse.filterStatusOk));
-      yield* response.stream.pipe(
-        Stream.tap((chunk) =>
-          Effect.gen(function* () {
-            downloadedBytes += chunk.byteLength;
-            if (downloadedBytes > maxArchiveBytes)
-              return yield* installationError(
+      const download = Effect.fn("CodexInstallation.download")(function* (url: string) {
+        const hash = NodeCrypto.createHash("sha256");
+        const maxArchiveBytes = release.archiveBytes ?? UPSTREAM_MAX_ARCHIVE_BYTES;
+        let downloadedBytes = 0;
+        let lastProgressAt = yield* Clock.currentTimeMillis;
+        const response = yield* http.execute(HttpClientRequest.get(url)).pipe(
+          Effect.flatMap(HttpClientResponse.filterStatusOk),
+          Effect.timeout(UPDATE_CHECK_TIMEOUT),
+          Effect.catchTags({
+            TimeoutError: (cause) =>
+              installationError(
                 "download",
-                "The Codex download exceeded the expected release size.",
-              );
-            hash.update(chunk);
-            const now = yield* Clock.currentTimeMillis;
-            if (now - lastProgressAt >= 250 || downloadedBytes === release.archiveBytes) {
-              lastProgressAt = now;
-              yield* SubscriptionRef.update(state, (current) => ({ ...current, downloadedBytes }));
-            }
+                "The Codex download timed out while waiting for response headers. Check your network connection and retry installation.",
+                cause,
+              ),
           }),
-        ),
-        Stream.run(fs.sink(archivePath, { flag: "wx", mode: 0o600 })),
-        Effect.timeout("45 minutes"),
-        Effect.catchTags({
-          TimeoutError: (cause) =>
-            installationError(
-              "download",
-              "The Codex download timed out. Retry installation.",
-              cause,
-            ),
-        }),
-      );
-      if (
-        (release.archiveBytes !== null && downloadedBytes !== release.archiveBytes) ||
-        hash.digest("hex") !== release.sha256
-      )
-        return yield* installationError(
-          "download",
-          "The Codex download failed its size or SHA-256 check. Nothing was installed.",
         );
+        yield* response.stream.pipe(
+          Stream.tap((chunk) =>
+            Effect.gen(function* () {
+              downloadedBytes += chunk.byteLength;
+              if (downloadedBytes > maxArchiveBytes)
+                return yield* installationError(
+                  "download",
+                  "The Codex download exceeded the expected release size.",
+                );
+              hash.update(chunk);
+              const now = yield* Clock.currentTimeMillis;
+              if (now - lastProgressAt >= 250 || downloadedBytes === release.archiveBytes) {
+                lastProgressAt = now;
+                yield* SubscriptionRef.update(state, (current) => ({
+                  ...current,
+                  downloadedBytes,
+                }));
+              }
+            }),
+          ),
+          Stream.run(fs.sink(archivePath, { flag: "wx", mode: 0o600 })),
+          Effect.timeout("45 minutes"),
+          Effect.catchTags({
+            TimeoutError: (cause) =>
+              installationError(
+                "download",
+                "The Codex download timed out. Retry installation.",
+                cause,
+              ),
+          }),
+        );
+        if (
+          (release.archiveBytes !== null && downloadedBytes !== release.archiveBytes) ||
+          hash.digest("hex") !== release.sha256
+        )
+          return yield* installationError(
+            "download",
+            "The Codex download failed its size or SHA-256 check. Nothing was installed.",
+          );
+      });
+      // The mirror has the same tag/asset layout as GitHub. Both attempts use the
+      // pinned (or official release) checksum and the same extraction checks below.
+      const mirrorSetting = environment.MCODE_CODEX_MIRROR_BASE?.trim();
+      const mirror = mirrorSetting?.replace(/\/+$/u, "");
+      const mirrorUrl = mirror && URL.canParse(mirror) ? new URL(mirror) : undefined;
+      const mirrorHost = mirrorUrl?.hostname.toLowerCase();
+      const loopbackHosts = new Set(["127.0.0.1", "localhost", "[::1]"]);
+      const allowedMirrorProtocol =
+        mirrorUrl?.protocol === "https:" ||
+        (mirrorUrl?.protocol === "http:" &&
+          mirrorHost !== undefined &&
+          loopbackHosts.has(mirrorHost));
+      const validMirror =
+        mirrorUrl !== undefined &&
+        allowedMirrorProtocol &&
+        !mirrorUrl.username &&
+        !mirrorUrl.password &&
+        !mirrorUrl.search &&
+        !mirrorUrl.hash;
+      if (mirrorSetting && !validMirror) {
+        yield* Effect.logWarning(
+          "Ignoring the Codex mirror because it must use HTTPS (HTTP is allowed only for loopback hosts); using the official release.",
+          { reason: "invalid_codex_mirror" },
+        );
+      }
+      if (validMirror && mirror) {
+        yield* download(
+          `${mirror}/rust-v${release.version}/codex-package-${release.target}.tar.gz`,
+        ).pipe(
+          Effect.catch(() =>
+            Effect.gen(function* () {
+              yield* Effect.logWarning(
+                "The Codex mirror download failed; retrying from the official GitHub release.",
+                { releaseVersion: release.version, target: release.target },
+              );
+              yield* fs.remove(archivePath, { force: true });
+              yield* SubscriptionRef.update(state, (current) => ({
+                ...current,
+                downloadedBytes: 0,
+              }));
+              yield* download(release.url);
+            }),
+          ),
+        );
+      } else yield* download(release.url);
       yield* SubscriptionRef.update(
         state,
         (current) =>

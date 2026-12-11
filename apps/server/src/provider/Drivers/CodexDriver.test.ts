@@ -468,6 +468,121 @@ it.layer(layerTest)("CodexDriver", (it) => {
     }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, noSpawn), Effect.scoped),
   );
 
+  it.effect.each(["managed", "vendor", "custom"] as const)(
+    "opens isolated Mcode probes and sessions with a %s executable",
+    (source) =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const home = yield* fs.makeTempDirectoryScoped();
+        const dir = NodePath.join(home, ".local", "bin");
+        const binary =
+          source === "vendor" ? NodePath.join(dir, "codex") : NodePath.join(home, source, "codex");
+        yield* fs.makeDirectory(NodePath.dirname(binary), { recursive: true });
+        const calls: Array<{ binary: string; env: ChildProcess.CommandOptions["env"] }> = [];
+        const launches: Array<
+          Parameters<CodexAdapterV2.CodexAppServerClientFactoryShape["open"]>[0]
+        > = [];
+        const keys = [
+          "ACCESS_TOKEN",
+          "OPENAI_API_KEY",
+          "OPENAI_BASE_URL",
+          "T3CODE_CODEX_LAUNCH_ARGS",
+        ];
+        const ambient = Object.fromEntries(keys.map((key) => [key, "from-host"]));
+        const captured = yield* CodexInstallation.CodexInstallation;
+        let ready = false;
+        let leases = 0;
+        const executable = () =>
+          ready
+            ? Effect.succeed({
+                source: "managed" as const,
+                version: "0.166.0",
+                executablePath: binary,
+                managedVersionDirectory: home,
+              })
+            : Effect.fail(
+                new CodexInstallation.CodexInstallationError({
+                  operation: "resolve",
+                  detail: "not installed",
+                }),
+              );
+        const meta = ProviderInstanceId.make("meta-codex");
+        const managedHome = NodePath.join(
+          (yield* ServerConfig.ServerConfig).stateDir,
+          "mcode",
+          "providers",
+          meta,
+          "home",
+        );
+        const instance = yield* CodexDriver.create({
+          instanceId: meta,
+          displayName: "Mcode Codex",
+          enabled: true,
+          environment: [],
+          config: {
+            ...CodexDriver.defaultConfig(),
+            homePath: source === "managed" ? "" : NodePath.join(home, "stale-home"),
+            ...(source === "managed" ? { setupMode: "managed" as const } : {}),
+            ...(source === "custom" ? { binaryPath: binary } : {}),
+          },
+        }).pipe(
+          Effect.provideService(CodexInstallation.CodexInstallation, {
+            ...captured,
+            resolve: executable,
+            acquire: () => Effect.sync(() => leases++).pipe(Effect.andThen(executable)),
+            compatibility: () => Effect.undefined,
+          }),
+          Effect.provideService(CodexAdapterV2.CodexAppServerClientFactory, {
+            open: (launch) =>
+              Effect.sync(() => launches.push(launch)).pipe(Effect.andThen(Effect.die("recorded"))),
+          }),
+          Effect.provideService(
+            ChildProcessSpawner.ChildProcessSpawner,
+            ChildProcessSpawner.make((cmd) => {
+              if (cmd._tag === "StandardCommand")
+                calls.push({ binary: cmd.command, env: cmd.options.env });
+              return Effect.fail(
+                PlatformError.badArgument({
+                  module: "ChildProcessSpawner",
+                  method: "spawn",
+                  description: "recorded",
+                }),
+              );
+            }),
+          ),
+          Effect.provideService(HostProcess.Environment, {
+            ...ambient,
+            PATH: "",
+            CODEX_HOME: NodePath.join(home, "personal"),
+            HOME: home,
+          }),
+          Effect.provideService(HostProcess.HomeDirectory, home),
+        );
+        ready = true;
+        if (source === "vendor") yield* fs.writeFileString(binary, "#!/bin/sh\n", { mode: 0o700 });
+        const snapshot = yield* instance.snapshot.refresh;
+        expect(snapshot.setup?.canInstall).toBe(source !== "custom");
+        const probe = calls.find((call) => call.binary === binary);
+        expect(probe).toBeDefined();
+        for (const key of keys) expect(probe?.env).toHaveProperty(key, undefined);
+        yield* instance.orchestrationAdapter
+          .openSession({
+            threadId: ThreadId.make("mcode-thread"),
+            providerSessionId: ProviderSessionId.make("mcode-session"),
+            modelSelection: { instanceId: meta, model: "gpt" },
+            runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+              runtimeMode: "full-access",
+              interactionMode: "default",
+              cwd: home,
+            }),
+          })
+          .pipe(Effect.scoped, Effect.exit);
+        expect(launches[0]?.settings.binaryPath).toBe(binary);
+        expect(launches[0]?.settings.homePath).toBe(managedHome);
+        expect(leases).toBe(source === "managed" ? 1 : 0);
+        for (const key of keys) expect(launches[0]?.environment).toHaveProperty(key, undefined);
+      }).pipe(Effect.scoped, Effect.provide(layerTest)),
+  );
   it.effect("uses each instance's environment CODEX_HOME for continuation", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

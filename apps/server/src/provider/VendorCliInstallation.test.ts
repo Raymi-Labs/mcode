@@ -88,6 +88,42 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
 
+  it.live.each([0, 17] as const)(
+    "tries npm after the official Claude install fails (npm exit %s)",
+    (exit) =>
+      Effect.gen(function* () {
+        const { fs, home, service, env, finished } = yield* makeHarness("exit 7\n");
+        yield* fs.makeDirectory(`${home}/.local/bin`, { recursive: true });
+        const script = `#!/bin/sh\nprintf '%s' "$*" > "$HOME/npm-args"\n[ -z "$ANTHROPIC_AUTH_TOKEN$OPENAI_API_KEY" ] || exit 21\n[ "$SystemDrive" = 'C:' ] || exit 22\n[ "$ProgramData" = '/program-data' ] || exit 23\n[ "$USER" = 'install-user' ] || exit 24\n[ "$VOLTA_HOME" = '/volta' ] || exit 25\n[ "$FNM_DIR" = '/fnm' ] || exit 26\n[ "$NVM_DIR" = '/nvm' ] || exit 27\n[ "$ASDF_DIR" = '/asdf' ] || exit 28\necho secret-output >&2\ncat > "$HOME/.local/bin/claude" <<'EOF'\n${claudeCli}EOF\nchmod +x "$HOME/.local/bin/claude"\nexit ${exit}\n`;
+        yield* fs.writeFileString(`${home}/tools/npm`, script, { mode: 0o700 });
+        const started = yield* service.start({
+          driver: "claudeAgent",
+          env: {
+            ...env,
+            SystemDrive: "C:",
+            ProgramData: "/program-data",
+            USER: "install-user",
+            VOLTA_HOME: "/volta",
+            FNM_DIR: "/fnm",
+            NVM_DIR: "/nvm",
+            ASDF_DIR: "/asdf",
+            ANTHROPIC_AUTH_TOKEN: "secret-key",
+            OPENAI_API_KEY: "secret-key",
+          },
+        });
+        const done = yield* finished("claudeAgent", started.operationId);
+        assert.equal(
+          yield* fs.readFileString(`${home}/npm-args`),
+          "install -g @anthropic-ai/claude-code@latest",
+        );
+        assert.equal(done.phase, exit === 0 ? "succeeded" : "failed");
+        if (exit) {
+          assert.include(done.message!, "exit code 17");
+          assert.include(done.message!, "permissions");
+          assert.notInclude(done.message!, "secret");
+        }
+      }).pipe(Effect.scoped, Effect.provide(testLayer)),
+  );
   it.live("never reruns the script while a usable CLI is on PATH", () =>
     Effect.gen(function* () {
       const { fs, home, service, env, finished } = yield* makeHarness(
@@ -114,21 +150,27 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
 
-  it.live("cancel stops the script and the processes it started", () =>
-    Effect.gen(function* () {
-      const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-      const { fs, home, service, env, finished } = yield* makeHarness(
-        `sleep 600 &\necho $! > "$T3_TEST_HOME/ready"\nwait\n`,
-      );
-      // A FIFO, so the test reads the pid once the script wrote it, without polling.
-      yield* spawner.exitCode(ChildProcess.make("mkfifo", [`${home}/ready`]));
-      const started = yield* service.start({ driver: "antigravity", env });
-      const pid = Number((yield* fs.readFileString(`${home}/ready`)).trim());
-      const cancelled = yield* service.cancel("antigravity", started.operationId!);
-      assert.strictEqual(cancelled.phase, "cancelled");
-      assert.strictEqual((yield* finished("antigravity", started.operationId)).phase, "cancelled");
-      assert.throws(() => process.kill(pid, 0));
-    }).pipe(Effect.scoped, Effect.provide(testLayer)),
+  it.live.each(["antigravity", "claudeAgent"] as const)(
+    "cancel stops the $0 installer without starting a fallback",
+    (driver) =>
+      Effect.gen(function* () {
+        const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+        const { fs, home, service, env, finished } = yield* makeHarness(
+          `sleep 600 &\necho $! > "$T3_TEST_HOME/ready"\nwait\n`,
+        );
+        yield* fs.writeFileString(`${home}/tools/npm`, `#!/bin/sh\ntouch "$HOME/npm-ran"`, {
+          mode: 0o700,
+        });
+        // A FIFO, so the test reads the pid once the script wrote it, without polling.
+        yield* spawner.exitCode(ChildProcess.make("mkfifo", [`${home}/ready`]));
+        const started = yield* service.start({ driver, env });
+        const pid = Number((yield* fs.readFileString(`${home}/ready`)).trim());
+        const cancelled = yield* service.cancel(driver, started.operationId!);
+        assert.strictEqual(cancelled.phase, "cancelled");
+        assert.strictEqual((yield* finished(driver, started.operationId)).phase, "cancelled");
+        assert.throws(() => process.kill(pid, 0));
+        assert.isFalse(yield* fs.exists(`${home}/npm-ran`));
+      }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
 
   it.live("hands a failed script to the fallback under the same operation", () =>

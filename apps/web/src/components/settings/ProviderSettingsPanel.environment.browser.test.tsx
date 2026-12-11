@@ -8,7 +8,8 @@ import {
   type ServerProvider,
   type UnifiedSettings,
 } from "@t3tools/contracts";
-import { AsyncResult, type Atom } from "effect/reactivity";
+import { AsyncResult, Atom } from "effect/reactivity";
+import * as Effect from "effect/Effect";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -169,6 +170,7 @@ vi.mock(import("../ProviderUpdatesAction"), async (original) => ({
 }));
 
 import { appAtomRegistry } from "~/rpc/atomRegistry";
+import { mcode } from "../../state/mcode";
 import { providerManualRefreshStampAtom } from "../../state/server";
 import { EnvironmentProviderSettings } from "./ProviderSettingsPanel";
 
@@ -474,5 +476,108 @@ describe("EnvironmentProviderSettings instance removal", () => {
         () => appAtomRegistry.get(providerManualRefreshStampAtom(environmentId))?.serverCheckedAt,
       )
       .toBe(concurrentCheckedAt);
+  });
+});
+
+describe("EnvironmentProviderSettings Mcode instances", () => {
+  const metaCodex = ProviderInstanceId.make("meta-codex");
+  const signedOutInstaller = (instanceId: ProviderInstanceId): ServerProvider => ({
+    ...provider(),
+    instanceId,
+    auth: { status: "unauthenticated" },
+    setup: { canAuthenticate: true, canInstall: true },
+  });
+
+  async function setupMcode(tokenState: "ready" | "invalid") {
+    await setup();
+    vi.spyOn(mcode.getStatus, "permissionAtom").mockReturnValue(Atom.make(true));
+    const status = {
+      connected: true,
+      requiresTwoFactor: false,
+      baseUrl: "",
+      websiteUrl: "",
+      topupUrl: "",
+      userId: "123",
+      username: "sample",
+      displayName: null,
+      balanceDisplay: null,
+      sharedTokenStatus: {
+        state: tokenState,
+        reason: tokenState === "invalid" ? ("expired" as const) : null,
+        tokenId: 1,
+        primaryGroup: null,
+        routedGroups: [],
+      },
+      groups: [],
+      models: [],
+      imageGenerationModels: [],
+      gatewayMode: "sidecar" as const,
+      routePreference: "auto" as const,
+      lastSyncedAt: null,
+      runtime: {
+        effectiveGatewayMode: "sidecar" as const,
+        sidecarBinaryAvailable: true,
+        sidecarHealthy: true,
+        gatewayEndpoint: null,
+        activeRoute: null,
+        managedInstances: {
+          claudeInstanceId: null,
+          codexInstanceId: metaCodex,
+          claudeCliInstalled: false,
+          codexCliInstalled: false,
+        },
+      },
+    };
+    const statusAtom = mcode.statusAtom(environmentId);
+    vi.spyOn(mcode.getStatus, "run").mockImplementation(() =>
+      Effect.sync(() => {
+        appAtomRegistry.set(statusAtom, status);
+        return status;
+      }),
+    );
+    const releaseStatus = appAtomRegistry.mount(statusAtom);
+    await act(async () => appAtomRegistry.set(statusAtom, status));
+    state.settings = {
+      ...DEFAULT_UNIFIED_SETTINGS,
+      providerInstances: {
+        [metaCodex]: {
+          driver: ProviderDriverKind.make("codex"),
+          enabled: false,
+          displayName: "Mcode Codex",
+        },
+      },
+    };
+    // Acquired with `using`, so the spies and the mounted account go away even when an
+    // assertion fails and never leak into the next test.
+    return {
+      [Symbol.dispose]() {
+        releaseStatus();
+        vi.restoreAllMocks();
+      },
+    };
+  }
+
+  it("hides vendor sign-in on a managed instance and sends token problems to Mcode settings", async () => {
+    using _mcode = await setupMcode("invalid");
+    await setProviders([signedOutInstaller(metaCodex)]);
+    await using screen = await render(panel({ targetInstanceId: metaCodex }));
+    await expect.element(page.getByText("Mcode unified token needs attention")).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Runtime" }).first()).toBeVisible();
+    expect(page.getByRole("heading", { name: "Account", exact: true }).elements()).toHaveLength(0);
+    await page.getByRole("button", { name: "Open Mcode settings" }).click();
+    await vi.waitFor(() =>
+      expect(screen.router?.state.location).toMatchObject({
+        pathname: "/settings/mcode",
+        search: { machine: environmentId },
+      }),
+    );
+  });
+
+  it("keeps vendor sign-in on a native Codex instance and stays quiet with a ready token", async () => {
+    using _mcode = await setupMcode("ready");
+    await setProviders([signedOutInstaller(codexId)]);
+    await using _screen = await render(panel({ targetInstanceId: codexId }));
+    await expect.element(page.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
+    expect(page.getByText("Mcode unified token needs attention").elements()).toHaveLength(0);
   });
 });

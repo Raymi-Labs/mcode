@@ -43,7 +43,11 @@ it("refuses duplicate names, overlapping pages and truncated lists before creati
 });
 it("reports invalid or deleted tokens and creates a deleted token only on explicit repair", async () => {
   expect((await ensure(pages([{ ...canonical, status: 2 }]), 150)).state).toBe("invalid");
-  expect((await ensure(pages([]), 150)).state).toBe("missing");
+  expect(await ensure(pages([]), 150)).toMatchObject({
+    state: "missing",
+    reason: "deleted",
+    key: null,
+  });
   const rows: Record<string, unknown>[] = [];
   let created = 0;
   const server: Request = async (path, session, body) => {
@@ -59,4 +63,35 @@ it("reports invalid or deleted tokens and creates a deleted token only on explic
   expect(repaired.key).toBe("sk-from-server");
   await ensure(server);
   expect(created).toBe(1);
+});
+
+it.each([
+  [{ status: 2 }, "disabled"],
+  [{ status: 3 }, "expired"],
+  [{ expired_time: 1 }, "expired"],
+  [{ status: 4 }, "quota_exhausted"],
+  [{ unlimited_quota: false, remain_quota: 0 }, "quota_exhausted"],
+  [{ routing_config: "{}" }, "invalid_routing"],
+  [{ group: "wrong" }, "invalid_routing"],
+] as const)("reports %o as %s without mutating the token on repair", async (fields, reason) => {
+  const result = await ensure(pages([{ ...canonical, ...fields }]), 150, true);
+  expect(result).toMatchObject({ state: "invalid", reason, tokenId: 150, key: null });
+});
+
+it("revokes the cached key when the platform only returns a masked value", async () => {
+  const listTokens = pages([canonical]);
+  const result = await ensure(
+    (path, session) =>
+      path.endsWith("/key")
+        ? Promise.resolve({ body: { data: { key: "sk-***" } } })
+        : listTokens(path, session),
+    150,
+    true,
+  );
+  expect(result).toMatchObject({
+    state: "invalid",
+    reason: "key_unavailable",
+    tokenId: 150,
+    key: null,
+  });
 });

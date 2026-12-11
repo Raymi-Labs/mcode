@@ -19,6 +19,7 @@ import {
   buildDesktopBundles,
   BundleNotSelfContainedError,
   BuildCommandFailedError,
+  InvalidGenericUpdateFeedUrlError,
   readWorkspaceConfig,
   createBuildConfig,
   createBuilderEnvironment,
@@ -36,6 +37,7 @@ import {
   validateMacPackagedPayload,
   validateWindowsPackagedPayload,
   verifyPackagedBundleIsSelfContained,
+  resolveGenericUpdatePublishConfig,
   WindowsPackagedPayloadValidationError,
   stageCursorSdkPlatformPackages,
   WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT,
@@ -455,6 +457,138 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         ),
       ),
     ),
+  );
+
+  it.effect("uses the configured generic update feed ahead of GitHub publishing", () =>
+    Effect.gen(function* () {
+      const latest = yield* createBuildConfig(
+        "mac",
+        "dmg",
+        "0.0.33",
+        false,
+        false,
+        undefined,
+        undefined,
+      );
+      const nightly = yield* resolveGenericUpdatePublishConfig("nightly");
+
+      assert.deepStrictEqual(latest.publish, [
+        {
+          provider: "generic",
+          url: "https://download.meta-api.vip/mcode/update",
+        },
+      ]);
+      assert.deepStrictEqual(nightly, {
+        provider: "generic",
+        url: "https://download.meta-api.vip/mcode/update",
+        channel: "nightly",
+      });
+    }).pipe(
+      Effect.provide(
+        ConfigProvider.layer(
+          ConfigProvider.fromEnv({
+            env: {
+              GITHUB_REPOSITORY: "Raymi-Labs/yuanheng-switch",
+              T3CODE_DESKTOP_UPDATE_REPOSITORY: "pingdotgg/t3code",
+              MCODE_DESKTOP_UPDATE_FEED_URL: " https://download.meta-api.vip/mcode/update/ ",
+            },
+          }),
+        ),
+      ),
+    ),
+  );
+
+  it.effect("rejects invalid generic update feed URLs with a tagged error", () =>
+    Effect.gen(function* () {
+      const error = yield* resolveGenericUpdatePublishConfig("latest").pipe(Effect.flip);
+      assert.instanceOf(error, InvalidGenericUpdateFeedUrlError);
+      assert.equal(error._tag, "InvalidGenericUpdateFeedUrlError");
+    }).pipe(
+      Effect.provide(
+        ConfigProvider.layer(
+          ConfigProvider.fromEnv({
+            env: { MCODE_DESKTOP_UPDATE_FEED_URL: "http://example.com/update" },
+          }),
+        ),
+      ),
+    ),
+  );
+
+  it.effect("rejects an unparsable generic update feed URL with a tagged error", () =>
+    Effect.gen(function* () {
+      const error = yield* resolveGenericUpdatePublishConfig("latest").pipe(Effect.flip);
+      assert.instanceOf(error, InvalidGenericUpdateFeedUrlError);
+      assert.equal(error._tag, "InvalidGenericUpdateFeedUrlError");
+    }).pipe(
+      Effect.provide(
+        ConfigProvider.layer(
+          ConfigProvider.fromEnv({ env: { MCODE_DESKTOP_UPDATE_FEED_URL: "not-a-url" } }),
+        ),
+      ),
+    ),
+  );
+
+  it.effect("rejects whitespace inside a generic update feed URL", () =>
+    Effect.gen(function* () {
+      const error = yield* resolveGenericUpdatePublishConfig("latest").pipe(Effect.flip);
+      assert.instanceOf(error, InvalidGenericUpdateFeedUrlError);
+      assert.equal(error.reason, "contains-whitespace");
+    }).pipe(
+      Effect.provide(
+        ConfigProvider.layer(
+          ConfigProvider.fromEnv({
+            env: { MCODE_DESKTOP_UPDATE_FEED_URL: "https://updates.example.com/a bad-path" },
+          }),
+        ),
+      ),
+    ),
+  );
+
+  it.effect("omitting the generic update feed preserves the GitHub publish config", () =>
+    Effect.gen(function* () {
+      const publish = yield* resolveGenericUpdatePublishConfig("latest");
+      const build = yield* createBuildConfig(
+        "mac",
+        "dmg",
+        "0.0.33",
+        false,
+        false,
+        undefined,
+        undefined,
+      );
+
+      assert.isUndefined(publish);
+      assert.deepStrictEqual(build.publish, [
+        {
+          provider: "github",
+          owner: "Raymi-Labs",
+          repo: "yuanheng-switch",
+          releaseType: "release",
+        },
+      ]);
+    }).pipe(
+      Effect.provide(
+        ConfigProvider.layer(
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "Raymi-Labs/yuanheng-switch" } }),
+        ),
+      ),
+    ),
+  );
+
+  it.effect("treats empty and whitespace-only generic feed settings as unset", () =>
+    Effect.gen(function* () {
+      const resolve = (feedUrl: string) =>
+        resolveGenericUpdatePublishConfig("latest").pipe(
+          Effect.provide(
+            ConfigProvider.layer(
+              ConfigProvider.fromEnv({ env: { MCODE_DESKTOP_UPDATE_FEED_URL: feedUrl } }),
+            ),
+          ),
+        );
+
+      assert.isUndefined(yield* resolve(""));
+      assert.isUndefined(yield* resolve(" \t "));
+    }),
   );
 
   it.effect("packages every platform with Node inspector flags off and run-as-Node left on", () =>

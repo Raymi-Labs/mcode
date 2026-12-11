@@ -39,6 +39,26 @@ export const MCODE_IDLE_RUNTIME: McodeRuntimeStatus = {
     codexCliInstalled: false,
   },
 };
+export const McodeSharedTokenStatus = S.Struct({
+  state: S.Literals(["ready", "missing", "invalid"]),
+  reason: S.optionalKey(
+    S.NullOr(
+      S.Literals([
+        "disabled",
+        "expired",
+        "quota_exhausted",
+        "invalid_routing",
+        "deleted",
+        "unknown_status",
+        "key_unavailable",
+      ]),
+    ),
+  ),
+  tokenId: S.NullOr(S.Int),
+  primaryGroup: nullable,
+  routedGroups: strings,
+});
+export type McodeSharedTokenStatus = typeof McodeSharedTokenStatus.Type;
 export const McodePlatformStatus = S.Struct({
   connected: S.Boolean,
   requiresTwoFactor: S.Boolean,
@@ -49,12 +69,7 @@ export const McodePlatformStatus = S.Struct({
   username: nullable,
   displayName: nullable,
   balanceDisplay: S.NullOr(S.Struct({ amount: S.Finite, symbol: S.String, rawQuota: S.Finite })),
-  sharedTokenStatus: S.Struct({
-    state: S.Literals(["ready", "missing", "invalid"]),
-    tokenId: S.NullOr(S.Int),
-    primaryGroup: nullable,
-    routedGroups: strings,
-  }),
+  sharedTokenStatus: McodeSharedTokenStatus,
   groups: S.Array(
     S.Struct({ id: S.String, name: S.String, description: S.String, ratio: S.NullOr(S.Finite) }),
   ),

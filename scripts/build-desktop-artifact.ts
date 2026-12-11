@@ -311,6 +311,26 @@ export class InvalidMockUpdateServerPortError extends Schema.TaggedError<Invalid
   }
 }
 
+const InvalidGenericUpdateFeedUrlReason = Schema.Literals([
+  "contains-whitespace",
+  "invalid-url",
+  "not-https",
+  "missing-hostname",
+]);
+
+export class InvalidGenericUpdateFeedUrlError extends Schema.TaggedError<InvalidGenericUpdateFeedUrlError>()(
+  "InvalidGenericUpdateFeedUrlError",
+  {
+    reason: InvalidGenericUpdateFeedUrlReason,
+    inputLength: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+    cause: Schema.optionalKey(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return `Invalid MCODE_DESKTOP_UPDATE_FEED_URL (${this.reason}). Expected a valid HTTPS URL with a hostname and no whitespace.`;
+  }
+}
+
 export class DesktopBuildManifestRestoreError extends Schema.TaggedError<DesktopBuildManifestRestoreError>()(
   "DesktopBuildManifestRestoreError",
   { failures: Schema.Array(ReleasePackageManifestError) },
@@ -2829,6 +2849,46 @@ export const resolveGitHubPublishConfig = Effect.fn("resolveGitHubPublishConfig"
   };
 });
 
+export const resolveGenericUpdatePublishConfig = Effect.fn("resolveGenericUpdatePublishConfig")(
+  function* (updateChannel: "latest" | "nightly") {
+    const configuredUrl = yield* Config.String("MCODE_DESKTOP_UPDATE_FEED_URL").pipe(Config.option);
+    const rawUrl = Option.getOrUndefined(configuredUrl)?.trim();
+    if (!rawUrl) return undefined;
+
+    const fail = (
+      reason: typeof InvalidGenericUpdateFeedUrlReason.Type,
+      cause?: unknown,
+    ): Effect.Effect<never, InvalidGenericUpdateFeedUrlError> =>
+      Effect.fail(
+        new InvalidGenericUpdateFeedUrlError({
+          reason,
+          inputLength: rawUrl.length,
+          ...(cause === undefined ? {} : { cause }),
+        }),
+      );
+
+    if (/\s/u.test(rawUrl)) return yield* fail("contains-whitespace");
+
+    const parsedUrl = yield* Effect.try({
+      try: () => new URL(rawUrl),
+      catch: (cause) =>
+        new InvalidGenericUpdateFeedUrlError({
+          reason: "invalid-url",
+          inputLength: rawUrl.length,
+          cause,
+        }),
+    });
+    if (parsedUrl.protocol !== "https:") return yield* fail("not-https");
+    if (!parsedUrl.hostname) return yield* fail("missing-hostname");
+
+    return {
+      provider: "generic" as const,
+      url: rawUrl.replace(/\/+$/u, ""),
+      ...(updateChannel === "nightly" ? { channel: "nightly" as const } : {}),
+    };
+  },
+);
+
 export function resolveDesktopUpdateChannel(version: string): "latest" | "nightly" {
   return /-nightly\.\d{8}\.\d+$/.test(version) ? "nightly" : "latest";
 }
@@ -2946,7 +3006,9 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   // Missing publish config infers a GitHub feed from tokens; staging has no repository, so manifest generation would crash.
   buildConfig.publish = null;
   if (!isDesktopPreviewVersion(version)) {
-    const publishConfig = yield* resolveGitHubPublishConfig(updateChannel);
+    const publishConfig =
+      (yield* resolveGenericUpdatePublishConfig(updateChannel)) ??
+      (yield* resolveGitHubPublishConfig(updateChannel));
     if (publishConfig) {
       buildConfig.publish = [publishConfig];
     } else if (mockUpdates) {

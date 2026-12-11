@@ -1,3 +1,6 @@
+import { CodexInstallation } from "../provider/CodexInstallation.ts";
+import * as ModelManifest from "../provider/ModelManifest.ts";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -12,6 +15,11 @@ import * as Platform from "./McodePlatformService.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 const dependencies = Settings.layerTest().pipe(
+  Layer.provideMerge(
+    CodexInstallation.layer.pipe(
+      Layer.provide(Layer.merge(ModelManifest.layerTest, FetchHttpClient.layer)),
+    ),
+  ),
   Layer.provideMerge(ServerSecretStore.layer),
   Layer.provideMerge(ServerConfig.layerTest(process.cwd(), { prefix: "mcode-platform-test-" })),
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
@@ -86,6 +94,8 @@ it.effect("expires, cancels and exchanges browser challenges with the private ve
     yield* p.cancelBrowserLogin(canceled);
     assert.equal((yield* p.pollBrowserLogin(canceled)).state, "expired");
     const active = yield* p.startBrowserLogin({ provider: "github" });
+    assert.equal(new URL(active.authorizationUrl).origin, "https://meta-api.vip");
+    assert.equal((yield* p.getStatus()).topupUrl, "https://meta-api.vip/console/topup");
     assert.equal((yield* p.pollBrowserLogin(active)).state, "pending");
     yield* TestClock.adjust("3 seconds");
     const result = yield* p.pollBrowserLogin(active);
@@ -120,4 +130,33 @@ it.effect("rebuilds managed credentials from the saved session during server sta
       assert.isFalse(yield* fs.exists(auth));
     }).pipe(Effect.provide(Layer.fresh(Platform.layer)), Effect.scoped);
   }).pipe(Effect.provide(dependencies.pipe(Layer.provideMerge(isolated)))),
+);
+
+it.effect.each([
+  { base: undefined, expected: "https://meta-api.com" },
+  { base: "https://meta-api.vip", expected: "https://meta-api.vip" },
+  { base: "http://localhost:1234", expected: "http://localhost:1234" },
+])("opens browser login and top-up on $expected for configured base $base", ({ base, expected }) =>
+  Effect.gen(function* () {
+    const service = yield* Platform.McodePlatformService;
+    const login = yield* service.startBrowserLogin({ provider: "github" });
+    assert.equal(login.authorizationUrl, `${expected}/desktop-login?request_id=${"A".repeat(43)}`);
+    assert.equal((yield* service.getStatus()).topupUrl, `${expected}/console/topup`);
+  }).pipe(
+    Effect.provide(Platform.layer.pipe(Layer.provideMerge(dependencies))),
+    Effect.provideService(FetchHttpClient.Fetch, async (url) => {
+      assert.equal(String(url), (base ?? "https://meta-api.vip") + "/api/desktop-auth/start");
+      return Response.json({
+        success: true,
+        data: { request_id: "A".repeat(43), display_code: "abcd1234", expires_in: 300 },
+      });
+    }),
+    Effect.provideService(HostProcess.Environment, { PATH: "" }),
+    Effect.provideService(HostProcess.HomeDirectory, "/nonexistent-test-home"),
+    Effect.provide(
+      ConfigProvider.layer(
+        ConfigProvider.fromEnv({ env: base ? { MCODE_PLATFORM_BASE_URL: base } : {} }),
+      ),
+    ),
+  ),
 );

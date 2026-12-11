@@ -19,11 +19,13 @@ import { ServerConfig } from "../config.ts";
 import { ServerSettingsService } from "../serverSettings.ts";
 import { YuanhengCoreSidecar, codexConfig } from "./YuanhengCoreSidecar.ts";
 import { managedDirectory, privateWrite } from "./managedFiles.ts";
+import { mcodeProviderHome } from "./codexRuntime.ts";
 import { managedModel } from "./managedCatalog.ts";
 
 const claudeId = ProviderInstanceId.make("meta-claude");
 const codexId = ProviderInstanceId.make("meta-codex");
 const generatorId = ProviderInstanceId.make("mcode-platform");
+const hasBinaryPath = S.is(S.Struct({ binaryPath: S.String }));
 const encodeJson = S.encodeEffect(S.fromJsonString(S.Unknown));
 const runtimeOperation = <A>(run: () => Promise<A>) =>
   Effect.tryPromise({
@@ -36,8 +38,18 @@ const make = Effect.gen(function* () {
   const settings = yield* ServerSettingsService;
   const sidecar = yield* YuanhengCoreSidecar;
   const state = (yield* ServerConfig).stateDir;
-  const claudeHome = path.join(state, "mcode", "providers", claudeId, "home");
-  const codexHome = path.join(state, "mcode", "providers", codexId, "home");
+  const claudeHome = mcodeProviderHome(path, state, claudeId);
+  const codexHome = mcodeProviderHome(path, state, codexId);
+  const cliAvailability = Effect.gen(function* () {
+    const [claudeCliInstalled, codexCliInstalled] = yield* Effect.all(
+      [
+        Effect.promise(() => sidecar.cliInstalled("claude")),
+        Effect.promise(() => sidecar.cliInstalled("codex")),
+      ],
+      { concurrency: 2 },
+    );
+    return { claudeCliInstalled, codexCliInstalled };
+  });
   const reconcile = Effect.fn("McodeManagedProviders.reconcile")(function* (
     status: McodePlatformStatus,
     token: string | null,
@@ -50,7 +62,7 @@ const make = Effect.gen(function* () {
       (m) => gateway.sidecarHealthy || m.apiFormat !== "openai_responses",
     );
     const codex = visible.filter((m) => m.apiFormat === "openai_responses");
-    const key = gateway.sidecarHealthy ? "PROXY_MANAGED" : token;
+    const key = token && (gateway.sidecarHealthy ? "PROXY_MANAGED" : token);
     const origin = gateway.gatewayEndpoint;
     if (!key) {
       for (const dir of [claudeHome, codexHome]) {
@@ -61,7 +73,7 @@ const make = Effect.gen(function* () {
       }
     }
     const current = yield* settings.getSettings;
-    const instances: Record<ProviderInstanceId, ProviderInstanceConfig> = {};
+    const availability = yield* cliAvailability;
     const fast = (m: (typeof visible)[number]) => /haiku|flash|deepseek-chat|mini/i.test(m.id);
     const chatModels = visible.filter((m) => m.apiFormat === "openai_chat");
     const model = chatModels.find(fast) ?? visible.find(fast) ?? chatModels[0] ?? visible[0];
@@ -79,21 +91,35 @@ const make = Effect.gen(function* () {
         await privateWrite(path.join(codexHome, "config.toml"), codexConfig(origin, codex[0]?.id));
         await privateWrite(path.join(codexHome, "auth.json"), auth);
       });
+    }
+    const instances: Partial<
+      Record<ProviderInstanceId, ProviderInstanceConfig & { config: Record<string, unknown> }>
+    > = {};
+    if (status.connected) {
       const role = (name: string) =>
         claude.find((m) => m.id.toLowerCase().includes(name))?.id ?? claude[0]?.id ?? "";
       instances[claudeId] = {
         driver: ProviderDriverKind.make("claudeAgent"),
         displayName: "Mcode Claude",
-        enabled: !!claude.length,
+        enabled: !!(origin && key && claude.length),
         config: { homePath: claudeHome, customModels: claude.map((m) => managedModel(m, false)) },
         environment: Object.entries({
-          ANTHROPIC_BASE_URL: origin,
-          ANTHROPIC_AUTH_TOKEN: key,
-          ANTHROPIC_API_KEY: "",
-          ANTHROPIC_MODEL: role("sonnet"),
-          ANTHROPIC_DEFAULT_SONNET_MODEL: role("sonnet"),
-          ANTHROPIC_DEFAULT_HAIKU_MODEL: role("haiku"),
-          ANTHROPIC_DEFAULT_OPUS_MODEL: role("opus"),
+          CLAUDE_CONFIG_DIR: claudeHome,
+          ...(origin && key
+            ? {
+                CLAUDE_CODE_OAUTH_TOKEN: "",
+                CLAUDE_CODE_USE_BEDROCK: "0",
+                CLAUDE_CODE_USE_VERTEX: "0",
+                CLAUDE_CODE_USE_FOUNDRY: "0",
+                ANTHROPIC_BASE_URL: origin,
+                ANTHROPIC_AUTH_TOKEN: key,
+                ANTHROPIC_API_KEY: "",
+                ANTHROPIC_MODEL: role("sonnet"),
+                ANTHROPIC_DEFAULT_SONNET_MODEL: role("sonnet"),
+                ANTHROPIC_DEFAULT_HAIKU_MODEL: role("haiku"),
+                ANTHROPIC_DEFAULT_OPUS_MODEL: role("opus"),
+              }
+            : {}),
         }).map(([name, value]) => ({
           name,
           value,
@@ -103,7 +129,7 @@ const make = Effect.gen(function* () {
       instances[codexId] = {
         driver: ProviderDriverKind.make("codex"),
         displayName: "Mcode Codex",
-        enabled: !!codex.length,
+        enabled: !!(origin && key && codex.length),
         config: { homePath: codexHome, customModels: codex.map((m) => managedModel(m, true)) },
       };
     }
@@ -118,7 +144,9 @@ const make = Effect.gen(function* () {
           }
         : null;
     if (
-      key ||
+      status.connected ||
+      current.defaultModelSelection?.instanceId === claudeId ||
+      current.defaultModelSelection?.instanceId === codexId ||
       current.providerInstances[claudeId] ||
       current.providerInstances[codexId] ||
       current.textGenerators[generatorId] ||
@@ -126,12 +154,36 @@ const make = Effect.gen(function* () {
     ) {
       yield* settings.updateSettings({}, (latest) => {
         const providerInstances = { ...latest.providerInstances };
-        delete providerInstances[claudeId];
-        delete providerInstances[codexId];
+        for (const id of [claudeId, codexId]) {
+          const instance = instances[id];
+          const savedConfig = latest.providerInstances[id]?.config;
+          if (!instance) delete providerInstances[id];
+          else if (hasBinaryPath(savedConfig) && savedConfig.binaryPath.trim()) {
+            providerInstances[id] = {
+              ...instance,
+              config: { ...instance.config, binaryPath: savedConfig.binaryPath },
+            };
+          } else providerInstances[id] = instance;
+        }
         const selection = latest.textGenerationModelSelection;
         const defaultSelection = DEFAULT_SERVER_SETTINGS.textGenerationModelSelection;
+        const claudeModel = claude.find((m) => m.recommendedDriver === "claude") ?? claude[0];
+        const codexSelection = codex[0] && { instanceId: codexId, model: codex[0].id };
+        const claudeSelection = claudeModel && { instanceId: claudeId, model: claudeModel.id };
+        const preferred =
+          (availability.codexCliInstalled && codexSelection) ||
+          (availability.claudeCliInstalled && claudeSelection) ||
+          claudeSelection ||
+          codexSelection;
         const patch: ServerSettingsPatch = {
-          providerInstances: { ...providerInstances, ...instances },
+          ...(origin && key && latest.defaultModelSelection === null && preferred
+            ? { defaultModelSelection: preferred }
+            : !status.connected &&
+                (latest.defaultModelSelection?.instanceId === claudeId ||
+                  latest.defaultModelSelection?.instanceId === codexId)
+              ? { defaultModelSelection: null }
+              : {}),
+          providerInstances,
           textGenerators: { [generatorId]: gen },
           ...(gen &&
           model &&
@@ -150,23 +202,18 @@ const make = Effect.gen(function* () {
         return patch;
       });
     }
-    const [claudeCliInstalled, codexCliInstalled] = yield* Effect.forEach(
-      ["claude", "codex"] as const,
-      (provider) => Effect.promise(() => sidecar.cliInstalled(provider)),
-      { concurrency: 2 },
-    );
     return {
       ...gateway,
       managedInstances: {
-        claudeInstanceId: key ? claudeId : null,
-        codexInstanceId: key ? codexId : null,
-        claudeCliInstalled: !!claudeCliInstalled,
-        codexCliInstalled: !!codexCliInstalled,
+        claudeInstanceId: status.connected ? claudeId : null,
+        codexInstanceId: status.connected ? codexId : null,
+        ...availability,
       },
     } satisfies McodeRuntimeStatus;
   });
   return {
     reconcile,
+    cliAvailability,
     alive: sidecar.alive,
     unexpectedExit: sidecar.unexpectedExit,
     activeRoute: sidecar.activeRoute,

@@ -26,6 +26,8 @@ export function ChatBannerLane(props: {
   threadErrorClass: OrchestrationV2ProviderFailureClass | null;
   threadErrorCode: string | null;
   threadErrorBannerKey: string | null;
+  /** The provider the thread actually runs on, even when no status banner is shown for it. */
+  threadErrorInstanceId: ProviderInstanceId | null;
   setThreadError: (threadId: ThreadId | null, error: string | null) => void;
   setThreadErrorBannerDismissTick: Dispatch<SetStateAction<number>>;
 }) {
@@ -38,6 +40,7 @@ export function ChatBannerLane(props: {
     threadErrorClass,
     threadErrorCode,
     threadErrorBannerKey,
+    threadErrorInstanceId,
     setThreadError,
     setThreadErrorBannerDismissTick,
   } = props;
@@ -53,6 +56,8 @@ export function ChatBannerLane(props: {
         error={threadError}
         errorClass={threadErrorClass}
         errorCode={threadErrorCode}
+        environmentId={props.environmentId}
+        instanceId={threadErrorInstanceId}
         onDismiss={() => {
           setThreadError(threadId, null);
           dismissThreadErrorBannerForSession(threadErrorBannerKey);
