@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalFetch:off -- Exercise a real native subprocess and its HTTP wire protocol.
+// oxlint-disable effecttsgo/node-builtin-import effecttsgo/global-fetch -- Exercise a real native subprocess and its HTTP wire protocol.
 import * as NodeHttp from "node:http";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";

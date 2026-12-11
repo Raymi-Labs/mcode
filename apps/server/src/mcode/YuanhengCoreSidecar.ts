@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- The native process adapter retains the spawned ChildProcess through exit and escalates only that handle.
+// oxlint-disable effecttsgo/node-builtin-import -- The native process adapter retains the spawned ChildProcess through exit and escalates only that handle.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Private state writes need lstat on every path component and exclusive temporary file creation.
+// oxlint-disable effecttsgo/node-builtin-import -- Private state writes need lstat on every path component and exclusive temporary file creation.
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import { uuid } from "./platformCrypto.ts";

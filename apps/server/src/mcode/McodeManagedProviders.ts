@@ -150,8 +150,10 @@ const make = Effect.gen(function* () {
         return patch;
       });
     }
-    const [claudeCliInstalled, codexCliInstalled] = yield* Effect.promise(() =>
-      Promise.all(["claude", "codex"].map(sidecar.cliInstalled)),
+    const [claudeCliInstalled, codexCliInstalled] = yield* Effect.forEach(
+      ["claude", "codex"] as const,
+      (provider) => Effect.promise(() => sidecar.cliInstalled(provider)),
+      { concurrency: 2 },
     );
     return {
       ...gateway,

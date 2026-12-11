@@ -1,4 +1,4 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Standalone asset generator reads and verifies exact PNG and ICO bytes.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Standalone asset generator reads and verifies exact PNG and ICO bytes.
 import * as NodeFSP from "node:fs/promises";
 import sharp from "sharp";
 
