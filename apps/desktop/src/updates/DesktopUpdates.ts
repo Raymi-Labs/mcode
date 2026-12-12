@@ -678,6 +678,7 @@ export const make = Effect.gen(function* () {
       yield* electronUpdater.setFeedURL({
         provider: "generic",
         url: available ? MCODE_PRIMARY_FEED : MCODE_R2_FEED,
+        useMultipleRangeRequest: false,
       });
     }
     const restoreDowngrade = yield* electronUpdater.allowDowngrade;

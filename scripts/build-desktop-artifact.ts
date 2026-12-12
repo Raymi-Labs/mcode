@@ -2884,6 +2884,7 @@ export const resolveGenericUpdatePublishConfig = Effect.fn("resolveGenericUpdate
     return {
       provider: "generic" as const,
       url: rawUrl.replace(/\/+$/u, ""),
+      useMultipleRangeRequest: false,
       ...(updateChannel === "nightly" ? { channel: "nightly" as const } : {}),
     };
   },

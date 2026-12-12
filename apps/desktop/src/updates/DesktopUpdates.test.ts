@@ -55,7 +55,11 @@ describe("DesktopUpdates", () => {
         assert.isTrue(check.checked);
         assert.equal(harness.checkCount(), 1);
         assert.deepEqual(harness.feedUrls(), [
-          { provider: "generic", url: "https://download.meta-api.vip/mcode/update" },
+          {
+            provider: "generic",
+            url: "https://download.meta-api.vip/mcode/update",
+            useMultipleRangeRequest: false,
+          },
         ]);
 
         harness.emit("update-available", {
@@ -181,7 +185,11 @@ describe("DesktopUpdates", () => {
           { url: `https://meta-api.com/mcode/update/${manifest}`, redirect: "error" },
         ]);
         assert.deepEqual(harness.feedUrls(), [
-          { provider: "generic", url: `${origin}/mcode/update` },
+          {
+            provider: "generic",
+            url: `${origin}/mcode/update`,
+            useMultipleRangeRequest: false,
+          },
         ]);
         assert.equal(harness.checkCount(), 1);
       }).pipe(Effect.scoped, Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
@@ -216,7 +224,11 @@ describe("DesktopUpdates", () => {
         yield* Fiber.join(checking);
         assert.isTrue(aborted);
         assert.deepEqual(harness.feedUrls(), [
-          { provider: "generic", url: "https://download.meta-api.vip/mcode/update" },
+          {
+            provider: "generic",
+            url: "https://download.meta-api.vip/mcode/update",
+            useMultipleRangeRequest: false,
+          },
         ]);
       }).pipe(Effect.scoped, Effect.provide(harness.layer));
     }).pipe(Effect.provide(TestClock.layer())),

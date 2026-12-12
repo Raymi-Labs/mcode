@@ -476,11 +476,13 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         {
           provider: "generic",
           url: "https://download.meta-api.vip/mcode/update",
+          useMultipleRangeRequest: false,
         },
       ]);
       assert.deepStrictEqual(nightly, {
         provider: "generic",
         url: "https://download.meta-api.vip/mcode/update",
+        useMultipleRangeRequest: false,
         channel: "nightly",
       });
     }).pipe(
