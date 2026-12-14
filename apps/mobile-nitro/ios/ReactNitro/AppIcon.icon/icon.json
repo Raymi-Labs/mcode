@@ -1,51 +1,28 @@
 {
-  "fill": {
-    "solid": "display-p3:0.00000,0.00000,0.00000,1.00000"
-  },
+  "fill": { "solid": "srgb:0.07059,0.07843,0.10196,1" },
   "groups": [
     {
       "layers": [
         {
-          "image-name": "nitro-badge.svg",
-          "name": "Nitro badge",
-          "position": {
-            "scale": 2.3,
-            "translation-in-points": [318, 318]
-          }
+          "image-name": "text.svg",
+          "name": "Mcode",
+          "position": { "scale": 8, "translation-in-points": [0, 0] }
         }
       ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      }
+      "shadow": { "kind": "neutral", "opacity": 0 },
+      "translucency": { "enabled": false, "value": 0.5 }
     },
     {
       "layers": [
         {
-          "image-name": "text.svg",
-          "name": "Text",
-          "position": {
-            "scale": 8.5,
-            "translation-in-points": [0, -40]
-          }
+          "image-name": "background.svg",
+          "name": "Background",
+          "position": { "scale": 8, "translation-in-points": [0, 0] }
         }
       ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
-      },
-      "translucency": {
-        "enabled": true,
-        "value": 0.5
-      }
+      "shadow": { "kind": "neutral", "opacity": 0 },
+      "translucency": { "enabled": false, "value": 0.5 }
     }
   ],
-  "supported-platforms": {
-    "circles": ["watchOS"],
-    "squares": "shared"
-  }
+  "supported-platforms": { "circles": ["watchOS"], "squares": "shared" }
 }

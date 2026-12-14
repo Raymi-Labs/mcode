@@ -16,7 +16,7 @@
 
         <ImageView
             android:id="@+id/activity_widget_logo"
-            android:layout_width="20dp"
+            android:layout_width="14dp"
             android:layout_height="14dp"
             android:src="@drawable/agent_activity_mark"
             android:contentDescription="@string/app_name" />
@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
-            android:text="T3 Code"
+            android:text="@string/app_name"
             android:textSize="12sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"

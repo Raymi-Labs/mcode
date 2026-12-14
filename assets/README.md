@@ -1,65 +1,22 @@
-# Brand icons
+# Mcode brand assets
 
-The three Icon Composer projects are the source of truth for full application icons:
+Run `vp run icons:export` at the repository root after changing the artwork. Commit
+the generated assets together. `vp run icons:check` compares the tracked output
+byte for byte without writing files. The Composer and Android export aliases run
+the same generator so a platform export always uses the current design.
 
-- `dev/app-icon.icon`
-- `nightly/app-icon.icon`
-- `prod/app-icon.icon`
+`scripts/lib/mcode-icon.ts` defines the four facets, palettes and optical sizes.
+`packages/shared/src/mcodeBrand.ts` defines the single-color silhouette used in
+the app and in native templates. Keep the two DMG header marks in sync with it.
+`scripts/lib/brand-assets.ts` maps the existing filenames to their consumers.
 
-Each project uses `text.svg` for the T3 mark and `background.svg` when the background is a vector layer. Additional layers use semantic names that describe their role and placement.
-
-Run `vp run icons:export` from the repository root to regenerate the tracked iOS, Linux, Windows, and web assets. The development web exports are also copied to `apps/web/public` for the browser favicon, web app manifest icons, and splash screen. Run `vp run icons:check` to verify that the generated assets and public copies match their sources without changing files.
-
-Exporting requires Icon Composer 2 or newer on macOS. The script selects the newest compatible exporter from Xcode or a standalone Icon Composer installation and pins design generation 26. Set `ICON_COMPOSER_TOOL` to the full path of `Icon Composer.app/Contents/Executables/ictool` to override automatic discovery.
-
-## macOS exports
-
-Icon Composer's command-line exporter does not expose the `macOS pre-Tahoe` preset. A plain command-line `macOS` export is full bleed and is not suitable for the desktop app, so the export script intentionally leaves the tracked macOS PNGs unchanged and prints a reminder after every run.
-
-After changing an Icon Composer project, open it in Icon Composer and export the macOS PNG with exactly these settings:
-
-- Platform: `macOS pre-Tahoe`
-- Appearance: `Default`
-- Size: `1024pt`
-- Scale: `1×`
-
-Save the three exports to:
-
-- `dev/app-icon.icon` -> `dev/blueprint-macos-1024.png`
-- `nightly/app-icon.icon` -> `nightly/nightly-macos-1024.png`
-- `prod/app-icon.icon` -> `prod/black-macos-1024.png`
-
-The result must be a 1024×1024 PNG with the classic macOS safe area: the opaque icon body is 824×824, inset 100 pixels on every side, with only the native Icon Composer shadow extending into the surrounding transparent canvas.
-
-To have Codex perform the native exports, paste this prompt into a task opened at the repository root:
-
-```text
-Use [@Computer](plugin://computer-use@openai-bundled) and the Icon Composer app to export the three macOS app icons in this repository.
-
-For each project below, use Platform: macOS pre-Tahoe, Appearance: Default, Size: 1024pt, and Scale: 1×, then save the PNG to the exact destination:
-
-- assets/dev/app-icon.icon -> assets/dev/blueprint-macos-1024.png
-- assets/nightly/app-icon.icon -> assets/nightly/nightly-macos-1024.png
-- assets/prod/app-icon.icon -> assets/prod/black-macos-1024.png
-
-Do not resize, composite, or otherwise post-process the exported PNGs.
-
-Verify every result is 1024×1024 and has the classic macOS safe area: an 824×824 opaque body inset 100px on every side, with only Icon Composer's native shadow extending beyond it.
-```
-
-Do not edit the generated PNG or ICO files directly.
-
-## Android launcher artwork
-
-Android masks the central 72dp of a 108dp adaptive canvas, so the Icon Composer exports cannot be
-used directly: their rounded-square silhouette gets framed again and the wordmark is cropped. The
-Android artwork is instead rendered from the same Icon Composer SVG sources by
-`vp run icons:export:android`:
-
-- `apps/mobile/assets/android-icon-foreground.png` and `android-icon-mark.png`: the shared
-  transparent wordmark, sized to stay inside the safe zone for both the adaptive foreground and
-  Android's monochrome themed icon
-- `apps/mobile/assets/android-icon-background-dev.png` and `-nightly.png`: full-bleed variant
-  artwork (blueprint grid and annotations; night sky and clouds). Production uses a solid color.
-
-Rerun the export after changing a layer SVG.
+- Production uses graphite and silver, Nightly uses violet and Dev uses steel blue.
+- Favicons and Windows icons use a pixel-aligned 16 px mark, flat facets at
+  24–48 px and the full artwork from 64 px. The checked-in web public folder is
+  Dev. Release builds copy their own channel assets into the build output.
+- macOS uses an 824 px tile in a 1024 px canvas. The 16 and 32 px sources preserve
+  the optical simplifications when building the ICNS file.
+- iOS and Apple Touch use a full-bleed background. Icon Composer projects are
+  generated with separate background and foreground layers.
+- Android uses adaptive foreground and background layers. Its themed, notification
+  and widget icons use monochrome artwork on transparency.

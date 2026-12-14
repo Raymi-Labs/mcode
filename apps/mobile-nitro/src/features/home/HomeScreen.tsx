@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
 import type {
   EnvironmentProject,
   EnvironmentThreadShell,
@@ -1498,7 +1499,7 @@ function ChatsContent() {
     <View layout={{ flex: 1 }} style={{ background: inSidebar ? theme.drawer : theme.screen }}>
       <NavigationBar
         title={{
-          text: "T3 Code",
+          text: MCODE_BRAND.productName,
           brand: true,
           ...(connectionStatus === null
             ? {}

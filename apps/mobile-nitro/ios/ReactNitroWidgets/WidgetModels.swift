@@ -245,7 +245,7 @@ struct T3MarkLogo: View {
       .renderingMode(.template)
       .resizable()
       .aspectRatio(contentMode: .fit)
-      .frame(width: height * 1.5, height: height)
+      .frame(width: height * 80 / 68, height: height)
       .foregroundStyle(color)
   }
 }

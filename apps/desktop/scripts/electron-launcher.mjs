@@ -220,7 +220,12 @@ function ensureMacIconIcns(runtimeDir) {
     throw new Error(`Desktop macOS icon source is missing at ${sourceIconPath}`);
   }
 
-  const sourceMtimeMs = NodeFS.statSync(sourceIconPath).mtimeMs;
+  const smallIconPath = (pixels) => sourceIconPath.replace(/1024\.png$/, `${pixels}.png`);
+  const sourceMtimeMs = Math.max(
+    ...[sourceIconPath, smallIconPath(16), smallIconPath(32)].map(
+      (source) => NodeFS.statSync(source).mtimeMs,
+    ),
+  );
   if (
     NodeFS.existsSync(generatedIconPath) &&
     NodeFS.statSync(generatedIconPath).mtimeMs >= sourceMtimeMs
@@ -234,24 +239,25 @@ function ensureMacIconIcns(runtimeDir) {
 
   try {
     for (const size of [16, 32, 128, 256, 512]) {
-      runChecked("sips", [
-        "-z",
-        String(size),
-        String(size),
-        sourceIconPath,
-        "--out",
-        NodePath.join(iconsetDir, `icon_${size}x${size}.png`),
-      ]);
-
-      const retinaSize = size * 2;
-      runChecked("sips", [
-        "-z",
-        String(retinaSize),
-        String(retinaSize),
-        sourceIconPath,
-        "--out",
-        NodePath.join(iconsetDir, `icon_${size}x${size}@2x.png`),
-      ]);
+      for (const scale of [1, 2]) {
+        const pixels = size * scale;
+        const output = NodePath.join(
+          iconsetDir,
+          `icon_${size}x${size}${scale === 2 ? "@2x" : ""}.png`,
+        );
+        if (pixels <= 32) {
+          NodeFS.copyFileSync(smallIconPath(pixels), output);
+        } else {
+          runChecked("sips", [
+            "-z",
+            String(pixels),
+            String(pixels),
+            sourceIconPath,
+            "--out",
+            output,
+          ]);
+        }
+      }
     }
 
     runChecked("iconutil", ["-c", "icns", iconsetDir, "-o", generatedIconPath]);

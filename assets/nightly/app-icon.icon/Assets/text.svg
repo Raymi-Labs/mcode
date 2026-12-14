@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><path fill="#bba2ff" d="M22 96V32h13l29 35 29-35h13v64H90V57L64 88 38 57v39z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+<defs>
+<linearGradient id="wing-l" x1="28" y1="28" x2="66" y2="84" gradientUnits="userSpaceOnUse">
+<stop offset="0%" stop-color="#F5F2FF"/>
+<stop offset="55%" stop-color="#E3D8FF"/>
+<stop offset="100%" stop-color="#D1C4FA"/>
+</linearGradient>
+<linearGradient id="wing-r" x1="100" y1="28" x2="62" y2="84" gradientUnits="userSpaceOnUse">
+<stop offset="0%" stop-color="#C3AFEF"/>
+<stop offset="100%" stop-color="#9886CF"/>
+</linearGradient>
+<linearGradient id="leg-l" x1="33" y1="36" x2="33" y2="98" gradientUnits="userSpaceOnUse">
+<stop offset="0%" stop-color="#B8ABE5"/>
+<stop offset="100%" stop-color="#9180C2"/>
+</linearGradient>
+<linearGradient id="leg-r" x1="95" y1="36" x2="95" y2="98" gradientUnits="userSpaceOnUse">
+<stop offset="0%" stop-color="#A592D8"/>
+<stop offset="100%" stop-color="#8270B2"/>
+</linearGradient>
+</defs>
+<path d="M24 38L39 29V97L24 88.5V38Z" fill="url(#leg-l)"/>
+<path d="M89 29L104 38V88.5L89 97V29Z" fill="url(#leg-r)"/>
+<path d="M64 57L89 29L104 38L64 85V57Z" fill="url(#wing-r)"/>
+<path d="M39 29L64 57V85L24 38L39 29Z" fill="url(#wing-l)"/>
+</svg>

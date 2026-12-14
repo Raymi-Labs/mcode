@@ -2608,20 +2608,21 @@ const generateMacIconSet = Effect.fn("build-desktop-artifact.generateMacIconSet"
 
   const iconSizes = [16, 32, 128, 256, 512] as const;
   for (const size of iconSizes) {
-    yield* runCommand(
-      ChildProcess.make(
-        {},
-      )`sips -z ${size} ${size} ${sourcePng} --out ${path.join(iconsetDir, `icon_${size}x${size}.png`)}`,
-      { label: `sips icon ${size}x${size}`, verbose },
-    );
-
-    const retinaSize = size * 2;
-    yield* runCommand(
-      ChildProcess.make(
-        {},
-      )`sips -z ${retinaSize} ${retinaSize} ${sourcePng} --out ${path.join(iconsetDir, `icon_${size}x${size}@2x.png`)}`,
-      { label: `sips icon ${size}x${size}@2x`, verbose },
-    );
+    for (const scale of [1, 2]) {
+      const pixels = size * scale;
+      const output = path.join(iconsetDir, `icon_${size}x${size}${scale === 2 ? "@2x" : ""}.png`);
+      if (pixels <= 32) {
+        yield* fs.copyFile(sourcePng.replace(/1024\.png$/, `${pixels}.png`), output);
+      } else {
+        yield* runCommand(
+          ChildProcess.make({})`sips -z ${pixels} ${pixels} ${sourcePng} --out ${output}`,
+          {
+            label: `sips icon ${pixels}x${pixels}`,
+            verbose,
+          },
+        );
+      }
+    }
   }
 
   yield* runCommand(ChildProcess.make({})`iconutil -c icns ${iconsetDir} -o ${targetIcns}`, {

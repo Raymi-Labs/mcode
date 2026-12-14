@@ -1,3 +1,9 @@
+export const MCODE_MARK = {
+  path: "M24 88.5V38L39 29L64 57L89 29L104 38V88.5L89 97V55.625L64 85L39 55.625V97Z",
+  viewBox: "24 29 80 68",
+  aspectRatio: 80 / 68,
+} as const;
+
 export const MCODE_BRAND = {
   productName: "Mcode",
   shortName: "Mcode",
