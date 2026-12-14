@@ -23667,8 +23667,8 @@
   "50423d47fe8e463f": "Cette copie ne peut pas installer les mises à jour. Lancez directement l’AppImage ou installez le paquet .deb sous Ubuntu ou Debian.",
   "c38ec1ad5100c82e": "Mise à jour manuelle requise",
   "bfd4ecb7c3b3287e": "Voir les téléchargements",
-  "f463760dbdf1e4fa": [
-    "Sur cette machine, mettez T3 Code à jour manuellement vers la version ",
+  "dff5776c6adf3d21": [
+    "Sur cette machine, mettez Mcode à jour manuellement vers la version ",
     ["version"],
     "."
   ]

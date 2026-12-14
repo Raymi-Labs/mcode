@@ -2,6 +2,7 @@ import { useAuth } from "@clerk/expo";
 import { useAtomValue } from "@effect/atom-react";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
 import { useGT } from "gt-react-native";
 import { useEffect } from "react";
 import { Pressable, StatusBar, View } from "react-native";
@@ -100,7 +101,7 @@ export function WelcomeRouteScreen() {
             className="text-center font-t3-bold"
             style={{ fontSize: 32, lineHeight: 39, letterSpacing: -1.25, color: colors.foreground }}
           >
-            {gt`Welcome to ${{ product: "T3 Code" }}`}
+            {gt`Welcome to ${{ product: MCODE_BRAND.productName }}`}
           </Text>
           <Text
             className="mt-3 max-w-[246px] text-center"

@@ -7,7 +7,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import { Command, Flag } from "effect/cli";
-import sharp from "sharp";
+import sharp, { type OverlayOptions, type Sharp } from "sharp";
 import { format } from "vite-plus/fmt";
 import {
   BRAND_ASSET_PATHS,
@@ -15,6 +15,7 @@ import {
   type WebAssetBrand,
 } from "./lib/brand-assets.ts";
 import { encodePngIco, WINDOWS_ICON_SIZES } from "./lib/icon-export.ts";
+import { duration, layers, motion } from "../packages/client-runtime/src/welcomeMotion.ts";
 import {
   androidLayers,
   androidVector,
@@ -23,6 +24,7 @@ import {
   macInset,
   markSvg,
   palettes,
+  welcomeMarkSvg,
 } from "./lib/mcode-icon.ts";
 
 class IconExportError extends Schema.TaggedError<IconExportError>()("IconExportError", {
@@ -68,6 +70,73 @@ function composerConfig(brand: WebAssetBrand) {
   });
   return Effect.promise(() => format("icon.json", config)).pipe(Effect.map(({ code }) => code));
 }
+
+const welcomeScale = 3;
+
+/**
+ * Renders one frame of the mobile welcome animation at 3× with the Mcode mark. The iOS launch
+ * splash must be frame 0 exactly, because WelcomeIntro lifts the live layers off it.
+ */
+const welcomeFrame = Effect.fn("welcomeFrame")(function* (
+  directory: string,
+  mark: Uint8Array,
+  background: string,
+  ms: number,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const composites: Array<OverlayOptions> = [];
+  for (const layer of layers) {
+    const frame = motion(layer, ms);
+    if (frame.opacity <= 0.001) continue;
+    if (frame.rotation !== 0) {
+      return yield* new IconExportError({ message: `Cannot render rotated ${layer.name}` });
+    }
+    const source =
+      layer.name === "mark"
+        ? mark
+        : yield* fs.readFile(
+            path.join(directory, `${layer.name}.${layer.name === "horizon" ? "jpg" : "png"}`),
+          );
+    const width = Math.round(layer.width * frame.scaleX * welcomeScale);
+    const height = Math.round(layer.height * frame.scaleY * welcomeScale);
+    const input = yield* Effect.tryPromise({
+      try: () =>
+        sharp(source)
+          .ensureAlpha()
+          .resize(width, height, { fit: "fill" })
+          .composite([
+            {
+              input: Buffer.from([255, 255, 255, Math.round(255 * frame.opacity)]),
+              raw: { width: 1, height: 1, channels: 4 },
+              tile: true,
+              blend: "dest-in",
+            },
+          ])
+          .png()
+          .toBuffer(),
+      catch: (cause) =>
+        new IconExportError({ message: `Cannot render ${layer.name}: ${String(cause)}` }),
+    });
+    composites.push({
+      input,
+      left: Math.round((frame.x + layer.width / 2) * welcomeScale - width / 2),
+      top: Math.round((frame.y + layer.height / 2) * welcomeScale - height / 2),
+    });
+  }
+  return sharp({
+    create: { width: 640 * welcomeScale, height: 380 * welcomeScale, channels: 4, background },
+  })
+    .composite(composites)
+    .flatten({ background });
+});
+
+const encodeWelcomeFrame = (image: Sharp, format: "png" | "jpeg") =>
+  Effect.tryPromise({
+    try: () => (format === "png" ? image.png() : image.jpeg({ quality: 88 })).toBuffer(),
+    catch: (cause) =>
+      new IconExportError({ message: `Cannot encode welcome art: ${String(cause)}` }),
+  });
 
 const androidRoot = "apps/mobile-nitro/android/app/src/main/res";
 const iosRoot = "apps/mobile-nitro/ios";
@@ -160,6 +229,22 @@ export const exportMcodeIcons = Effect.fn("exportMcodeIcons")(function* (check: 
     "apps/mobile/modules/t3-agent-notifications/android/src/main/res",
   ]) {
     yield* emit(`${directory}/drawable/agent_activity_mark.xml`, androidVector(true));
+  }
+  for (const scheme of ["dark", "light"] as const) {
+    const directory = `${mobileRoot}/welcome-motion${scheme === "light" ? "/light" : ""}`;
+    const mark = yield* rasterize(welcomeMarkSvg(scheme));
+    yield* emit(`${directory}/mark.png`, mark);
+    const background = scheme === "dark" ? "#000000" : "#ffffff";
+    const splash = yield* welcomeFrame(path.join(root, directory), mark, background, 0);
+    yield* emit(
+      `${mobileRoot}/splash/welcome-${scheme}.png`,
+      yield* encodeWelcomeFrame(splash, "png"),
+    );
+    if (scheme === "dark") {
+      // Nitro shows this still until the layers decode, so it is the finished animation.
+      const still = yield* welcomeFrame(path.join(root, directory), mark, background, duration);
+      yield* emit(`${mobileRoot}/welcome.jpg`, yield* encodeWelcomeFrame(still, "jpeg"));
+    }
   }
   for (const { sourceRelativePath, targetRelativePath } of DEVELOPMENT_PUBLIC_ICON_OVERRIDES) {
     yield* emit(targetRelativePath, yield* fs.readFile(path.join(root, sourceRelativePath)));

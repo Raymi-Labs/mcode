@@ -50,6 +50,29 @@ export function markSvg(color: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="68" viewBox="${MCODE_MARK.viewBox}"><path fill="${color}" d="${MCODE_MARK.path}"/></svg>\n`;
 }
 
+const welcomeMarkColors = {
+  dark: { ...palettes.production, edge: ["#6B768C", "#262B36"] },
+  light: {
+    leftWing: ["#3C414C", "#1E2129", "#0F1115"],
+    rightWing: ["#2C3038", "#121419"],
+    leftLeg: ["#353943", "#17191F"],
+    rightLeg: ["#2D3039", "#101217"],
+    edge: ["#D3D8E2", "#8F98AA"],
+  },
+} as const;
+
+/** The mark layer of the mobile welcome art: 140 × 108 points at 3×, with an extruded edge. */
+export function welcomeMarkSvg(scheme: keyof typeof welcomeMarkColors) {
+  const colors = welcomeMarkColors[scheme];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="324" viewBox="0 0 140 108" fill="none">
+<g transform="translate(70 54) scale(1.06) translate(-64 -63)">
+<defs>${gradient("edge", [64, 29, 64, 100], colors.edge)}</defs>
+<path d="${MCODE_MARK.path}" transform="translate(0 2.4)" fill="url(#edge)"/>
+${facets(colors)}
+</g>
+</svg>\n`;
+}
+
 export function androidVector(square: boolean) {
   return `<vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="${square ? 24 : 18}dp" android:height="${square ? 24 : 15}dp"
@@ -81,8 +104,13 @@ function smallIcon(brand: WebAssetBrand, size: number, canvas: number) {
   );
 }
 
+type FacetColors = Record<"leftWing" | "rightWing" | "leftLeg" | "rightLeg", readonly string[]>;
+
 function foreground(brand: WebAssetBrand) {
-  const colors = palettes[brand];
+  return facets(palettes[brand]);
+}
+
+function facets(colors: FacetColors) {
   return `<defs>
 ${gradient("wing-l", [28, 28, 66, 84], colors.leftWing, 55)}
 ${gradient("wing-r", [100, 28, 62, 84], colors.rightWing)}
