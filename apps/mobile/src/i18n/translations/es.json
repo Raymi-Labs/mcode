@@ -633,10 +633,10 @@
   "20de429f218cecde": [["name"], " está sobrecargado"],
   "cc68f10e6c5a1150": "Los agentes esperan una y otra vez mientras el sistema libera memoria, así que pueden dejar de responder. Detener el agente más grande ayuda al resto.",
   "86bfd4007360f1b2": "Los agentes fallan cuando el disco se llena. Elimina los worktrees que ya no necesites.",
-  "54088d2b7b56b87b": [
+  "81cd505ff6da279f": [
     "Quedan ",
     ["free"],
-    " donde T3 Code guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
+    " donde Mcode guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
   ],
   "79c1175191d93fb9": "El trabajo espera una CPU libre la mayor parte del tiempo, así que los agentes y las compilaciones van lentos.",
   "a6932d527b6e3772": "El trabajo espera la mayor parte del tiempo a lecturas y escrituras del disco, así que los agentes van lentos.",
@@ -894,7 +894,7 @@
   "06f372b474ad4cc7": "Entorno sin conexión",
   "d499607681259951": "Vuelve a conectarte para cargar issues.",
   "9d4dd7d1d3c2c1bf": "Issues no disponibles",
-  "129754340233135d": "Actualiza el servidor de T3 Code del entorno para explorar issues.",
+  "3abb991cfe360ced": "Actualiza el servidor de Mcode del entorno para explorar issues.",
   "a20baba0c6f9c47f": "Conectar un entorno",
   "6302509a41c43566": "Añade un entorno en Ajustes para explorar sus issues.",
   "ee07a37a7d4fa36f": "No se pudo cargar la página siguiente.",
@@ -2156,9 +2156,9 @@
   "2db0c95613f59c24": "App",
   "8e6c40ede6a0d64d": [
     ["product"],
-    " for Android, built on NitroUI. It shares ",
+    " para Android, creado con NitroUI. Comparte ",
     ["package"],
-    " with the other clients."
+    " con los demás clientes."
   ],
   "32aa10fee0fdcaeb": [
     ["product"],
@@ -2429,7 +2429,7 @@
   "67b629d0f2dcabdb": "Cuando lo pida",
   "0c642bfe7530bfda": "Cuando lo pides, ves un breve informe y lo envías si lo apruebas.",
   "7649181bd2173f19": "Automático",
-  "1c3550ca6f3e631a": "Los agentes también informan por su cuenta de los problemas que encuentran en T3 Code.",
+  "72fadcde27073b13": "Los agentes también informan por su cuenta de los problemas que encuentran en Mcode.",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Checkout rápido de worktrees",
   "852caba091be79ab": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de T3 en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
@@ -3658,7 +3658,7 @@
   "08ace06c89b1257e": "Terminar de iniciar sesión",
   "702686f194689cec": "No volver a preguntar",
   "688280f8a1e75025": "Desactivar",
-  "6a8ce5846e51d3bd": ["Desactivar ", ["server"], " para los agentes en T3 Code"],
+  "645b695d0e66868a": ["Desactivar ", ["server"], " para los agentes en Mcode"],
   "2f534072153fe558": "Desactivado",
   "a10f79215faceff5": [["preview"], ", desactivado"],
   "9fe86c1eda93d28b": ["Imagen no disponible. ", ["detail"]],
@@ -4755,11 +4755,11 @@
   "883d489d2c10e9c0": ["Aceptado para ", ["machine"]],
   "9438f05ee269d191": "Rechazado",
   "d507ee6caf81d7fd": "Cerrado",
-  "127f416f5b8ac336": "macOS puede incluir los agentes locales y sus herramientas en el consumo de memoria de T3 Code.",
-  "0720c6a62e83b5b4": [
+  "e5ab644fb9e85d05": "macOS puede incluir los agentes locales y sus herramientas en el consumo de memoria de Mcode.",
+  "79871152e32c3313": [
     "Los agentes locales y sus herramientas usan unos ",
     ["usage"],
-    ". macOS puede incluirlos en el consumo de memoria de T3 Code."
+    ". macOS puede incluirlos en el consumo de memoria de Mcode."
   ],
   "cd1f04ec5213bc69": ["cerró esta issue como ", ["reason"]],
   "37e7b53aa3d58048": "cerró esta issue",
@@ -13182,7 +13182,7 @@
   ],
   "1f8486f9b5a75976": "No se pudo guardar el acceso al uso",
   "411d9136c9e0dae3": "¿Mostrar el uso de los agentes?",
-  "b8621dc367f22530": "T3 Code lee esto de cada agente en todo el sistema. Elige qué agentes permitir.",
+  "86605716ede5911f": "Mcode lee esto de cada agente en todo el sistema. Elige qué agentes permitir.",
   "16d1331d666983ae": "Puedes cambiarlo para cada agente en Configuración → Proveedores en la web o el escritorio.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Permitir",
@@ -13253,7 +13253,7 @@
   "7b24d6356be51736": "Iniciar dictado",
   "6cd19936ba9f9f89": "Reintentar dictado",
   "136e886dfbe5951a": "La grabadora de voz no está lista. Inténtalo de nuevo.",
-  "8aa3e3ac3bbc5255": "Actualiza T3 Code para transcribir en un entorno.",
+  "fb1cb6cd1a11c37c": "Actualiza Mcode para transcribir en un entorno.",
   "60fbd9ca94b40a70": ["Motivo de ", ["title"]],
   "5609160185fd6322": [
     "preguntó",

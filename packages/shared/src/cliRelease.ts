@@ -103,10 +103,11 @@ export function desktopUpdateChannelOf(version: string): "latest" | "nightly" {
   return cliReleaseChannelOf(version) === "nightly" ? "nightly" : "latest";
 }
 
-export function desktopDownloadPage(channel: "latest" | "nightly"): string {
-  return channel === "nightly"
-    ? "https://t3.codes/download?channel=nightly"
-    : "https://t3.codes/download";
+const MCODE_DESKTOP_DOWNLOAD_PAGE_URL = "https://download.meta-api.vip/mcode/index.html";
+
+/** Both desktop tracks use the same Mcode download page. */
+export function desktopDownloadPage(_channel: "latest" | "nightly"): string {
+  return MCODE_DESKTOP_DOWNLOAD_PAGE_URL;
 }
 
 /**

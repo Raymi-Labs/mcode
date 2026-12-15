@@ -6,7 +6,7 @@ import { isWebUrl } from "../../browser/webUrl";
 import { ensureLocalApi } from "../../localApi";
 import { mcode } from "../../state/mcode";
 import { Badge } from "../ui/badge";
-import { Button, InlineButton } from "../ui/button";
+import { Button } from "../ui/button";
 import { SettingsRow, SettingsSection } from "../settings/settingsLayout";
 import { T3AppIcon } from "../T3AppIcon";
 import { openMcodeAuthDialog } from "./McodeAuthDialog";
@@ -120,9 +120,13 @@ export function McodeAuthCard({
                 title={gt`Create an account`}
                 description={gt`Sign up for a Mcode account on the official website.`}
                 control={
-                  <InlineButton onClick={() => openWebsite(status.websiteUrl)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openWebsite(status.websiteUrl)}
+                  >
                     <T>Sign up</T>
-                  </InlineButton>
+                  </Button>
                 }
               />
             )}

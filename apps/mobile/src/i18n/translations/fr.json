@@ -640,10 +640,10 @@
   "20de429f218cecde": [["name"], " est surchargé"],
   "cc68f10e6c5a1150": "Les agents attendent sans cesse que le système libère de la mémoire, ils peuvent donc cesser de répondre. Arrêter le plus gros agent aide les autres.",
   "86bfd4007360f1b2": "Les agents échouent une fois le disque plein. Supprimez les worktrees dont vous n’avez plus besoin.",
-  "54088d2b7b56b87b": [
+  "81cd505ff6da279f": [
     "Il reste ",
     ["free"],
-    " là où T3 Code conserve ses données et ses worktrees. Les agents échouent une fois l’espace plein. Supprimez les worktrees dont vous n’avez plus besoin."
+    " là où Mcode conserve ses données et ses worktrees. Les agents échouent une fois l’espace plein. Supprimez les worktrees dont vous n’avez plus besoin."
   ],
   "79c1175191d93fb9": "Le travail attend un processeur libre la plupart du temps, les agents et les builds sont donc lents.",
   "a6932d527b6e3772": "Le travail attend la plupart du temps des lectures et écritures disque, les agents sont donc lents.",
@@ -901,7 +901,7 @@
   "06f372b474ad4cc7": "Environnement hors ligne",
   "d499607681259951": "Reconnectez-vous pour charger les tickets.",
   "9d4dd7d1d3c2c1bf": "Tickets indisponibles",
-  "129754340233135d": "Mettez à jour le serveur T3 Code de l’environnement pour parcourir les tickets.",
+  "3abb991cfe360ced": "Mettez à jour le serveur Mcode de l’environnement pour parcourir les tickets.",
   "a20baba0c6f9c47f": "Connecter un environnement",
   "6302509a41c43566": "Ajoutez un environnement dans Paramètres pour parcourir ses tickets.",
   "ee07a37a7d4fa36f": "Le chargement de la page suivante a échoué.",
@@ -2169,9 +2169,9 @@
   "2db0c95613f59c24": "App",
   "8e6c40ede6a0d64d": [
     ["product"],
-    " for Android, built on NitroUI. It shares ",
+    " pour Android, construit avec NitroUI. Il partage ",
     ["package"],
-    " with the other clients."
+    " avec les autres clients."
   ],
   "32aa10fee0fdcaeb": [
     ["product"],
@@ -2442,7 +2442,7 @@
   "67b629d0f2dcabdb": "À ma demande",
   "0c642bfe7530bfda": "À votre demande, un court rapport vous est présenté et vous l'envoyez si vous l'approuvez.",
   "7649181bd2173f19": "Automatique",
-  "1c3550ca6f3e631a": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans T3 Code.",
+  "72fadcde27073b13": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans Mcode.",
   "7f4410b72f4ab572": ["Bêta : ", ["feature"]],
   "eaa192350a5a77de": "Checkout rapide des worktrees",
   "852caba091be79ab": "Sur Mac, clone les nouveaux worktrees depuis une copie en cache dans le dossier T3 home au lieu d’écrire chaque fichier. Utilise le checkout Git normal quand ce n’est pas possible. La désactivation supprime le cache.",
@@ -3675,7 +3675,7 @@
   "08ace06c89b1257e": "Terminer la connexion",
   "702686f194689cec": "Ne plus demander",
   "688280f8a1e75025": "Désactiver",
-  "6a8ce5846e51d3bd": ["Désactiver ", ["server"], " pour les agents dans T3 Code"],
+  "645b695d0e66868a": ["Désactiver ", ["server"], " pour les agents dans Mcode"],
   "2f534072153fe558": "Désactivé",
   "a10f79215faceff5": [["preview"], ", désactivé"],
   "9fe86c1eda93d28b": ["Image indisponible. ", ["detail"]],
@@ -4782,11 +4782,11 @@
   "883d489d2c10e9c0": ["Accepté pour ", ["machine"]],
   "9438f05ee269d191": "Refusé",
   "d507ee6caf81d7fd": "Fermé",
-  "127f416f5b8ac336": "macOS peut inclure la mémoire des agents locaux et de leurs outils dans le total de T3 Code.",
-  "0720c6a62e83b5b4": [
+  "e5ab644fb9e85d05": "macOS peut inclure la mémoire des agents locaux et de leurs outils dans le total de Mcode.",
+  "79871152e32c3313": [
     "Les agents locaux et leurs outils utilisent environ ",
     ["usage"],
-    ". macOS peut inclure cette mémoire dans le total de T3 Code."
+    ". macOS peut inclure cette mémoire dans le total de Mcode."
   ],
   "cd1f04ec5213bc69": ["a fermé ce ticket comme ", ["reason"]],
   "37e7b53aa3d58048": "a fermé ce ticket",
@@ -13228,7 +13228,7 @@
   ],
   "1f8486f9b5a75976": "Impossible d'enregistrer l'accès à l'utilisation",
   "411d9136c9e0dae3": "Afficher l’utilisation des agents ?",
-  "b8621dc367f22530": "T3 Code lit ces données pour chaque agent, sur tout le système. Choisissez les agents à autoriser.",
+  "86605716ede5911f": "Mcode lit ces données pour chaque agent, sur tout le système. Choisissez les agents à autoriser.",
   "16d1331d666983ae": "Vous pouvez modifier ce choix pour chaque agent dans Réglages → Fournisseurs, sur le web ou l'ordinateur.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Autoriser",
@@ -13298,7 +13298,7 @@
   "7b24d6356be51736": "Démarrer la dictée",
   "6cd19936ba9f9f89": "Relancer la dictée",
   "136e886dfbe5951a": "L’enregistreur vocal n’est pas prêt. Réessayez.",
-  "8aa3e3ac3bbc5255": "Mettez à jour T3 Code pour transcrire dans un environnement.",
+  "fb1cb6cd1a11c37c": "Mettez à jour Mcode pour transcrire dans un environnement.",
   "60fbd9ca94b40a70": ["Raison pour ", ["title"]],
   "5609160185fd6322": [
     "question posée",

@@ -44,6 +44,7 @@ import { T, useGT, useMessages, part, plural } from "gt-react";
 import { mcpFailuresByEnvironmentAtom } from "../../state/presentation";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { cn } from "../../lib/utils";
+import { McodeMark } from "../T3Wordmark";
 import { Button } from "../ui/button";
 import { Kbd } from "../ui/kbd";
 import { PickerRowContent } from "../ui/picker-row-content";
@@ -98,6 +99,10 @@ const T3ConnectSidebarAvatar = lazy(() =>
   })),
 );
 
+function McodeNavIcon({ className }: { className?: string }) {
+  return <McodeMark aria-hidden="true" className={className} />;
+}
+
 const SETTINGS_SECTION_ICONS: Readonly<
   Record<SettingsPath, ComponentType<{ className?: string }>>
 > = {
@@ -110,7 +115,7 @@ const SETTINGS_SECTION_ICONS: Readonly<
   "/settings/projects": PanelsTopLeftIcon,
   "/settings/keybindings": KeyboardIcon,
   "/settings/snap-shot": SnapShotIcon,
-  "/settings/mcode": GlobeIcon,
+  "/settings/mcode": McodeNavIcon,
   "/settings/providers": BotIcon,
   "/settings/tools": PlugIcon,
   "/settings/threads": MessagesSquareIcon,

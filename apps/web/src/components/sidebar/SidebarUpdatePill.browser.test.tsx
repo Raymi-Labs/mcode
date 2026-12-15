@@ -1,9 +1,11 @@
 import type { DesktopUpdateState } from "@t3tools/contracts";
+import { desktopDownloadPage } from "@t3tools/shared/cliRelease";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { render, stubGlobal } from "../../../test/render";
+import { ensureLocalApi } from "../../localApi";
 import { SidebarUpdatePill } from "./SidebarUpdatePill";
 import type { UpdateEverythingRow } from "./updateEverything.logic";
 
@@ -155,5 +157,33 @@ describe("SidebarUpdatePill update everything", () => {
 
     await expect.element(page.getByRole("button", { name: "Cancel" })).toBeVisible();
     expect(checkForUpdate).not.toHaveBeenCalled();
+  });
+
+  it("shows the Mcode manual update note and opens the Mcode downloads page", async () => {
+    using _dismissed = {
+      [Symbol.dispose]: () => localStorage.removeItem("t3code:dismissed-manual-update"),
+    };
+    localStorage.removeItem("t3code:dismissed-manual-update");
+    const manual: DesktopUpdateState = {
+      ...nightlyUpdate([]),
+      status: "manual",
+      availableVersion: "0.1.6",
+    };
+    setup(manual, { isElectron: true, hasUpdates: true });
+    await using screen = await render(<SidebarUpdatePill />);
+    using opened = vi.spyOn(ensureLocalApi().shell, "openExternal").mockResolvedValue(undefined);
+
+    await userEvent.click(screen.getByRole("button", { name: "Update everything" }));
+    await expect
+      .element(page.getByText("Update Mcode to 0.1.6 manually on this machine."))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Cancel" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Manual update required" }));
+    await expect.element(page.getByText("Update 0.1.6 available")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Open downloads" }));
+
+    expect(desktopDownloadPage("nightly")).toBe("https://download.meta-api.vip/mcode/index.html");
+    expect(opened).toHaveBeenCalledWith(desktopDownloadPage("nightly"));
   });
 });

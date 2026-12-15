@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import { ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@t3tools/contracts";
+import packageJson from "../../package.json" with { type: "json" };
 import * as ModelManifest from "./ModelManifest.ts";
 import {
   applyProviderCompatibility,
@@ -36,8 +37,8 @@ const provider: ServerProvider = {
 
 describe("provider compatibility", () => {
   it("uses upstream compatibility independently of the Mcode package version", () => {
-    const upstream = { ...policy, t3CodeRange: "0.1.15" };
-    const fork = { ...policy, t3CodeRange: "0.1.1" };
+    const upstream = { ...policy, t3CodeRange: packageJson.t3CodeCompatibilityVersion };
+    const fork = { ...policy, t3CodeRange: packageJson.version };
     assert.strictEqual(
       resolveProviderCompatibility([upstream], driver, "2.0.0")?.status,
       "supported",

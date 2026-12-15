@@ -9,6 +9,7 @@ import * as Layer from "effect/Layer";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
 
+import { MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
 import * as ServerConfig from "../../config.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
@@ -153,13 +154,48 @@ const decodeCodexAppServerReplayTranscript = Schema.decodeUnknownEffect(
   CodexReplay.CodexAppServerReplayTranscript,
 );
 
+/** Historical Codex recordings use the pre-Mcode client label in initialize requests. */
+function normalizeLegacyCodexBranding(
+  transcript: ProviderReplayTranscript,
+): ProviderReplayTranscript {
+  return {
+    ...transcript,
+    entries: transcript.entries.map((entry) => {
+      if (entry.type !== "expect_outbound" || !Predicate.isObject(entry.frame)) return entry;
+      const params = entry.frame.params;
+      if (
+        entry.frame.method !== "initialize" ||
+        !Predicate.isObject(params) ||
+        !Predicate.isObject(params.clientInfo)
+      )
+        return entry;
+      const clientInfo = params.clientInfo;
+      if (clientInfo.name !== "T3 Code" && clientInfo.title !== "T3 Code") return entry;
+      return {
+        ...entry,
+        frame: {
+          ...entry.frame,
+          params: {
+            ...params,
+            clientInfo: {
+              ...clientInfo,
+              ...(clientInfo.name === "T3 Code" ? { name: MCODE_BRAND.productName } : {}),
+              ...(clientInfo.title === "T3 Code" ? { title: MCODE_BRAND.productName } : {}),
+            },
+          },
+        },
+      };
+    }),
+  };
+}
+
 export const CodexOrchestratorReplayHarness: OrchestratorV2ProviderReplayHarness<
   CodexReplay.CodexAppServerReplayTranscript,
   CodexOrchestratorReplayHarnessError
 > = {
   driver: CodexAdapterV2.CODEX_DRIVER_KIND,
   decodeTranscript: (transcript) =>
-    decodeCodexAppServerReplayTranscript(transcript).pipe(
+    decodeCodexAppServerReplayTranscript(normalizeLegacyCodexBranding(transcript)).pipe(
       Effect.mapError(
         (cause) =>
           new CodexReplayTranscriptDecodeError({

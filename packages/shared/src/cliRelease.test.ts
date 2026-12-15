@@ -1,8 +1,24 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { cliArchiveTarCommand, newestCliReleaseVersion, parseChecksums } from "./cliRelease.ts";
+import {
+  cliArchiveTarCommand,
+  cliReleaseAssetUrl,
+  desktopDownloadPage,
+  newestCliReleaseVersion,
+  parseChecksums,
+} from "./cliRelease.ts";
 
 describe("cliRelease", () => {
+  it("sends both desktop update tracks to the Mcode download page", () => {
+    const page = "https://download.meta-api.vip/mcode/index.html";
+    expect(desktopDownloadPage("latest")).toBe(page);
+    expect(desktopDownloadPage("nightly")).toBe(page);
+  });
+  it("keeps CLI release assets on the T3 Code release repository", () => {
+    expect(cliReleaseAssetUrl("1.2.3", "t3-1.2.3-darwin-arm64.tar.gz")).toBe(
+      "https://github.com/pingdotgg/t3code/releases/download/v1.2.3/t3-1.2.3-darwin-arm64.tar.gz",
+    );
+  });
   it("parses sha256sum output including binary-mode markers", () => {
     const checksums = parseChecksums(
       [

@@ -924,35 +924,46 @@ function FindProjectsSection({
   if (importSourceCount === 0) return null;
   return (
     <WelcomeSection title={gt`Projects`}>
-      <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2 py-1">
-        <RowIcon>
-          <FolderSearchIcon className="size-4" />
-        </RowIcon>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium text-foreground">
-            <T>Bring in your projects</T>
+      <div className="flex min-h-10 flex-col items-start gap-y-2.5 py-1 sm:flex-row sm:items-center sm:gap-x-3">
+        <div className="flex w-full min-w-0 items-start gap-3 sm:flex-1 sm:items-center">
+          <span className="mt-0.5 sm:mt-0">
+            <RowIcon>
+              <FolderSearchIcon className="size-4" />
+            </RowIcon>
           </span>
-          <span className="block text-xs text-muted-foreground">
-            <T>
-              Mcode can read your <Var>{importSourcesLabel}</Var> session history to find the
-              folders you worked in, and their git remotes.
-            </T>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-foreground">
+              <T>Bring in your projects</T>
+            </span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+              <T>
+                Mcode can read your <Var>{importSourcesLabel}</Var> session history to find the
+                folders you worked in, and their git remotes.
+              </T>
+            </span>
           </span>
-        </span>
-        <Button size="sm" variant="outline" disabled={disabled} onClick={() => void find()}>
-          <T>Find my projects</T>
-        </Button>
+        </div>
+        <div className="ps-8 sm:ps-0">
+          <Button size="sm" variant="outline" disabled={disabled} onClick={() => void find()}>
+            <T>Find my projects</T>
+          </Button>
+        </div>
       </div>
-      <label htmlFor={usageCheckboxId} className="flex items-center gap-3 py-1 ps-8 text-xs">
-        <RowIcon>
-          <Checkbox
-            id={usageCheckboxId}
-            checked={includeUsage}
-            disabled={disabled}
-            onCheckedChange={(checked) => setIncludeUsage(Boolean(checked))}
-          />
-        </RowIcon>
-        <span className="text-muted-foreground">
+      <label
+        htmlFor={usageCheckboxId}
+        className="flex items-start gap-3 py-1 ps-8 text-xs sm:items-center"
+      >
+        <span className="mt-0.5 sm:mt-0">
+          <RowIcon>
+            <Checkbox
+              id={usageCheckboxId}
+              checked={includeUsage}
+              disabled={disabled}
+              onCheckedChange={(checked) => setIncludeUsage(Boolean(checked))}
+            />
+          </RowIcon>
+        </span>
+        <span className="leading-relaxed text-muted-foreground">
           <T>
             Also show my usage stats from these agents, which can read their sign-in to check limits
           </T>
@@ -1041,18 +1052,20 @@ function ProjectsSection({
     !(selected.length === defaultKeys.length && defaultKeys.every((key) => selectedKeys.has(key)));
   return (
     <WelcomeSection title={gt`Projects`}>
-      <div className="flex min-h-10 items-center gap-3 py-1">
-        <label className="flex min-w-0 flex-1 items-center gap-3">
-          <RowIcon>
-            <Checkbox
-              checked={canWrite && selected.length > 0}
-              indeterminate={canWrite && partial}
-              disabled={isImporting || !canWrite}
-              onCheckedChange={(checked) =>
-                setSelectedKeys(new Set(checked ? defaultKeys : []), { optedOut: !checked })
-              }
-            />
-          </RowIcon>
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1 sm:flex-nowrap">
+        <label className="flex min-w-0 flex-1 basis-52 items-start gap-3 sm:basis-0 sm:items-center">
+          <span className="mt-0.5 sm:mt-0">
+            <RowIcon>
+              <Checkbox
+                checked={canWrite && selected.length > 0}
+                indeterminate={canWrite && partial}
+                disabled={isImporting || !canWrite}
+                onCheckedChange={(checked) =>
+                  setSelectedKeys(new Set(checked ? defaultKeys : []), { optedOut: !checked })
+                }
+              />
+            </RowIcon>
+          </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium text-foreground">
               {canWrite && selected.length > 0
@@ -1073,29 +1086,31 @@ function ProjectsSection({
           </span>
         </label>
         {canWrite ? (
-          <Button
-            variant="ghost-muted"
-            size="xs"
-            aria-expanded={reviewing}
-            onClick={() => setReviewing((open) => !open)}
-          >
-            {reviewing
-              ? gt`Hide`
-              : gt`${plural(
-                  { count: candidates.length },
-                  {
-                    one: part`Review all ${{ count: candidates.length }}`,
-                    other: part`Review all ${{ count: candidates.length }}`,
-                  },
-                )}`}
-            <ChevronDownIcon className={cn("size-3.5", reviewing && "rotate-180")} />
-          </Button>
+          <div className="ms-auto sm:ms-0">
+            <Button
+              variant="ghost-muted"
+              size="xs"
+              aria-expanded={reviewing}
+              onClick={() => setReviewing((open) => !open)}
+            >
+              {reviewing
+                ? gt`Hide`
+                : gt`${plural(
+                    { count: candidates.length },
+                    {
+                      one: part`Review all ${{ count: candidates.length }}`,
+                      other: part`Review all ${{ count: candidates.length }}`,
+                    },
+                  )}`}
+              <ChevronDownIcon className={cn("size-3.5", reviewing && "rotate-180")} />
+            </Button>
+          </div>
         ) : null}
       </div>
       {reviewing && canWrite ? (
         // The negative margin lines the list's checkboxes up with the one above it.
         <fieldset className="-mx-1.5 mt-1 min-w-0" disabled={isImporting}>
-          <div className="flex items-center justify-between gap-3 px-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 text-xs text-muted-foreground">
             <span role="status">
               {gt`${plural(
                 { selected: selected.length },

@@ -1,3 +1,4 @@
+import { MCODE_MARK } from "@t3tools/shared/mcodeBrand";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { act, render } from "../../../test/render";
@@ -20,6 +21,25 @@ vi.mock("./useAvailableSettingsSearchItems", () => ({
   useHasMcpGatewayEnvironment: () => false,
 }));
 vi.mock("../chat/GlobalVoiceInputIndicator", () => ({ GlobalVoiceInputIndicator: () => null }));
+
+it("renders distinct Mcode and Browser section icons", async () => {
+  setup();
+  await using screen = await render(
+    <SidebarProvider defaultOpen>
+      <SettingsSidebarNav pathname="/settings/general" />
+    </SidebarProvider>,
+    { router: "/settings/general" },
+  );
+  const mcodeIconPath = screen.container
+    .querySelector('[data-settings-section="/settings/mcode"] svg path')
+    ?.getAttribute("d");
+  const browserIconPath = screen.container
+    .querySelector('[data-settings-section="/settings/browser"] svg path')
+    ?.getAttribute("d");
+  expect(mcodeIconPath).toBe(MCODE_MARK.path);
+  expect(browserIconPath).toBeTruthy();
+  expect(browserIconPath).not.toBe(mcodeIconPath);
+});
 
 it("ignores composing keys in the search", async () => {
   setup();

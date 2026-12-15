@@ -107,4 +107,24 @@ describe("SidebarHostPressureWarning", () => {
     await screen.rerender(<SidebarProvider key="returned">{warning}</SidebarProvider>);
     await expect.element(trigger).toBeVisible();
   });
+
+  it("renders Mcode macOS memory and disk storage warnings", async () => {
+    setup({
+      studio: {
+        memory: "elevated",
+        macOSMemory: { agentBytes: 4_000_000_000, since: 1_000 },
+        disk: "severe",
+        diskFreeBytes: 2_000_000_000,
+      },
+    });
+    await using screen = await render(<SidebarProvider>{warning}</SidebarProvider>);
+    await screen.getByRole("button", { name: "studio is low on memory" }).click();
+
+    await expect
+      .element(page.getByText(/macOS can include this in Mcode’s memory total\./))
+      .toBeVisible();
+    await expect
+      .element(page.getByText(/left where Mcode keeps its data and worktrees\./))
+      .toBeVisible();
+  });
 });

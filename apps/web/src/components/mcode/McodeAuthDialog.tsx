@@ -571,8 +571,13 @@ function McodeAuthDialog({
               {isWebUrl(status?.websiteUrl ?? "") && (
                 <p className="text-center text-xs text-muted-foreground">
                   <T>Don't have an account?</T>{" "}
-                  <InlineButton onClick={() => openExternal(status!.websiteUrl!)}>
-                    <T>Sign up</T>
+                  <InlineButton
+                    touchTarget="padded"
+                    onClick={() => openExternal(status!.websiteUrl!)}
+                  >
+                    <span className="font-semibold text-foreground underline decoration-current/65 underline-offset-2">
+                      <T>Sign up</T>
+                    </span>
                   </InlineButton>
                 </p>
               )}
