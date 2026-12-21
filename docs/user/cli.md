@@ -1,4 +1,8 @@
-# CLI reference (`t3`)
+# CLI reference
+
+In the [Mcode desktop app](./install.md#the-mcode-desktop-command), install the `mcode` command under **Settings → About**. Run `mcode` to open the app and `mcode --help` for bundled commands.
+
+## Standalone `t3`
 
 The `t3` command runs and manages T3 Code servers, background services, remote access, threads, workflows, and diagnostics. Run `t3 --help` or `t3 <command> --help` for full flags.
 

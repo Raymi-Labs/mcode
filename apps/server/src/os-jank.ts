@@ -1,4 +1,4 @@
-import { MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
+import { cliNameForLauncher, MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   buildEnvironmentCaptureCommand,
@@ -354,6 +354,10 @@ export const expandHomePath = Effect.fn(function* (input: string) {
   }
   return input;
 });
+
+export const cliCommandName = Effect.map(HostProcess.Environment, (env) =>
+  cliNameForLauncher(env.T3CODE_CLI_PATH),
+);
 
 export const configuredHome = Config.String("MCODE_HOME").pipe(
   Config.orElse(() => Config.String("T3CODE_HOME")),

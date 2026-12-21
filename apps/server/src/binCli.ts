@@ -44,6 +44,7 @@ import type { usageCommand } from "./cli/usage.ts";
 import type { workflowCommand } from "./cli/workflow.ts";
 import { isServerRunning } from "./cli/serverStop.ts";
 import { hasCloudPublicConfig } from "./cloud/hasCloudPublicConfig.ts";
+import { cliCommandName } from "./os-jank.ts";
 import {
   extendConnectionAttemptTimeout,
   keepOutboundFetchOnHttp1,
@@ -72,11 +73,15 @@ const connectUnavailableCommand = Command.make("connect", {
   Command.withDescription("T3 Connect is unavailable in builds without public configuration."),
   Command.unlisted,
   Command.withHandler(() =>
-    Effect.fail(
-      new CliError.ShowHelp({
-        commandPath: ["t3", "connect"],
-        errors: [new ConnectPublicConfigMissingError({ cause: connectPublicConfigMissingMessage })],
-      }),
+    Effect.flatMap(cliCommandName, (name) =>
+      Effect.fail(
+        new CliError.ShowHelp({
+          commandPath: [name, "connect"],
+          errors: [
+            new ConnectPublicConfigMissingError({ cause: connectPublicConfigMissingMessage }),
+          ],
+        }),
+      ),
     ),
   ),
 );
@@ -84,7 +89,9 @@ const connectUnavailableCommand = Command.make("connect", {
 const helpCommand = Command.make("help").pipe(
   Command.withDescription("Show command help."),
   Command.withHandler(() =>
-    Effect.fail(new CliError.ShowHelp({ commandPath: ["t3"], errors: [] })),
+    Effect.flatMap(cliCommandName, (name) =>
+      Effect.fail(new CliError.ShowHelp({ commandPath: [name], errors: [] })),
+    ),
   ),
 );
 
@@ -221,7 +228,7 @@ function makeSubcommandEntries(
     },
     {
       name: "browser",
-      description: "Open pages in T3's browser and set it up on this host.",
+      description: "Open pages in Mcode's browser and set it up on this host.",
       load: () => import("./cli/browser.ts").then((m) => m.browserCommand),
     },
     {
@@ -357,13 +364,16 @@ function subcommandsToLoad(args: ReadonlyArray<string>): "all" | ReadonlySet<str
     : new Set(args);
 }
 
-async function buildCli({
-  cloudEnabled = hasCloudPublicConfig,
-  args,
-}: {
-  readonly cloudEnabled?: boolean;
-  readonly args?: ReadonlyArray<string>;
-} = {}) {
+async function buildCli(
+  name: string,
+  {
+    cloudEnabled = hasCloudPublicConfig,
+    args,
+  }: {
+    readonly cloudEnabled?: boolean;
+    readonly args?: ReadonlyArray<string>;
+  } = {},
+) {
   const entries = makeSubcommandEntries(cloudEnabled);
   const selection = args === undefined ? "all" : subcommandsToLoad(args);
 
@@ -377,14 +387,18 @@ async function buildCli({
         entry.name,
         entry.description,
         entry.shortDescription,
-        entry.unlisted,
+        // Self-management commands install and update standalone t3, not the desktop app.
+        entry.unlisted ||
+          (name !== "t3" && ["install", "update", "uninstall"].includes(entry.name)),
       );
     }),
   );
 
-  return Command.make("t3", { ...sharedServerCommandFlags }).pipe(
+  return Command.make(name, { ...sharedServerCommandFlags }).pipe(
     Command.withDescription(
-      "Run Mcode in this terminal and open it in your browser. To use it from your other devices, run `t3 up`.",
+      name === "t3"
+        ? "Run Mcode in this terminal and open it in your browser. To use it from your other devices, run `t3 up`."
+        : "Run mcode to open the desktop app. Use mcode with a subcommand to run the bundled CLI.",
     ),
     Command.withHandler((flags) =>
       Effect.promise(() => import("./cli/serverCommand.ts")).pipe(
@@ -398,7 +412,7 @@ async function buildCli({
 export const makeCli = (options?: {
   readonly cloudEnabled?: boolean;
   readonly args?: ReadonlyArray<string>;
-}) => Effect.promise(() => buildCli(options));
+}) => Effect.flatMap(cliCommandName, (name) => Effect.promise(() => buildCli(name, options)));
 
 export const runCliWith = (
   args: ReadonlyArray<string>,

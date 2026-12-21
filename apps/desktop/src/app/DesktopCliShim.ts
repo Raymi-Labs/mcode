@@ -1,3 +1,4 @@
+import { MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -10,7 +11,8 @@ import { makeComponentLogger } from "./DesktopObservability.ts";
 // AppImage mounts change each run; the launcher must mount the image itself.
 const { logInfo, logWarning } = makeComponentLogger("desktop-cli-shim");
 
-export const MARKER = "Written by Mcode: runs the desktop app's bundled t3 CLI.";
+export const CLI_NAME = MCODE_BRAND.cliName;
+export const MARKER = "Written by Mcode: opens the app or runs its bundled CLI.";
 
 const SERVER_ENTRY = "apps/server/dist/bin.mjs";
 
@@ -52,16 +54,22 @@ export const renderCliShim = (input: {
         : []),
       `set "T3CODE_CLI_PATH=${cmdText(input.shimPath)}"`,
       `if not defined T3CODE_HOME set "T3CODE_HOME=${cmdText(input.t3Home)}"`,
-      'set "ELECTRON_RUN_AS_NODE=1"',
-      // Electron's Windows executable starts without stdin; this tells the CLI to reopen the console.
-      'set "T3CODE_DESKTOP_CLI_LAUNCHER=1"',
       // A goto, not a parenthesized block: "Program Files (x86)" would close the block early.
       `if exist ${cmdWord(target.executable)} goto run`,
       ...restore,
       `echo ${MOVED} 1>&2`,
       "exit /b 127",
       ":run",
+      'if not "%~1"=="" goto cli',
+      'set "ELECTRON_RUN_AS_NODE="',
+      `start "" ${cmdWord(target.executable)}`,
+      "goto done",
+      ":cli",
+      'set "ELECTRON_RUN_AS_NODE=1"',
+      // The CLI needs to reopen the console when started by Electron on Windows.
+      'set "T3CODE_DESKTOP_CLI_LAUNCHER=1"',
       `${cmdWord(target.executable)} ${cmdWord(target.entry)} %*`,
+      ":done",
       'set "t3_exit=%ERRORLEVEL%"',
       ...restore,
       "exit /b %t3_exit%",
@@ -74,12 +82,21 @@ export const renderCliShim = (input: {
     `export T3CODE_CLI_PATH=${shellWord(input.shimPath)}`,
     `home=${shellWord(input.t3Home)}`,
     'export T3CODE_HOME="${T3CODE_HOME:-$home}"',
-    "export ELECTRON_RUN_AS_NODE=1",
     `app=${shellWord(target.kind === "appimage" ? target.appImage : target.executable)}`,
     'if [ ! -x "$app" ]; then',
     `  echo "${MOVED}" >&2`,
     "  exit 127",
     "fi",
+    // Opening the bundle brings an existing macOS window forward. Other desktop builds
+    // launch the executable directly, before enabling Electron's Node mode for CLI calls.
+    'if [ "$#" -eq 0 ]; then',
+    "  unset ELECTRON_RUN_AS_NODE",
+    '  case "$app" in',
+    '    *.app/Contents/MacOS/*) exec /usr/bin/open "${app%/Contents/MacOS/*}" ;;',
+    '    *) exec "$app" ;;',
+    "  esac",
+    "fi",
+    "export ELECTRON_RUN_AS_NODE=1",
   ];
   if (target.kind === "direct") {
     return [...header, `exec "$app" ${shellWord(target.entry)} "$@"`, ""].join("\n");
@@ -164,7 +181,7 @@ export const launcherPath = (environment: DesktopEnvironment.DesktopEnvironment[
   environment.path.join(
     environment.baseDir,
     "bin",
-    environment.platform === "win32" ? "t3.cmd" : "t3",
+    environment.platform === "win32" ? `${CLI_NAME}.cmd` : CLI_NAME,
   );
 
 export const install = Effect.gen(function* () {
@@ -190,7 +207,7 @@ export const install = Effect.gen(function* () {
   return yield* Effect.gen(function* () {
     const existing = yield* fs.readFileString(shimPath).pipe(Effect.option);
     if (Option.isSome(existing) && !existing.value.includes(MARKER)) {
-      yield* logWarning("leaving a t3 launcher the app did not write", { shimPath });
+      yield* logWarning("leaving a mcode launcher the app did not write", { shimPath });
       return Option.none<string>();
     }
     if (Option.getOrUndefined(existing) !== content) {
@@ -199,12 +216,12 @@ export const install = Effect.gen(function* () {
       const staging = `${shimPath}.${process.pid}.${yield* Random.nextIntBetween(0, 0xffffff)}.tmp`;
       yield* fs.writeFileString(staging, content, { mode: 0o755 });
       yield* fs.rename(staging, shimPath);
-      yield* logInfo("installed t3 launcher", { shimPath });
+      yield* logInfo("installed mcode launcher", { shimPath });
     }
     return Option.some(shimPath);
   }).pipe(
     Effect.catchCause((cause) =>
-      logWarning("could not install t3 launcher", { shimPath, cause: Cause.pretty(cause) }).pipe(
+      logWarning("could not install mcode launcher", { shimPath, cause: Cause.pretty(cause) }).pipe(
         Effect.as(Option.none<string>()),
       ),
     ),

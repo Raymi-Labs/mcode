@@ -1,6 +1,7 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NetService from "@t3tools/shared/Net";
 import * as Effect from "effect/Effect";
 import type { Command } from "effect/cli";
@@ -57,4 +58,19 @@ it.effect("runCliWith renders full subcommand help for `t3 --help true service`"
     assert.include(output, "install");
     assert.include(output, "status");
   }).pipe(Effect.provide(Layer.merge(CliTestLayer, Layer.fresh(TestConsole.layer)))),
+);
+
+it.effect.each(["/home/user/.mcode/bin/mcode", "C:\\Users\\Me\\.mcode\\bin\\mcode.cmd"])(
+  "names the desktop command in help for %s",
+  (launcher) =>
+    Effect.gen(function* () {
+      yield* runCliWith(["--help"]);
+      const output = (yield* TestConsole.logLines).map(String).join("\n");
+      assert.include(output, "mcode <subcommand>");
+      assert.include(output, "open the desktop app");
+      assert.notInclude(output, "Install this version as the `t3` command");
+    }).pipe(
+      Effect.provideService(HostProcess.Environment, { T3CODE_CLI_PATH: launcher }),
+      Effect.provide(Layer.merge(CliTestLayer, Layer.fresh(TestConsole.layer))),
+    ),
 );

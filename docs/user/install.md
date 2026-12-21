@@ -63,15 +63,17 @@ If you haven't added the Extras bucket, run `scoop bucket add extras` before ins
 - **Arch Linux**: Update AUR packages with your AUR helper (`yay -Syu`).
 - **NixOS / Home Manager**: Add `pkgs.t3code` to `environment.systemPackages` or `home.packages` (`t3code-desktop` launches the app; `t3` is included). Update via Nix rather than the in-app updater.
 
-### The `t3` command
+### The `mcode` desktop command
 
-The desktop app bundles `t3` and sets it up on first launch (manage anytime under **Settings → About → t3 command**). Use **Add to PATH** if needed, then open a new terminal.
+In Mcode, go to **Settings → About → mcode command**. Select **Install** if needed, then **Add to PATH** if prompted. Open a new terminal and type `mcode` to open the app or bring its window forward.
 
-- **Open a folder in the running desktop app**: Run `t3 app` (or `t3 app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
+- Run `mcode app` or `mcode app ../my-project` to open a folder in the running app.
+- Run `mcode --help` to see the bundled CLI commands and `mcode --version` to check its version.
+- Select **Remove** in the same settings row to remove the command. Installing or removing `mcode` leaves an existing `t3` command in place.
 
 ### Windows Subsystem for Linux
 
-Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). T3 Code manages its own server runtime inside WSL automatically. With **WSL only** on, the `t3` command installs inside that distro, where it uses the same server and data as the app.
+Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL. Install provider CLIs inside that distro. With **WSL only** enabled, install `mcode` in the selected distro. Running `mcode` opens the Windows app through WSL interoperability. Subcommands use the server runtime inside the distro.
 
 ## Mobile app
 

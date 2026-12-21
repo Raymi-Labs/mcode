@@ -9084,8 +9084,8 @@
   "1b97c33e42a717f1": "El entorno del borrador no está disponible para limpiar la transcripción.",
   "1db011556ef33d67": "Se añadió la transcripción original.",
   "6efe47ed9a984825": "Falló la limpieza de la transcripción",
-  "148bdf408bc16284": "El comando t3 no está disponible.",
-  "1fd1fd941607f813": "No se pudo cargar el estado del comando t3.",
+  "880b91d171d91cc4": "El comando mcode no está disponible.",
+  "03677b7f8846e3f1": "No se pudo cargar el estado del comando mcode.",
   "9b0bc9933df21dd0": "El acceso a la red del escritorio no está disponible.",
   "cd762e21e23327b2": "No se pudo cargar el estado de exposición del servidor de escritorio.",
   "fdc822182cb2f080": "No se pudieron cargar los endpoints anunciados del escritorio.",
@@ -13173,7 +13173,7 @@
     "en esta terminal."
   ],
   "9d9b9624c7bd95df": "Otras carpetas",
-  "cf0f6af764c149e2": [
+  "5312e6ef7586907b": [
     "Añadido a ",
     {
       "i": 1,
@@ -13184,16 +13184,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "mcode"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "cbd0ca3259e29abb": [
     "Usa ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "mcode"
     },
     " desde cualquier terminal. Añade una línea a",
     " ",
@@ -16047,9 +16047,14 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "No se pudo instalar t3",
-  "53d25c6a8148e181": "No se pudo quitar t3",
-  "c5e4d388ae5d901d": "No se pudo añadir t3 al PATH",
+  "1f17ecd08c79ea52": "No se pudo instalar mcode",
+  "2323f781c3faf313": "No se pudo quitar mcode",
+  "552eab83c7550e49": "No se pudo añadir mcode al PATH",
+  "789d0ee3db011e04": [
+    "Otro mcode en ",
+    ["path"],
+    " se ejecuta primero en una terminal nueva. Quítalo para usar el de Mcode."
+  ],
   "985671631c3dd1db": [
     "Instalado en WSL (",
     ["distro"],
@@ -16057,12 +16062,12 @@
     ["path"],
     ". Abre una terminal de WSL nueva para usarlo."
   ],
-  "b5de56eab5cea1d8": [
+  "c92cd01e3773ceb1": [
     "Instalado en WSL (",
     ["distro"],
     ") en ",
     ["path"],
-    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `t3`."
+    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `mcode`."
   ],
   "497204e7b2dfae2d": ["Instalado en ", ["path"], ". Abre una terminal nueva para usarlo."],
   "08a21c563e58a6e1": [
@@ -16073,13 +16078,42 @@
     ". Abre una terminal nueva para usarlo."
   ],
   "0f4950bf5da43e32": ["Instalado en ", ["path"], ", que aún no está en tu PATH."],
-  "06d1d1d6663b2bf2": [
+  "8d8f8d3e3ed9fe9e": [
     "Instalado en ",
     ["path"],
-    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `t3`."
+    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `mcode`."
   ],
-  "9fcba6ab75be131d": "Quitar",
-  "5a7141d30e272792": "Instalar",
+  "5334963bcf24baab": "Quitar",
+  "30e79841bf78a010": "Instalar",
+  "cd1dab4978a62629": [
+    "Escribe ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "mcode"
+    },
+    " en una terminal de WSL (",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ") para abrir Mcode."
+  ],
+  "7521f75a7b5ed3eb": [
+    "Escribe ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "mcode"
+    },
+    " en cualquier terminal para abrir Mcode. Ejecuta ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "mcode --help"
+    },
+    " para ver las opciones de la CLI."
+  ],
   "73076e4b1abe7154": "Modelo de OpenRouter",
   "3dd684fce2f7fd48": "Buscar modelos de transcripción",
   "d6a83a50104ff552": "No se pudo guardar este cambio. Comprueba tu conexión y vuelve a intentarlo.",
@@ -20965,7 +20999,7 @@
   "d503b7b5c884e329": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
   "4a586e2689f2d497": "acerca de buscar actualizaciones descargar instalar actualizar versión",
   "44d8a71d6a8af6ff": "canal de versiones estable latest nightly preliminar",
-  "57e546f4a6e5972e": "Comando t3",
+  "3ba26adf8eddbfdd": "Comando mcode",
   "53950e7deed2d40e": "cli terminal shell ruta instalar línea de comandos",
   "91b2507cf21becbe": "App móvil",
   "9fd00997254ee3c0": "teléfono tableta iPhone iPad iOS Android App Store Google Play QR",
@@ -23791,17 +23825,6 @@
     "para liberar las teclas."
   ],
   "d1fb194c276661b2": "El uso apto en Mcode usa tu plan de ChatGPT. Gestiona tu uso compartido y los ajustes de créditos en ChatGPT.",
-  "359abe35bf3fd2ca": [
-    "Otro t3 en ",
-    ["path"],
-    " se ejecuta primero en una terminal nueva. Quítalo para usar el de Mcode."
-  ],
-  "93debb7e6e28c3ff": [
-    "Ejecuta la CLI de Mcode como `t3` desde cualquier terminal en WSL (",
-    ["distro"],
-    ")."
-  ],
-  "7d99517822790b6a": "Ejecuta la CLI de Mcode como `t3` desde cualquier terminal.",
   "81f4dd9973774d67": "Password",
   "473ad23a2b9d8722": "Sign-in is not available for this environment.",
   "5ef6a0a3f2f7a150": "Signing in…",

@@ -27,7 +27,7 @@ const writeExecutable = (path: string, content: string) => {
 };
 
 const writeShim = (root: string, target: CliShimTarget) => {
-  const shim = NodePath.join(root, "bin", "t3");
+  const shim = NodePath.join(root, "bin", "mcode");
   writeExecutable(shim, renderCliShim({ target, shimPath: shim, t3Home: `${root}/home` }));
   return shim;
 };
@@ -147,10 +147,29 @@ describe("renderCliShim", () => {
       executable: NodePath.join(root, "app"),
       entry: "/bin.mjs",
     });
-    expect(run(shim, []).stdout).toContain(`home=${root}/home`);
-    expect(run(shim, [], { T3CODE_HOME: "/elsewhere" }).stdout).toContain("home=/elsewhere");
-    const relative = NodeChildProcess.spawnSync("./bin/t3", [], { cwd: root, encoding: "utf8" });
+    expect(run(shim, ["--version"]).stdout).toContain(`home=${root}/home`);
+    expect(run(shim, ["--version"], { T3CODE_HOME: "/elsewhere" }).stdout).toContain(
+      "home=/elsewhere",
+    );
+    const relative = NodeChildProcess.spawnSync("./bin/mcode", ["--version"], {
+      cwd: root,
+      encoding: "utf8",
+    });
     expect(relative.stdout).toContain(`cli=${shim}`);
+  });
+
+  it("opens the desktop on bare mcode and passes CLI arguments through unchanged", () => {
+    const root = tempRoot();
+    const executable = NodePath.join(root, "Mcode's Desktop");
+    writeExecutable(executable, REPORTER);
+    const shim = writeShim(root, { kind: "direct", executable, entry: "/server/bin.mjs" });
+    const bare = run(shim, [], { ELECTRON_RUN_AS_NODE: "1" });
+    expect(bare.status).toBe(3);
+    expect(bare.stdout).toContain("node= cli=");
+    expect(bare.stdout).not.toContain("/server/bin.mjs");
+    const cli = run(shim, ["app", "a project's directory"]);
+    expect(cli.stdout).toContain("node=1 cli=");
+    expect(cli.stdout).toContain("/server/bin.mjs\napp\na project's directory\n");
   });
 
   it("runs an installed app's server directly", () => {
@@ -174,17 +193,20 @@ describe("renderCliShim", () => {
     const executable = "C:\\Apps\\R&whoami&X 100%\\!CHANNEL!\\Mcode.exe";
     const script = renderCliShim({
       target: { kind: "windows", executable, entry: "C:\\Apps\\server.asar\\bin.mjs" },
-      shimPath: "C:\\Users\\José\\.t3\\bin\\t3.cmd",
-      t3Home: "C:\\Users\\José\\.t3",
+      shimPath: "C:\\Users\\José\\.mcode\\bin\\mcode.cmd",
+      t3Home: "C:\\Users\\José\\.mcode",
     });
     const lines = script.split("\r\n");
     expect(lines).toContain("setlocal EnableExtensions DisableDelayedExpansion");
     expect(lines).toContain("chcp 65001 >nul");
+    expect(lines).toContain('if not "%~1"=="" goto cli');
+    expect(lines).toContain('start "" "C:\\Apps\\R&whoami&X 100%%\\!CHANNEL!\\Mcode.exe"');
+    expect(lines.indexOf(":cli")).toBeLessThan(lines.indexOf('set "ELECTRON_RUN_AS_NODE=1"'));
     expect(lines).toContain('if exist "C:\\Apps\\R&whoami&X 100%%\\!CHANNEL!\\Mcode.exe" goto run');
     const bare = lines.filter(
       (line) => line.includes("whoami") && !/"[^"]*whoami[^"]*"/.test(line),
     );
     expect(bare).toEqual([]);
-    expect(lines).toContain('set "T3CODE_CLI_PATH=C:\\Users\\José\\.t3\\bin\\t3.cmd"');
+    expect(lines).toContain('set "T3CODE_CLI_PATH=C:\\Users\\José\\.mcode\\bin\\mcode.cmd"');
   });
 });

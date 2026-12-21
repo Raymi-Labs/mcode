@@ -74,6 +74,17 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
         `sudo '${shim}' browser setup`,
       );
 
+      const mcode = path.join(home, ".local bin", "mcode");
+      yield* fs.writeFileString(mcode, "#!/bin/sh\n", { mode: 0o755 });
+      const both = yield* pathWithT3;
+      const branded = { ...desktop, path: both, env: { T3CODE_CLI_PATH: mcode } };
+      expect(yield* rootCommand(branded)).toBe(`sudo '${mcode}' browser setup`);
+      const onPath = yield* fs.makeTempDirectoryScoped();
+      yield* fs.symlink(mcode, path.join(onPath, "mcode"));
+      expect(yield* rootCommand({ ...branded, path: `${both}:${onPath}` })).toBe(
+        'sudo env "PATH=$PATH" mcode browser setup',
+      );
+
       // The link the app installs onto PATH leads to its own launcher, so plain `t3` is right.
       const linked = yield* fs.makeTempDirectoryScoped();
       yield* fs.symlink(shim, path.join(linked, "t3"));
@@ -199,7 +210,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
-      const prefix = path.join(root, "bunx-tools");
+      const prefix = path.join(yield* fs.realPath(root), "bunx-tools");
       const packageRoot = path.join(prefix, "lib/node_modules/t3");
       const entry = path.join(packageRoot, "dist/bin.mjs");
       const globalBin = path.join(prefix, "bin/t3");
