@@ -119,6 +119,8 @@ describe("DesktopPreReadyPlatform", () => {
               DesktopConfig.layerTest({
                 XDG_DATA_HOME: "/xdg",
                 APPIMAGE: "/Applications/current.AppImage",
+                T3CODE_HOME: "/home/alice/.t3-desktop",
+                MCODE_HOME: " /home/alice/.mcode-desktop ",
               }),
             ),
           ),
@@ -127,6 +129,7 @@ describe("DesktopPreReadyPlatform", () => {
         assert.equal(identity.desktopName, "com.raymilabs.mcode.desktop");
         assert.include(identity.desktopEntry ?? "", "Exec=/xdg/com.raymilabs.mcode/open-url %U");
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
+        assert.include(identity.handler ?? "", "T3CODE_HOME='/home/alice/.mcode-desktop'");
         assert.include(identity.desktopEntry ?? "", "Name=Mcode (Beta)");
         assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/mcode;");
         assert.include(

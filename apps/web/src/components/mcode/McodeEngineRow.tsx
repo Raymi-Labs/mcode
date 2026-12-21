@@ -15,7 +15,6 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { useContext, useEffect, useRef, useState } from "react";
-import { m } from "~/i18n/messages";
 import { mcode } from "../../state/mcode";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
@@ -45,13 +44,11 @@ export function McodeEngineRow({
   readonly cliInstalled: boolean;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const navigate = useNavigate();
   const registry = useContext(RegistryContext);
   const target = { environmentId, input: { instanceId } };
-  const installQuery = useEnvironmentQuery(
-    serverEnvironment.providerInstallState(target),
-    useMessages(),
-  );
+  const installQuery = useEnvironmentQuery(serverEnvironment.providerInstallState(target), m);
   const installation = installQuery.data;
   // Installing writes to the host, so a read-only session sees the state but cannot change it.
   const canManage = useEnvironmentScope(environmentId, AuthProvidersManageScope);

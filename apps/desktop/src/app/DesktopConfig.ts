@@ -33,16 +33,20 @@ const compactEnv = (env: Readonly<Record<string, string | undefined>>): Record<s
     Object.entries(env).filter((entry): entry is [string, string] => entry[1] !== undefined),
   );
 
+export const configuredHome = Config.String("MCODE_HOME").pipe(
+  Config.orElse(() => Config.String("T3CODE_HOME")),
+  Config.option,
+  Config.map(Option.flatMap(trimNonEmptyOption)),
+);
+
 export const DesktopConfig = Config.all({
   appDataDirectory: trimmedString("APPDATA"),
   xdgConfigHome: trimmedString("XDG_CONFIG_HOME"),
   xdgDataHome: trimmedString("XDG_DATA_HOME"),
-  t3Home: Config.String("MCODE_HOME").pipe(
-    Config.orElse(() => Config.String("T3CODE_HOME")),
-    Config.option,
-    Config.map(Option.flatMap(trimNonEmptyOption)),
-  ),
+  t3Home: configuredHome,
   devServerUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option),
+  /** Development only: its own profile, so side-by-side dev windows don't share one or its lock. */
+  userDataDirectoryOverride: trimmedString("T3CODE_DESKTOP_USER_DATA_DIR"),
   appUserModelIdOverride: trimmedString("T3CODE_DESKTOP_APP_USER_MODEL_ID"),
   devRemoteT3ServerEntryPath: trimmedString("T3CODE_DEV_REMOTE_T3_SERVER_ENTRY_PATH"),
   configuredBackendPort: Config.Port("T3CODE_PORT").pipe(Config.option),

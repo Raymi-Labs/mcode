@@ -23,11 +23,6 @@
   "ece7c59acc26a52f": "Resolvendo deltas",
   "72ff7998c0bc5796": "Fazendo checkout dos arquivos",
   "f999afca00c8768e": "Travado",
-  "b57cb126edcc1794": [["organization"], " gerencia as atualizações do Mcode."],
-  "ffc1a333caa49686": [
-    ["organization"],
-    " gerencia as atualizações do Mcode. Só é possível instalar versões estáveis."
-  ],
   "78f24f0bffc911e5": [["organization"], " limita as threads a Supervisionado."],
   "3d01047596ba4f86": [["organization"], " limita as threads a Aceitar edições automaticamente."],
   "82c17aed007413e9": [["organization"], " limita as threads a Auto."],
@@ -58,10 +53,12 @@
     ["organization"],
     " não permite comandos de layout de worktree de projetos."
   ],
-  "7f077a6f7a5a8548": [
+  "aaa3acb1eb1b76f9": [
     "Prepara o contexto enquanto o agente trabalha com ",
     ["providers"],
-    ". Nos testes com o Codex, as pausas caíram de 7–8 segundos para cerca de 20 ms. O Codex requer compactação remota v2 e aplica as alterações no próximo turno."
+    ". No ",
+    ["openCode"],
+    ", as alterações entram em vigor na próxima vez que o Mcode iniciar o servidor. Nos testes com o Codex, as pausas caíram de 7–8 segundos para cerca de 20 ms. O Codex requer compactação remota v2 e aplica as alterações no próximo turno."
   ],
   "5d32a2f2dc3fa825": "Usar padrão",
   "9166fb07e13f1ba7": "Quando você voltar",
@@ -70,7 +67,6 @@
   "173fdc5b4643db9d": "Não instalado nesta máquina.",
   "844111bf06abda7b": "Precisa de acesso ao Keychain para ler os cookies.",
   "5200d1e06ba2b6af": "Não há chave de criptografia no seu Keychain. Entre nesse navegador uma vez e tente novamente.",
-  "a00dbf28a0767993": "Dê ao Mcode Acesso Total ao Disco em Ajustes do Sistema → Privacidade e Segurança e tente novamente.",
   "0014fd338f658c7e": "Feche o navegador primeiro para que o banco de dados de cookies possa ser lido.",
   "a9c9b92f663fa340": "Não é possível importar deste navegador nesta plataforma.",
   "d8429a8868b599d8": "Não foi possível acessar o keyring do sistema. Verifique se o keyring da área de trabalho está em execução e desbloqueado e tente novamente.",
@@ -218,12 +214,6 @@
   "883d489d2c10e9c0": ["Aceito para ", ["machine"]],
   "9438f05ee269d191": "Recusado",
   "d507ee6caf81d7fd": "Fechado",
-  "e5ab644fb9e85d05": "O macOS pode incluir os agentes locais e suas ferramentas no uso de memória do Mcode.",
-  "79871152e32c3313": [
-    "Os agentes locais e suas ferramentas usam cerca de ",
-    ["usage"],
-    ". O macOS pode incluir essa memória no total do Mcode."
-  ],
   "cd1f04ec5213bc69": ["fechou esta issue como ", ["reason"]],
   "37e7b53aa3d58048": "fechou esta issue",
   "1dde5015333c008e": "reabriu esta issue",
@@ -2667,6 +2657,15 @@
   "b069ded57ef01684": "Revisar os textos de boas-vindas",
   "01f591cca48d38b4": "Atualizar o editor para a nova API",
   "10205cfa484b5416": "Descobrir por que a barra lateral pula ao redimensionar a janela na tela dividida",
+  "cbf47c59b0ae22c4": "Conectado",
+  "a41f942a5d5544d7": "Precisa de login",
+  "c7b3ae5f93e6f973": "Outros servidores",
+  "e68dd637d9cfef4e": "O Gateway MCP está desativado, então você não pode fazer login aqui.",
+  "ebdbdde697bb064d": "O Gateway MCP está desativado, então os agentes não usam estes logins.",
+  "8fe865d8891b046f": "O Gateway MCP está desativado. Ative-o em Labs para usar logins aqui.",
+  "d6064ab3de2ceb9b": "Esquecer esta tentativa de envio?",
+  "95f6e6eb39eb739a": "A entrega não foi confirmada. A mensagem original ainda pode chegar.",
+  "5862b59a59f2ffb3": "Seu rascunho ficará aqui. Se você esquecer esta tentativa, o próximo envio iniciará outro chat lateral.",
   "df4fdf30955a7955": "Compactando antes de o cache expirar…",
   "01072a167f10eb08": "Compactando…",
   "cd7b04b6cf312a8e": "Compactado automaticamente antes de o cache expirar",
@@ -2696,7 +2695,16 @@
   "fa8574804caba656": ["Dormindo em ", ["step"]],
   "2f83677044ff3a39": ["Na fila de ", ["pool"]],
   "9857884318f5d36c": ["Executa ", ["run"]],
-  "b587ba15d20394a8": [["count"], " execuções em andamento"],
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " execução em andamento"],
+        "other": [["count"], " execuções em andamento"]
+      }
+    ]
+  ],
   "6826ad7049c1da32": "Aguardando",
   "3f4c4394275ba960": ["Aguardando ", ["step"]],
   "96e261ec462ae465": "Concluída",
@@ -2720,24 +2728,15 @@
     ["host"],
     "."
   ],
-  "801d57252b5d29be": [
-    "Este cliente exige um servidor mais recente. Atualize o Mcode em ",
-    ["host"],
-    " para se conectar."
-  ],
   "061db4286660c980": "Este dispositivo está offline",
   "7ada273df5553bca": "Este dispositivo ainda está carregando o login do T3 Connect",
   "bc1e9f13486ec3a5": [["host"], " está aguardando alguém aprovar este dispositivo"],
-  "78caa55f18497066": [["host"], " usa uma versão antiga do Mcode"],
   "1264a8595d7f54c0": "O relógio deste dispositivo está errado",
-  "3f21cf6872cc8e12": ["O Mcode em ", ["host"], " rejeitou a prova de login deste dispositivo"],
   "7f1fbbeca06af652": [["host"], " não está vinculado à sua conta do T3 Connect"],
   "a74cb03733de05dd": "O T3 Connect retornou um erro",
   "9cb566bb725d2984": ["O túnel de ", ["host"], " ainda está sendo configurado"],
   "57dea97fc7fb406f": ["O T3 Connect não está ativado em ", ["host"]],
   "ec84381209552a7a": ["O túnel de ", ["host"], " está offline"],
-  "e02589b6f6936f73": ["O túnel funciona, mas o Mcode em ", ["host"], " não respondeu"],
-  "23ea422bc8a116bd": ["O Mcode em ", ["host"], " enviou uma resposta inesperada"],
   "1eaee247ae41504e": ["O endereço do túnel de ", ["host"], " não foi resolvido"],
   "e10f24b8aaffb6cc": ["A conexão segura com o túnel de ", ["host"], " falhou"],
   "89afd6fd3f7e1da0": ["O túnel de ", ["host"], " recusou a conexão"],
@@ -2747,16 +2746,11 @@
   "c987a6d0235cc6c4": "Este dispositivo não consegue acessar o T3 Connect",
   "8f820ec6dbabefd2": ["Este dispositivo não consegue acessar o túnel de ", ["host"]],
   "5ec39810fe974f5c": ["O T3 Connect não conseguiu acessar o túnel de ", ["host"]],
-  "49a8a5d58d1b1250": ["O Mcode em ", ["host"], " não aceitou este dispositivo"],
-  "78e9a6217b1df172": ["O Mcode em ", ["host"], " não respondeu"],
   "bb54c41bcdcd711b": [
     "Em ",
     ["host"],
     ", verifique Configurações > Compartilhamento e acesso ou execute `t3 connect status`."
   ],
-  "8770c2825a6e5c8b": "Conecte este dispositivo à internet. O Mcode se reconecta sozinho.",
-  "ad9285b1e5db0d28": "Aguarde um momento. O Mcode tenta novamente sozinho.",
-  "09ddd84fca813a9b": "Se continuar aguardando, recarregue ou reinicie o Mcode neste dispositivo.",
   "d8acbd125d2486c5": [
     "Em um dispositivo já conectado a ",
     ["host"],
@@ -2776,7 +2770,6 @@
     ["host"],
     "."
   ],
-  "364dee843b1fef50": ["Atualize o Mcode em ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Ative data e hora automáticas neste dispositivo e em ",
     ["host"],
@@ -2788,18 +2781,13 @@
     ["host"],
     ", abra Configurações > Compartilhamento e acesso e ative o T3 Connect."
   ],
-  "6082e4efce0bdc99": "Aguarde um minuto. O Mcode tenta novamente sozinho.",
-  "76a3d3cdbdb2c859": "Aguarde alguns minutos. O Mcode tenta novamente sozinho.",
   "e3f82d69d5f4af68": "Se continuar falhando, copie o diagnóstico e relate o problema.",
-  "d87e2baefa6ca7a4": ["Verifique se ", ["host"], " está ativo e com o Mcode em execução."],
   "39eb7a38b5f05efa": [
     "Uma VPN ou um exit node do Tailscale em ",
     ["host"],
     " pode bloquear o túnel (porta 7844). Desative-o ou libere o túnel."
   ],
-  "f42ffc1b55da0709": ["Abra ou reinicie o Mcode em ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Verifique se ", ["host"], " está ativo e online."],
-  "1d3700a1f123cd77": "Reinicie o Mcode neste dispositivo.",
   "a06bdd94d9a766d7": [
     "Se continuar falhando, remova ",
     ["host"],
@@ -2810,11 +2798,6 @@
   "886730f4461ac81a": "Uma VPN, um firewall ou um bloqueador de anúncios neste dispositivo pode bloquear o T3 Connect.",
   "78e71c35396e1200": "Uma VPN, um firewall ou um filtro de DNS neste dispositivo pode bloquear o túnel.",
   "1a91e028fcc66d25": "Tente outra rede ou adicione uma rota direta, como um endereço do Tailscale.",
-  "9f954c7273a04a4e": [
-    "O Mcode em ",
-    ["host"],
-    " não aceitou o login deste dispositivo. Tente novamente ou saia do T3 Connect e faça login novamente."
-  ],
   "a13e24621d73dee1": [
     "O login deste dispositivo em ",
     ["host"],
@@ -2822,11 +2805,9 @@
     ["host"],
     "."
   ],
-  "07f440477ba8a617": ["Verifique se o Mcode está em execução em ", ["host"], "."],
   "908211dc25baaa25": "Tente novamente. Se continuar falhando, copie o diagnóstico.",
   "d794ec1b0592d85a": "Este dispositivo",
   "febd60fc49e52e52": ["Túnel de ", ["host"]],
-  "bfd7854f0c745ed7": ["Mcode em ", ["host"]],
   "19525502f7f9d83d": "Causa",
   "142615b813f083e3": "Status HTTP",
   "5097e97ca9105f0b": "Tentativas",
@@ -2861,7 +2842,6 @@
     ],
     ")."
   ],
-  "1ea3fc63fddb2cc2": ["O Mcode em ", ["host"], " estava ocupado demais para responder."],
   "8abbb805af80b2a5": "Os detalhes de pareamento são inválidos.",
   "f0d1a3ad1f6a872f": [
     "Esse endereço leva a ",
@@ -2871,12 +2851,6 @@
   "9e0bfb0117e752dd": "A URL do ambiente é inválida.",
   "78b74c9039fcde9a": "Só é possível editar ambientes bearer salvos.",
   "3aebd53b885b54da": "A credencial bearer salva não está disponível.",
-  "a8d6a906cd2b1eba": [
-    "Atualize o Mcode em ",
-    ["host"],
-    " manualmente; ele não consegue se atualizar sozinho."
-  ],
-  "d3e8caaeb776eab9": [["host"], " não voltou em uma versão compatível do Mcode."],
   "967e098b5f1cd486": "Disponível",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Conectando...",
@@ -3022,7 +2996,6 @@
   "95690dfe04bff138": ["O relay encontrou um erro interno (", ["reason"], ")."],
   "451052f59781a678": "O relay atingiu o tempo limite antes de concluir a solicitação (HTTP 504). Tente novamente em alguns minutos. Se continuar falhando, copie o ID de rastreamento ao relatar o problema.",
   "cd1b7f7fe4209f60": ["O relay retornou um HTTP ", ["status"], " inesperado."],
-  "29c6ffde786a0561": "Ficou offline por um tempo, então o túnel do T3 Connect foi removido. Inicie o Mcode naquele computador e atualize-o para a versão mais recente para reconectar.",
   "2047a3b7ca77f365": "Não foi possível carregar a chave de prova DPoP do relay.",
   "9516251633488486": "A troca do token de acesso DPoP do relay atingiu o tempo limite.",
   "1860144bdea16f13": "A listagem de ambientes do relay atingiu o tempo limite.",
@@ -3135,6 +3108,7 @@
     ]
   ],
   "5906e2d9c2a37c35": ["'", ["name"], "' excede o limite de anexo de ", ["size"], "."],
+  "b4761d662bed1fc9": "Não é possível criar um fork a partir da última resposta.",
   "7a852a806bf97a90": "Não foi possível acessar esse ambiente pelo T3 Connect com esta conta.",
   "2cab5cc58b8bf952": "As versões das ferramentas de dispositivo não foram verificadas.",
   "faf9a54c3da0cfa0": "Hub de dispositivos",
@@ -3422,12 +3396,9 @@
   "94e485621988ab44": ["Caminho: ", ["path"]],
   "ff56417bdb195448": ["Ambiente: ", ["environment"]],
   "d4c2ae84e841347e": ["Isto remove ", ["count"], " entradas de projeto agrupadas."],
-  "b1b8195ef1906370": "Essas threads e as threads arquivadas são excluídas do Mcode. As sessões do provedor são mantidas.",
-  "bdb98db8847723a0": "As threads arquivadas são excluídas do Mcode. As sessões do provedor são mantidas.",
   "bebcd316dae945d9": "Isto remove apenas as entradas do projeto, não os arquivos no disco.",
   "35dbd4fa0d95b57e": "As outras entradas deste projeto agrupado não são afetadas.",
   "0e54bead1984a4c7": "Esta ação não pode ser desfeita.",
-  "cba49eb91b066e8c": "Esta sessão do ambiente não é mais válida (invalid_credential). Atualize a página ou feche e reabra o Mcode.",
   "f35ed412353e4761": "O ambiente não respondeu à solicitação do PR.",
   "fbd8f6c6e68baa18": "O ambiente foi removido.",
   "d08ccb18ce9f350f": "A conexão HTTP do ambiente não está pronta.",
@@ -3489,6 +3460,8 @@
     "."
   ],
   "bea831d808c58a30": "Falha ao atualizar o servidor:",
+  "4c8c622f8c8ced45": "Ferramentas do Mcode",
+  "4794fd5ae2302a97": ["Sempre permitidas: ", ["count"]],
   "7d58eea9b7b3617b": "Não foi possível sincronizar os dados do ambiente.",
   "1f18ce565b54190e": [
     [
@@ -3530,6 +3503,7 @@
       }
     ]
   ],
+  "cb0cedce492117a7": "Em cache",
   "37c2334897cd002b": ["Fase ", ["number"]],
   "9549028c19657d3b": "Workflow",
   "8d8b53f61fcb4f53": [
@@ -3613,6 +3587,9 @@
   "d6e16bc660376879": ["Executando · ", ["label"]],
   "82aeb2358dc16045": ["Aguardando ", ["groups"]],
   "1bd9dfcadea4c554": ["Executando ", ["groups"]],
+  "4b4347a583a51a97": "Precisa de você",
+  "2b33fbdee40824e8": "Precisa de você",
+  "94d9357656f20c22": ["Aguardando você · ", ["tasks"]],
   "d0a56145cb89b208": "Aguardando um subagente",
   "b20c254fc4f4c948": "Executando um subagente",
   "70e182db5b885c48": "Aguardando um comando",
@@ -3647,10 +3624,6 @@
   "b194c0c461e28712": ["Feedback enviado para a OpenAI.\n\nID da thread: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["Não foi possível enviar o feedback para a OpenAI.\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "Ocorreu um erro.",
-  "7c3356f5c9b20257": "<1min",
-  "be0b1613de92e6ea": [["count"], "min"],
-  "2623428ac6566efa": [["count"], "h"],
-  "0494da6b334ce1dc": [["count"], "d"],
   "99176868269d7231": "Mais",
   "768276567a03861e": "Concluir",
   "9d8419ae066f8832": "Reordenar",
@@ -3673,12 +3646,12 @@
     ]
   ],
   "a413c99814db28ad": "Aprovação de hooks de push",
+  "c28f422543af48ca": "Sempre permitir neste projeto",
   "a27e1df3756e7612": "Executar os hooks de push deste repositório?",
   "cd0fd292769f4198": "Arquivo de hook",
   "86fd5e56fce46f08": "Hook configurado",
   "983f531acc51c3c2": "Por que estou recebendo esta pergunta?",
   "2f74dfe54d8347e3": "O acesso total ignora as aprovações, mas uma regra de pergunta nas configurações do próprio agente corresponde a esta ação, então ele ainda pergunta. Remova ou restrinja essa regra para parar esses pedidos.",
-  "aa89e7b0c8591d28": "O acesso total ignora as aprovações, mas o agente ainda para em algumas verificações de segurança próprias que nenhuma configuração ignora, como uma exclusão cujo caminho ele não consegue verificar. O Mcode não consegue desativá-las, então confira a solicitação e aprove se for o que você espera.",
   "1c7d050a23500052": [
     [
       "count",
@@ -3922,11 +3895,19 @@
   "9993eae2878cea04": "Compactando o contexto",
   "652d49a870f94e28": ["Contexto compactado de ", ["before"], " → ", ["after"], " tokens"],
   "16c02d4e869171fd": "Contexto compactado",
+  "5ef0f0c490befdec": ["Recusado · ", ["label"]],
+  "dd7a0e610bf902ea": ["Interrompido · ", ["label"]],
+  "9853fc48123a72bc": ["Falha · ", ["label"]],
   "72161971be7a78f6": "Executando comando",
   "0ab0a23e9ef2d537": "Comando com falha",
   "f1a5c9265c6696b0": "Comando recusado",
   "0e2fac3a29f00795": "Comando interrompido",
   "88a050751d858e0e": "Comando executado",
+  "07376fb60aafbb40": ["Recusado · ", ["path"]],
+  "fab434b13ad60559": ["Interrompido · ", ["path"]],
+  "ab679a5ba95bf9b2": ["Falha ao criar ", ["label"]],
+  "ff98175d9ea0ed3b": ["Falha ao editar ", ["label"]],
+  "2c35be7a859941f0": ["Criando ", ["label"]],
   "c86bded629290a45": [
     [
       "count",
@@ -4009,7 +3990,6 @@
     ]
   ],
   "55be5bf2ac6ed38e": [["first"], " e ", ["second"]],
-  "b3b574a4fc90cc14": [["items"], " e ", ["last"]],
   "645318050ff9cf71": "Raciocínio",
   "fa44b4c161a9e427": ["Raciocínio (×", ["count"], ")"],
   "db156f54150910d9": [
@@ -5740,15 +5720,7 @@
   "b6696b946a92478c": [["name"], " (setup, ao concluir)"],
   "28876a1af0f91aaf": [["name"], " (setup)"],
   "88cabe9d3d76aa3c": [["name"], " (ao concluir)"],
-  "360310134c2061aa": [
-    "Este prompt tem mais de ",
-    ["maxLength"],
-    " caracteres, então o Mcode não o abriu."
-  ],
-  "6bf28a5072306933": "Este prompt tinha apenas caracteres ocultos e pode ser malicioso. O Mcode não o abriu.",
-  "b4c8bd65cc9c385a": "Este link aponta para um pull request que o Mcode não consegue ler.",
   "7e2a2a42f64ae9aa": "Este link não tem prompt.",
-  "ab4a42228eaac3fa": "Este link aponta para um repositório que o Mcode não consegue ler.",
   "f6dd82054d2c8b75": [
     "Depois que você parar, ",
     ["environment"],
@@ -5906,6 +5878,7 @@
   "68a6002c522ab033": ["Leu um arquivo e mais ", ["count"]],
   "27b24e3e8eaada60": ["Leu ", ["path"], " e mais ", ["count"]],
   "1eda8f0046341481": ["Leu ", ["path"]],
+  "9934be8a15d616f3": [["amount"], " (parcial)"],
   "730cbd27813906fc": [
     [
       "count",
@@ -6060,7 +6033,6 @@
   "db8f903a7fe7f4bc": "Esse pacote de extensão não corresponde à licença anunciada.",
   "1e04834c2ea257b5": "Não foi possível importar com segurança um ou mais temas de cores dessa extensão.",
   "c6b2ce032370ce8d": "Essa extensão não tem temas de cores compatíveis.",
-  "7535191a329a469b": "Para desativar o envio de dados de uso, defina DO_NOT_TRACK=1 antes de iniciar o aplicativo de desktop ou o servidor.",
   "e6923dd37872e51a": "Cinza",
   "f49d6ba6c406a5f7": "Vermelho",
   "0785d19a6f4077ec": "Laranja",
@@ -6116,32 +6088,32 @@
   "6201064c845571c1": "Reconecte-se ao ambiente e tente novamente.",
   "973ddef4f49f2163": "Dispositivo",
   "8d7d4c2cb1e435e6": ["Tentando o provedor novamente (", ["progress"], ")"],
-  "bbcaa620cee86923": [
+  "263afa19a3ef31de": [
     [
       "attempt",
       "plural",
       {
-        "one": ["Provedor recuperado (", ["progress"], " tentativas)"],
+        "one": ["Provedor recuperado (", ["progress"], " tentativa)"],
         "other": ["Provedor recuperado (", ["progress"], " tentativas)"]
       }
     ]
   ],
-  "4eabca0c205a03e4": [
+  "52d574b7f1eaf3ce": [
     [
       "attempt",
       "plural",
       {
-        "one": ["Limite de uso atingido após ", ["progress"], " tentativas"],
+        "one": ["Limite de uso atingido após ", ["progress"], " tentativa"],
         "other": ["Limite de uso atingido após ", ["progress"], " tentativas"]
       }
     ]
   ],
-  "16c4ec04bb4ced1f": [
+  "a0b431fe56ba143a": [
     [
       "attempt",
       "plural",
       {
-        "one": ["Erro do provedor após ", ["progress"], " tentativas"],
+        "one": ["Erro do provedor após ", ["progress"], " tentativa"],
         "other": ["Erro do provedor após ", ["progress"], " tentativas"]
       }
     ]
@@ -6224,7 +6196,6 @@
   "6d29eb163aa86dc7": ["Expira em ", ["duration"]],
   "33097b99f6ffff3b": "O arquivo não está disponível neste computador.",
   "5e082ee6394012c0": "Não foi possível arrastar o arquivo",
-  "572fdff0e0192040": "Versões incompatíveis. Tente sincronizar o cliente e o servidor na mesma versão do Mcode.",
   "5a9071da109c45cb": "Esse arquivo de tema não é um JSON válido.",
   "891e0ec4c7b45484": "Tema do VS Code",
   "a7bcc4ed3e4e3383": "Esse tema do VS Code não tem a cor \"editor.background\", então não há base para criar uma paleta.",
@@ -6299,13 +6270,6 @@
   "71ef516a6e88d519": "Não foi possível carregar a chave de prova DPoP.",
   "3f9563182b529c14": "Não foi possível assinar a prova DPoP.",
   "ff1dd4ea3170126c": "Não foi possível verificar a disponibilidade do cliente do relay.",
-  "78b8d6e4853b9e42": [
-    "O Mcode não consegue instalar o cliente do relay automaticamente em ",
-    ["platform"],
-    "-",
-    ["arch"],
-    "."
-  ],
   "d65253205c9f4a93": "Não foi possível confirmar a instalação do cliente do relay.",
   "4a5bb477d80642f2": "A instalação do cliente do relay foi cancelada.",
   "a5f4d16e788288fe": "Não foi possível instalar o cliente do relay.",
@@ -6418,7 +6382,6 @@
   "7d4bb884e519b298": "Os arquivos são copiados depois que o clone termina. Pastas que o git ignora por inteiro, como node_modules, ficam de fora.",
   "10da7d087cc8511f": "Fechar",
   "68c3fc91482c027e": "Fechar (Esc)",
-  "68deeac4a75419bc": "Um agente investiga um problema do Mcode e ajuda a abrir uma issue",
   "cfbdf75fdb0c8102": "Frontend personalizado",
   "3fe91fa543770231": "Configurar…",
   "a348c948219c6dbf": "Restaurar o frontend incluído",
@@ -6621,7 +6584,6 @@
   "809d0e3585ae77f9": "Threads de subagentes não podem iniciar chats paralelos.",
   "2bf8fbd744403f7e": "Os chats paralelos ainda não estão prontos. Tente novamente em instantes.",
   "7ce4baaec52762dd": "Volte para a janela principal para iniciar um chat paralelo.",
-  "79d24766a902660e": "Atualize o servidor do Mcode deste ambiente para usar chats paralelos.",
   "04c97ae61f290b83": "Os chats paralelos começam após a primeira mensagem.",
   "48b6684ebd5e0190": "Disponível quando o worktree da thread estiver configurado.",
   "f8abce94738017ae": "Falha ao compactar o contexto.",
@@ -6703,7 +6665,6 @@
   "5e80a98bcdfca4b7": "Abrir pasta do WSL",
   "62b66356b58cb841": "Abrir pull requests",
   "6e63446be265174c": "Abrir issues",
-  "3df21c056fe49a37": "Usar o Mcode em outro app (MCP)",
   "c4a57796810f295b": "Abrir workflows",
   "cb786d50180baabf": "Abrir uso",
   "43bf8f748f083289": "Focar a próxima área do workspace",
@@ -7012,7 +6973,6 @@
   "2c7dd1701c1e4878": "O provedor gravou o conteúdo do arquivo sem um diff.",
   "7af7238975f15a8f": "Carregando código...",
   "0b9f7b7a24d4faf3": ["Máquina, ", ["label"]],
-  "ac24fa91cd492d92": "Ambiente do Mcode",
   "6f06b922ea9c03e7": "Máquina fora deste app",
   "ad68fc61081a248e": "VM na nuvem",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -7330,6 +7290,7 @@
   "f1f3d81d2a97f0ed": "Inicializando...",
   "463a465f7da99e88": "Inicializar Git",
   "f138b297bd462725": "Opções de ações do Git",
+  "2f138fe15b316411": "Carregando totais",
   "52a49c91029053f0": "Pasta",
   "49ab62abc64e7594": "Branch padrão",
   "105f99a4e5b6c362": "Arquivos",
@@ -7344,9 +7305,7 @@
   "809d74fd98dd8b0f": "Fazer checkout do branch de feature e continuar",
   "cfb1a85746fe42a4": "Dando estrela…",
   "567b7f461cf778d0": "Obrigado pela estrela!",
-  "8d6d5f470e30a748": "Isso ajuda muito o Mcode a crescer.",
   "3c5be802ccc64b05": "Abrir o GitHub",
-  "e4bacf33406e4a1c": "Está gostando do Mcode?",
   "99020a2649fd8ba8": "Dê uma estrela no GitHub para nos contar!",
   "0bd1b8f50cb4b363": "Dar estrela no GitHub",
   "a9c009ddc444e832": "Dispensar",
@@ -7354,7 +7313,6 @@
   "ae659281075cedc6": "Nenhum computador conectado",
   "3ad17519c118edf8": "Ligue-o novamente ou conecte outro computador.",
   "1fa714c0c7855545": "Seus agentes rodam no seu computador.",
-  "724e0d2ae3ab4f50": "Seus agentes rodam no seu computador. Inicie o Mcode nele primeiro.",
   "0e2f68b7c6915c72": "Abrir Ambientes",
   "6b4bbecf3df324fa": "Tentar entrar novamente",
   "83be7aade7ff6360": "Conectado",
@@ -7684,7 +7642,6 @@
   "d71dae2d1974f886": ["Pressione ", ["shortcut"], " de novo para sair"],
   "95edd468c7119d8f": "Não foi possível reabrir a visualização",
   "158a785cabe10dda": "Painel do workspace",
-  "adf7f99d8f1959a4": "As pré-visualizações no navegador só estão disponíveis no app para desktop do Mcode.",
   "0391227db64b87f9": "Os terminais só estão disponíveis a partir de uma thread de projeto.",
   "102c7f0fb471514a": "Os arquivos só estão disponíveis com um projeto aberto.",
   "f50dec606ae09c8d": "O diff só está disponível para threads do servidor em repositórios Git.",
@@ -7801,11 +7758,6 @@
   "a44c52a5872e5f6a": "Falha ao copiar o comando de atualização para a área de transferência.",
   "d301890d58e8e79d": "A API da área de transferência não está disponível ao copiar o comando de reinicialização.",
   "2bf4d5fc40e2f0fa": "Falha ao copiar o comando de reinicialização para a área de transferência.",
-  "779f2213bb6856c7": [
-    "Atualizar os apps para desktop do Mcode em ",
-    ["servers"],
-    "? Eles serão fechados e reabertos nessas máquinas."
-  ],
   "4b615738deb70c94": "Atualizar tudo",
   "fcd997c4fbc229c5": "Comando de atualização copiado",
   "8b21f11b7c0996f8": "Comando de reinício copiado",
@@ -7824,11 +7776,6 @@
     "` usando o mesmo subcomando e as mesmas opções. Isso não atualiza um comando t3 instalado."
   ],
   "bb3c0629dd10fa7b": "Não foi possível copiar o comando de atualização",
-  "b2f6b0e73e275235": [
-    "Atualizar o app para desktop do Mcode que executa ",
-    ["serverLabel"],
-    "? Ele será fechado e reaberto nessa máquina."
-  ],
   "791034d8f578b489": "Copiar comando de atualização",
   "e57d9acafee56822": "Copiar comando de reinício",
   "bbcecf4812943489": "Atualizar",
@@ -7905,6 +7852,7 @@
   "58be89b53188dea6": "Isso apaga permanentemente o histórico de conversa desta thread.",
   "2713f967f437f01d": "Falha ao excluir a thread",
   "2a75a0477e58f02c": ["Projetos: ", ["projects"]],
+  "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "Pesquisar projetos",
   "c5411f9b4e5753a8": "Pesquisar projetos...",
   "a39800db88f2d5c6": ["Configurações do projeto ", ["project"]],
@@ -7936,6 +7884,7 @@
   "08ff4b5e32bc46b8": "Nenhum projeto correspondente.",
   "6392f9e0f61ae70c": "Nenhum projeto ainda",
   "19df05d390e2c3ae": "Mostrar todos os projetos",
+  "2c9a9539e606d4fd": "Nenhuma thread nos ambientes selecionados",
   "84fa7d3765db7e84": "Nenhuma thread ainda",
   "5a1318ba39deca58": [
     {
@@ -7967,7 +7916,6 @@
   "109d9b2e249f0b3b": "Não foi possível atualizar algumas threads",
   "44ef83b3044fe629": "Não foi possível atualizar o grupo da thread",
   "69b4919df47f81df": "Verifique a conexão e tente novamente.",
-  "e383e5fef833243b": "Renomear grupo",
   "016a8894ec3445da": "Desagrupar threads",
   "3f6d72fd4277b411": "Adicionar ao grupo",
   "1d712cbfb1c36bc6": "Nome do grupo",
@@ -8390,7 +8338,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitação de alteração", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitação de alteração",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8399,7 +8351,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitações de alteração",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8446,6 +8402,8 @@
   "455a49ba1fb24aef": "Novo terminal",
   "cbbd08753f9cc234": ["Fechar terminal (", ["shortcut"], ")"],
   "c058cbab7f260701": "Fechar terminal",
+  "f438fadd0a448d3c": ["Ocultar terminal (", ["shortcut"], ")"],
+  "e78f574e0e98f656": "Ocultar terminal",
   "9b1326a11cfe3308": "Ainda não há sessões de terminal nesta thread.",
   "f49a87f1d9610d58": "Executado quando uma thread em worktree começa e quando a pasta dela é restaurada",
   "98afc858aabb8604": "Executado quando o worktree de uma thread é removido",
@@ -8535,9 +8493,6 @@
   "d8b012879dd4aea8": ["Imagem anexada, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Contexto indisponível, ", ["label"]],
   "37f1cbba3275d771": "Esta instalação usa a arquitetura correta.",
-  "acab267238f27f41": "Este Mac tem Apple Silicon, mas o Mcode ainda está rodando a versão Intel pelo Rosetta. Baixe a atualização disponível para mudar para a versão nativa para Apple Silicon.",
-  "41a984f54dde0b7b": "Este Mac tem Apple Silicon, mas o Mcode ainda está rodando a versão Intel pelo Rosetta. Reinicie para instalar a versão para Apple Silicon baixada.",
-  "27f07ffe37a2b6bf": "Este Mac tem Apple Silicon, mas o Mcode ainda está rodando a versão Intel pelo Rosetta. A próxima atualização do app vai substituí-la pela versão nativa para Apple Silicon.",
   "58403ab5a809153d": [
     "A atualização ",
     ["version"],
@@ -8562,12 +8517,6 @@
   "da7dbb06eb0521bc": "Atualizado",
   "1d45e88138b4a837": "Atualização pronta para baixar",
   "f44a122983fb1952": "Atualização pronta para instalar",
-  "13a1ed027954c391": [
-    "Instalar a atualização ",
-    ["version"],
-    " e reiniciar o Mcode?\n\nAs tarefas em execução serão interrompidas. Verifique se está tudo pronto antes de continuar."
-  ],
-  "e58e150fd358f871": "Instalar a atualização e reiniciar o Mcode?\n\nAs tarefas em execução serão interrompidas. Verifique se está tudo pronto antes de continuar.",
   "592fa6b64e637926": "Atualizações automáticas não estão disponíveis nesta versão.",
   "21f3082feec7a4a3": "Atualizações indisponíveis",
   "785d723afe13e35d": "Verificar atualizações",
@@ -8693,18 +8642,6 @@
     "Esse host leva a ",
     ["label"],
     ", outra máquina. Adicione-a como um ambiente próprio."
-  ],
-  "4ec4e517f1ac2530": [
-    ["label"],
-    " roda o Mcode ",
-    ["serverVersion"],
-    ", mas este desktop está na versão ",
-    ["appVersion"],
-    ", e aquele servidor não conseguiu aceitar o pareamento. Reinicie o servidor T3 em ",
-    ["label"],
-    " para que ele rode a ",
-    ["appVersion"],
-    " e tente novamente."
   ],
   "c491de1edb2de01a": "Entre no T3 Connect para conectar este ambiente.",
   "1ffd2114f5398807": "A sessão do T3 Connect não está disponível.",
@@ -8881,7 +8818,6 @@
     ["error"],
     " Ele vai aparecer na barra lateral quando este cliente se atualizar."
   ],
-  "c57e68d8e7cc1171": "O Mcode não conseguiu adicionar o projeto.",
   "fb68ae7ea4686b5e": "Conecte o ambiente selecionado e tente novamente.",
   "12c17fc60b42a941": ["Conecte ", ["environment"], " e tente novamente."],
   "03a98c96b3759e56": [["title"], " no ambiente atual"],
@@ -8908,7 +8844,6 @@
   "8df2dbefb38f01e9": "Configuração não salva",
   "98fbae839ccbf26f": ["Não foi possível salvar em ", ["label"], ": ", ["error"]],
   "b17960a16cc445b4": "Falha ao salvar. Tente reconectar e salvar novamente.",
-  "917a4fde1c0f4874": "Atualize os servidores mais antigos para salvar esta configuração.",
   "80d6f348b2263cd0": "Configuração salva em alguns ambientes",
   "e75521c17d51ef09": ["Salvo em ", ["environments"], "."],
   "5ddd22b70b76ed3e": "Abrir no painel lateral",
@@ -8920,7 +8855,6 @@
     ["command"],
     " em um terminal naquela máquina."
   ],
-  "87d8e5a4f6576c0b": "O Mcode não conseguiu abrir uma nova thread.",
   "6e01e12de3f3f856": "Esta máquina não pode iniciar threads sem projeto.",
   "2154e532c4f5d9e7": "Iniciando a triagem…",
   "73a5d7d37a9886ae": "Ações de thread indisponíveis",
@@ -8935,6 +8869,17 @@
   "3b890173a6021412": "Atualize o servidor deste ambiente para reordenar as threads ativas.",
   "54604e3f4e62f601": ["Desafixar o grupo \"", ["name"], "\"?"],
   "a7c968e6e1d16e87": "As threads do grupo sairão da seção de fixadas.",
+  "7bac7ac07f4f49f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Desafixar ", ["count"], " thread?"],
+        "other": ["Desafixar ", ["count"], " threads?"]
+      }
+    ]
+  ],
+  "d6c1accd646153b4": "Essas threads sairão da seção de fixadas.",
   "d1b05dce314d9c1e": "Desafixar a thread \"esta thread\"?",
   "d76787f796274a3c": ["Desafixar a thread \"", ["title"], "\"?"],
   "6695b76e97426e7a": "A thread sairá da seção de fixadas.",
@@ -9129,7 +9074,6 @@
   "a1c2e064ead9e88d": "Não foi possível iniciar uma nova thread",
   "c9f0735ef91f895b": "O projeto continua disponível. Tente abrir o rascunho novamente.",
   "b3036052b23a9f21": "Não foi possível abrir o link",
-  "78b97e66a23f6c2a": "Connect an environment to manage your Mcode account.",
   "967eb96bfc72256f": ["Reconecte ", ["label"], " para configurar os provedores."],
   "e005ab50ede7a5e6": "Conecte um ambiente para configurar os provedores.",
   "a960069362011d15": [["title"], " exige um ambiente compatível. Escolha um para continuar."],
@@ -9152,7 +9096,6 @@
     " para alterar as configurações."
   ],
   "886648d451e3a22e": "A pré-visualização é exclusiva do desktop",
-  "476c5f305fe7bcc6": "Abra o Mcode no app para desktop para usar a pré-visualização no app.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -9323,16 +9266,6 @@
   ],
   "c54cc9c75db9dc58": "Aprove apenas um login que você acabou de iniciar.",
   "e9f4b93c4ec30453": "Código de login",
-  "fc7cabd0e7688f49": [
-    "Obtenha um em Usar o Mcode em outro app (MCP), Configurações → Compartilhamento ou com",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3 auth pairing create"
-    },
-    " nesta máquina."
-  ],
   "49e3cf16b3ac3e5f": "Acesso",
   "9699d255b374e215": "O que ele pode fazer",
   "86f5769278f5fa4d": "Além da leitura, ele pode iniciar, enviar mensagens e parar threads, e nenhuma delas pode rodar com mais do que o modo que você escolher.",
@@ -9379,6 +9312,11 @@
   "984c25ffcae69300": "Adicionar backend",
   "08570ee0982df89d": "Pareando...",
   "3bbae7c96b6cbfc3": "Abrir app",
+  "b2df1f5aabfaddb7": "Adicionar à mensagem",
+  "27418c5d14b935cf": "Use letras, dígitos e sublinhados, começando com uma letra ou sublinhado.",
+  "706af922fb7e59d9": "Esta mensagem já tem uma chave com esse nome.",
+  "cabc718fa1a5c436": "Valor",
+  "34aabf4a37fed1e5": "Adicionar um segredo",
   "4ece402ab42212cd": [["seconds"], "s"],
   "8e4c1631604e90ae": [["minutes"], "min ", ["seconds"], "s"],
   "bd43ef78050fc7b2": [["hours"], "h ", ["minutes"], "min"],
@@ -9434,15 +9372,19 @@
   "a296bc3c238859b9": "comando",
   "b6ef047cb7b6c0dd": "monitor",
   "c3395b0598ed5d35": "tarefa em segundo plano",
+  "9aea90dd2673afd1": "Ajustar a altura da saída do comando",
   "87d9fff2bd603dde": "Comando",
   "014fa4b777e09303": "Aguardando",
   "d3287679a6193a80": "Executando",
   "2188eee8f81b0f51": "Abrir subagente",
   "b90e87f4b7125237": "Detalhes",
-  "16dc67f5429d8bae": "Trabalho em segundo plano",
+  "d95c0ec500affcbd": "Ocultar",
+  "a3a757da09429992": "Trabalho em segundo plano",
   "cd4d7b3556bc9fdf": "A imagem colada ainda não terminou de ser copiada. Cole novamente em instantes.",
   "3a630343c380cc91": "A saída do terminal não pode ser adicionada à resposta de uma pergunta.",
   "f18898795b277134": "Responda ou dispense a pergunta primeiro e depois adicione ao chat.",
+  "f375755981ab2e2b": "Resolva os nomes de chave duplicados antes de enviar.",
+  "32137d14e14a2f21": "Proteja ou remova as chaves pendentes antes de enviar.",
   "8178a60ae9696668": "Atualize este servidor para enviar arquivos com respostas a perguntas",
   "ed9c6eb7c5321dcf": "Anexe novamente o arquivo interrompido ou remova-o",
   "9c1fd8d1616cfe23": "Anexe novamente os arquivos interrompidos ou remova-os",
@@ -9464,6 +9406,8 @@
   "bbe74fb72b580e54": "Não foi possível adicionar a pasta",
   "3d8f1885a3a44cc6": "Só é possível referenciar pastas em um servidor rodando neste computador",
   "06b27eebdd3f33be": "Não foi possível abrir o seletor de pastas",
+  "107939c6a1f8b95e": "Esta resposta exige uma seleção. Confira as chaves coladas no rascunho depois de responder.",
+  "ceb38970ff933095": "Não foi possível proteger todas as chaves. Tente novamente.",
   "e09777ac514010b6": "Carregando o contexto da thread…",
   "479375e8d537cea3": [
     [
@@ -9496,6 +9440,8 @@
   "dda50387fe076103": "Escolha um projeto acima para iniciar uma thread",
   "94722bcbd8fb621e": "Ative um provedor nas Configurações para enviar uma mensagem",
   "aa043d5d3cbc027c": "Usar prompt sugerido",
+  "6f4555929091e289": "Proteger chave",
+  "c26bcadea290b1d5": ["Proteger todas (", ["count"], ")"],
   "f8f53a7be3e36bb7": [
     "Mudar para",
     " ",
@@ -9594,11 +9540,13 @@
   ],
   "a13e3bbafd7c8946": "Anexar arquivos",
   "0ebf9046d78c81e0": "Anexar arquivos ou uma pasta",
+  "6b9a9acebe42c1e4": "Anexar",
+  "e5c66582b2bd9e12": "Anexar arquivos ou um segredo",
   "3e04fb123bbf31b4": "Não foi possível salvar o anexo do rascunho localmente, e ele pode se perder ao navegar.",
   "81709882b9996586": "Anexar arquivos",
-  "4b560e8031503fc3": "Anexar arquivos ou uma pasta",
   "5f1018e6ac1d0b37": "Arquivos…",
   "5170ee5a3814cc69": "Pasta…",
+  "faa1b39d65f7cb62": "Segredo…",
   "7f8baa751c911108": "Detalhes do aviso",
   "40a8b4e2270637a2": ["Mostrar título completo: ", ["title"]],
   "2deeb2e7526036bb": "Mostrar detalhes do título",
@@ -9668,9 +9616,6 @@
   "a8175464e9a87042": "Mais opções de aprovação",
   "6c11f1262e9345cf": "Mostrar a pergunta e as opções",
   "8d81f55316b149aa": "Ocultar a pergunta e as opções",
-  "4664bc74668eba7f": "Pergunta",
-  "495fcf43280549d1": [["provider"], " precisa de uma resposta"],
-  "f2491d1cd8ba6272": "O agente precisa de uma resposta",
   "2b5e43938bc6c7cf": "Dispensar a pergunta sem responder",
   "22fd06b218d9da8a": "Enviando...",
   "90fb00d7799dd2a1": "Enviar",
@@ -10024,7 +9969,6 @@
   "1b701d046029f013": "Não foi possível abrir o arquivo no navegador",
   "e302f2ff8b95e12b": "Falha ao copiar o caminho relativo",
   "62464c2e857ca14f": "Falha ao copiar o caminho completo",
-  "b0f0eb1ac68d5dc8": "API da área de transferência indisponível.",
   "c0da2587fc795ced": "Pré-visualizar mídia",
   "ca22903258f8a238": "Abrir no navegador integrado",
   "46377bad527326ed": "Baixar",
@@ -10083,13 +10027,10 @@
   "247271111f0b1553": ["Entrar em ", ["server"]],
   "44217ed844aab32e": ["Não pedir novamente para entrar em ", ["server"]],
   "7833bb766b06f6d4": "Não perguntar novamente",
-  "645b695d0e66868a": ["Desativar ", ["server"], " para os agentes no Mcode"],
   "34866ffe6c166212": "Desativar",
   "f43fa890850a3e27": "Desativado",
-  "222aadb58e3c0942": ["Reativar ", ["server"], " para os agentes no Mcode"],
   "6e033e6754f40bdd": "Ativar",
   "03266c0790a8be16": ["Você entrou em ", ["server"]],
-  "30220ca5fd2df033": [["server"], " precisa de login no Mcode"],
   "40444c5493b45927": "O agente precisa deste login para usar o servidor. Você vai concluí-lo no seu navegador.",
   "8aecbd38f1facf71": "Aprove o acesso no navegador. Depois ele abre uma página que pode não carregar: copie o endereço dessa página e cole aqui.",
   "2281dc87b05d4a4c": "Iniciando o login…",
@@ -10126,35 +10067,14 @@
   "06eaa31e4413f4f0": "Abrir a thread principal",
   "54667f9a590bed16": "Carregar turnos anteriores",
   "95e434270986b514": "Carregando turnos anteriores…",
-  "d4f75b155683fe16": "Carregando turnos ignorados…",
-  "d97ed11658559960": "Carregar turnos ignorados",
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " tokens"],
   "be8f34b3eb795bd9": "Não foi possível carregar o trabalho. Clique para tentar novamente.",
   "af6bc7ae73374c91": "Carregando o histórico de trabalho",
   "015a485547489ae6": "Nenhuma mensagem ainda",
   "70267e0b78c1df51": "Envie uma mensagem para iniciar a conversa.",
-  "8c2d81e40e6a8454": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    {
-      "t": "ArrowRightIcon",
-      "i": 3
-    },
-    {
-      "i": 4,
-      "v": "v"
-    },
-    " tokens"
-  ],
-  "1ef62b9636671aea": [
-    "Contexto compactado de ",
+  "34cd7ecdba15034c": "Contexto compactado",
+  "6e66ea25a61c51a4": [
+    "(",
     {
       "i": 1,
       "v": "v"
@@ -10167,7 +10087,7 @@
       "i": 3,
       "v": "v"
     },
-    " tokens"
+    " tokens)"
   ],
   "5e304d3afa0b58f1": "Interrompido por um redirecionamento",
   "a060187e70ab99ff": "Novo modelo",
@@ -10178,7 +10098,6 @@
   "d0caab10e0d663f5": ["Modelo ", ["label"]],
   "fb5da2e7b41533ea": ["Configurar ", ["provider"]],
   "b89a621d9a9fe022": "Abrir a configuração do provedor",
-  "9ce25bed98e2da3f": "Mcode All Models",
   "d410bd202b803e05": "Favoritos",
   "d7ed4bbe19b84933": ["Modelo: ", ["name"]],
   "2ca3de6595dfc9f1": [
@@ -10211,7 +10130,6 @@
   "81665d075454d4f3": [["label"], ": limitado."],
   "c4c0a9a5a182aa6b": [["label"], ": não está pronto."],
   "c77fb2068a5a56ec": "Provedores",
-  "eeecb418b79ccc6f": "Mcode All Models",
   "3b205a1c17c06fbd": "Favoritos",
   "d567966a45ff32be": "Trabalho de subagentes",
   "4740c38b2edd194d": "Somente leitura. Estes subagentes não aceitam mensagens.",
@@ -10253,6 +10171,11 @@
   "c49793ad30124210": "Maximizar painel",
   "624adfca6a962529": ["Restaurar tamanho do painel (", ["shortcut"], ")"],
   "045ede436cff0fe1": ["Maximizar painel (", ["shortcut"], ")"],
+  "e899a947a2091ee6": "Nome da chave",
+  "0754bbb9be3c7dbc": "Colar como está",
+  "9b20df3e21a3d401": "Renomear",
+  "8cbef9d49220e19b": "Nome de chave duplicado",
+  "8322e484448eb9c1": "Substituir a existente",
   "6235ffd3f9e6e53e": "A API da área de transferência não está disponível ao copiar o plano.",
   "b2087513c8c98673": "Falha ao copiar o plano para a área de transferência.",
   "4ec45d8f95fdcfe2": "Não foi possível copiar o plano",
@@ -10387,14 +10310,12 @@
   "0a390286be34ef82": "Salvando",
   "aa48b4d278b7fae5": "Editando no editor de mensagens",
   "49414ffb9aed57ab": "Remover da fila",
-  "a79b7b1ce83ee01c": "Enviado pelo Mcode",
   "ded43a280aed9f20": "Abrir thread",
   "7635dd64bbbe10ec": "Abrir automação",
   "6f0e108a57a89d78": "Pull requests indisponíveis",
-  "d34f1c7b08382a67": "Atualize o servidor do Mcode deste ambiente para navegar pelos pull requests.",
   "9d4dd7d1d3c2c1bf": "Issues indisponíveis",
-  "c3a404d8870b0b9d": "Atualize o servidor do Mcode deste ambiente para navegar pelas issues.",
   "d11234c744676a1e": ["Mostrar ", ["label"]],
+  "fe7cbb7c366db384": "A chave completa aparecerá no rascunho e, se você o enviar, no histórico do chat.",
   "993dcd04611f9571": "Salvar com segurança",
   "c4e024a0269050de": ["Excluir o chat paralelo \"", ["title"], "\"?"],
   "a64b88f40d61fcbb": "Isso apaga permanentemente o histórico dele.",
@@ -10449,6 +10370,7 @@
   "aae1e87a3919b642": "Talvez esteja com pouca memória. Forçar parada encerra os processos dele.",
   "e9d48e7c2bae2f68": "Forçando a parada...",
   "b9a547b1936fb658": "Forçar parada",
+  "b1ce6149856a7fd3": "Aguardando você",
   "3ec95125ff90f5aa": [
     "Aguardando · ",
     {
@@ -10562,7 +10484,6 @@
       }
     ]
   ],
-  "84abaaf04253aea5": "O trabalho espera por uma CPU livre ou pelo disco, então os agentes ficam lentos.",
   "74e11fa4858279e7": "Memória",
   "1c528b5b00db717f": [["available"], " disponíveis"],
   "2a38ecc77815d9a8": "Os agentes ficam esperando enquanto o sistema libera memória.",
@@ -11128,7 +11049,6 @@
   "75cdbffdefbbae3a": "Modo Ultrafast ativado",
   "79c3a186139f8c86": "Modo Fast ativado",
   "a772b49a38a3db40": "O que deu errado?",
-  "4c62ea5342c2a298": "O agente lê os logs e o código-fonte do Mcode aqui e pergunta antes de aplicar uma correção ou publicar qualquer coisa.",
   "b29e1856c4aab31f": "Esta máquina",
   "275a97b4af3c6482": "Copiar comando para um terminal",
   "e7588632064e0364": "Copiado",
@@ -11143,6 +11063,7 @@
       }
     }
   ],
+  "08e4f118ba567126": "Aguardando nova tentativa",
   "46119b67f9a0235a": ["Retoma ", ["time"]],
   "d476966d0432c477": ["Renovado ", ["time"]],
   "48ccf4190b671dc7": ["Renova ", ["time"]],
@@ -11366,7 +11287,7 @@
   "782f53e41d8cb118": "Acesso total",
   "6420d1b544e25bc0": "Permite comandos e edições sem perguntar.",
   "f3e628efe079a3fc": [["organization"], " limita as threads a ", ["mode"], "."],
-  "cbe29abb29b7b6e7": "Ambiente e worktree",
+  "d7cb45af5c78b157": "Checkout local ou worktree",
   "4a5b2fa42b4f00e5": "Branch e pull request",
   "aa3c0b142e86e0b7": "Alterações",
   "89b47ad6c14843e3": "Servidores",
@@ -11375,6 +11296,8 @@
   "8adb8d5bf0dd8021": "Carga da máquina",
   "65ffeb57c792abf4": "Linhagem e conversas paralelas",
   "be81ceabbb653b72": ["Editando ", ["label"]],
+  "0f8f5455c3cd666f": ["Criou ", ["label"]],
+  "e33b2780c2056117": ["Editou ", ["label"]],
   "42f51f3ddf0d05fa": ["Pesquisando ", ["label"], " na web"],
   "d5e49858274cf431": ["Pesquisando ", ["label"]],
   "d68b45e475008816": [["text"], " Mais na thread."],
@@ -11482,8 +11405,10 @@
   "0eb20c05c6f7254f": "O limite de anexos foi atingido.",
   "ee0fa654072fd5eb": "O rascunho rejeitou este anexo (duplicado ou limite de anexos atingido).",
   "9b9e4718603d7ee4": "Trocar o modelo de resposta desta thread",
+  "d081e3732b61a373": "Adicionar uma chave ou senha, mantida fora do chat",
   "7622fc5f36567f48": "Fazer uma pergunta paralela em um novo chat paralelo",
   "fc03ea4f0b8998b7": "Igual a /side",
+  "18617c48ad63b6fb": "Criar fork a partir da última resposta",
   "cdba0f49a3696806": "Iniciar uma nova sessão; as mensagens anteriores continuam visíveis",
   "5b64e8bec77304dd": "Executar comando do provedor",
   "e9be2b28ba668425": ["Skill ", ["scope"]],
@@ -11562,6 +11487,7 @@
   "742ce4cd7cd769fd": "Alguns anexos não foram restaurados",
   "6ca648b265e746d8": "O item guardado pode voltar",
   "989a6088ad746efc": "O armazenamento do navegador rejeitou a exclusão, então este prompt pode reaparecer após recarregar.",
+  "fca93266dde179b4": "Proteja ou remova as chaves pendentes antes de guardar o rascunho.",
   "b345a9b725d6628f": "Guarde novamente quando o chip carregar.",
   "eb62502ae9bd9efb": "Ainda comprimindo uma imagem colada.",
   "007822d7fd32df98": "Guarde novamente quando a compressão terminar.",
@@ -11686,7 +11612,6 @@
   "491887c4084c9d9a": "Não foi possível desconectar o servidor",
   "edf6969e56e3b571": "Falha ao desconectar.",
   "bc57fdef2cf44507": ["Servidor ", ["environment"]],
-  "6b736acc0970b4a3": "server",
   "d64269d2c1506700": "Oculta as threads deste servidor. Ative-o novamente em Ambientes.",
   "b06850d51cab5711": [["environment"], " está aguardando para aprovar este dispositivo"],
   "a6528cf818473317": [["environment"], " está se reconectando"],
@@ -11735,7 +11660,6 @@
   "5f22769ea6e0ca23": "Clientes móveis",
   "e3fdf96d0915cc82": "Dispositivos móveis que recebem notificações dos seus ambientes.",
   "fe4e834cd36123fe": "Nenhum cliente móvel",
-  "f0ff2d94a43b34f6": "Instale o Mcode no seu celular e entre no T3 Connect para receber notificações push e Live Activities.",
   "de111af2fe5653a6": "Não foi possível carregar os clientes móveis",
   "789f6d23627d33da": "Configurações do T3 Connect",
   "095fd3460c161958": "Ele não está mais na sua conta do T3 Connect.",
@@ -11918,21 +11842,9 @@
   "cc1b93a186ef9ecd": "Validando o executável",
   "3d8d39f959fa89d0": "Ativando a instalação",
   "3b60fb128c3c1e17": "Instalar o cliente do relay?",
-  "df008014fcc57ac8": "O Mcode está preparando este ambiente para acesso seguro pelo T3 Connect.",
-  "6b5624be90ce46bd": "O Mcode precisa do cliente do relay para disponibilizar este ambiente pelo T3 Connect.",
   "6ea64dac7a097177": [["step"], " de ", ["total"]],
   "8ad71d41ce8a808e": "Progresso da instalação do cliente do relay",
-  "cb21050d5c14e0b2": "Mantenha o Mcode aberto enquanto o cliente do relay é instalado.",
   "0932e0330e2f409d": "Cliente do relay gerenciado",
-  "33ab3c93ccf23db3": [
-    "O Mcode vai baixar e instalar a versão",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " localmente."
-  ],
   "f042fc0f38af7e57": "Baixar e instalar",
   "07aba5247a9f1d38": [
     "Vincule o T3 Chat Pro para ter até ",
@@ -11981,19 +11893,6 @@
   "be40f211fbbc30c2": "Falha no pedido de verificação SSH.",
   "525b4957642458df": "Este pedido de verificação SSH expirou. Tente conectar novamente.",
   "f76ea65218a25f9f": "Verificação SSH necessária",
-  "89b70fea208d6214": [
-    "Informe a senha ou o código de verificação exigido por",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
-    ". O Mcode repassa sua resposta ao processo SSH local e a mantém na memória para reutilizar com este host. O Mcode não a grava no disco."
-  ],
   "1c26f62937f27d39": "Chaves SSH podem substituir uma senha, mas seu servidor ainda pode exigir um código de verificação.",
   "542ef10ed251b050": "O comando de dobrar atingiu o tempo limite.",
   "f3e4e502366e1243": "Não foi possível mudar a posição da dobra.",
@@ -12393,6 +12292,7 @@
   "56d3f4a265db57b9": "Atualizando…",
   "17b6d4a362afabc4": "Atualizar arquivos",
   "3e7ac644de5ef747": "Pesquisar arquivos",
+  "fa7de5b27d4622aa": "Abrir em uma nova aba",
   "c505637f45050dc1": "Abrir pré-visualização",
   "9b06e8601b5b3727": "Copiar menção",
   "b0e67819483ba238": "Falha ao copiar a menção",
@@ -12721,6 +12621,7 @@
   "6040bfe66c32b5d2": "Falha na consulta ao workspace.",
   "ba30c99f384b47e2": ["'", ["path"], "' não existe."],
   "889dc706634b035f": "Não foi possível carregar a pasta.",
+  "fd0322cdd77dacec": "Preparando o download do arquivo…",
   "5b1c5de444b1e917": "Não foi possível baixar o arquivo",
   "d498e8e9a32fe62b": "Não foi possível acessar o servidor.",
   "0f6d03b1323bca27": "Algo deu errado. Tente novamente.",
@@ -12730,6 +12631,7 @@
   "df5572b5037fcc00": "Este link expirou",
   "b9c414af6d2a3ed0": "O proprietário parou de compartilhar esta thread.",
   "f6edcb17e2af24fe": "Seu nome",
+  "04251538afa1eaf4": "Proprietário",
   "f5506b73a24c8877": "Você",
   "9133aab202ae40be": ["Modelo: ", ["model"]],
   "d850daf1b6b2ef12": "Arquivos anexados",
@@ -12901,7 +12803,6 @@
   "c9cae7bac5f42342": "Carregar mais",
   "54f59582f641cbaf": "Issues",
   "5e187b57c02408b8": "Issues atribuídas a mim",
-  "7bbea6afe215b9dd": "Refresh model catalog",
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Acesso",
   "11940688ec3a7047": "Conectar",
@@ -12930,7 +12831,6 @@
     ". Cada app ainda precisa da sua aprovação."
   ],
   "0433d09e488ada99": ["Conecte-se a ", ["environment"], " primeiro."],
-  "95606b9d149e1ed9": ["Atualize o Mcode em ", ["environment"]],
   "77270e69fabec88c": ["Este dispositivo precisa da permissão Ver relay em ", ["environment"], "."],
   "a9698336bd4db2c3": ["Correção: ", ["fix"]],
   "36416b5a3acb3ea3": ["Ativar o T3 Connect em ", ["environment"]],
@@ -12972,14 +12872,6 @@
   "9ec433045537acfc": "Verificar novamente",
   "88f60e3d23ebcdd8": "Verificando o T3 Connect…",
   "5492129175e04f8d": "Sua conta do T3 Connect está sem túneis.",
-  "04256a990e3eaa14": [
-    "Reinicie o Mcode em ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "."
-  ],
   "82b53d699f86a160": "Qual app?",
   "9df5ffc1581d2291": "Outro…",
   "075d29f5f2849178": "Apps que exigem um client ID próprio não conseguem se conectar.",
@@ -13067,7 +12959,6 @@
   "4c55f95d7bf70897": "Não foi possível ler as configurações",
   "a88b5d1676f9a308": "Ainda conectando",
   "a57764994115b134": "Não foi possível carregar suas configurações salvas.",
-  "7b1129e245898db4": "O Mcode não conseguiu confirmar este workspace.",
   "cc423ba542c74378": "Recarregar",
   "148cf2b3cf1dc68a": "A API da área de transferência não está disponível ao copiar o código de login.",
   "462408c0af7ee994": "Não foi possível copiar o código de login para a área de transferência.",
@@ -13220,7 +13111,6 @@
   ],
   "7f07dbeb56cf7789": ["Não foi possível verificar os projetos novamente. ", ["error"]],
   "37594e7aadec2c39": "Celular",
-  "13b4cf7366a080f5": "App do Mcode para iPhone e Android",
   "d555ef79e7e50037": "Verificar o T3 Connect",
   "13cf23e550bff7c3": "O T3 Connect está ativado, mas o app não consegue acessar este computador.",
   "2a87380f9cfca8b4": "Conectado. Compartilhe este computador para que o app consiga acessá-lo.",
@@ -13269,8 +13159,7 @@
     ]
   ],
   "e91952ce5869d80c": "agora",
-  "858176bfff524d17": "You can sign in to your Mcode account after entering to unlock models.",
-  "2bb859008ef4cba6": "Boas-vindas ao Mcode",
+  "3ea437f214bc0c1d": "Voltar",
   "f77d000c0710f066": "Ativar",
   "867aad9fa51d58df": "Configurar todos",
   "d45aa3e45e1f98e3": [
@@ -13284,14 +13173,6 @@
   "41c978af6006ea19": "Mais agentes no ACP Registry",
   "2e2db5059c528f47": "Navegar",
   "53d6f3510e1d2505": "Traga seus projetos",
-  "854925548f07aac1": [
-    "O Mcode pode ler seu histórico de sessões do ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " para encontrar as pastas em que você trabalhou e seus remotos git."
-  ],
   "f38cfff76578bff1": "Encontrar meus projetos",
   "1c90379ba4454864": "Mostrar também minhas estatísticas de uso desses agentes, o que pode ler o login deles para verificar limites",
   "2b05cda909713662": [
@@ -13309,7 +13190,6 @@
       "v": "v"
     }
   ],
-  "6828457020b263f4": "Use o Mcode no seu celular",
   "37c66042ce1906da": "Escaneie com o celular para baixar o app.",
   "1b4364ef89b07f35": "Não foi possível verificar o T3 Connect.",
   "7b10d40dd15938e5": "Seu celular consegue acessar este computador. Entre no app com a mesma conta.",
@@ -13413,7 +13293,6 @@
   ],
   "ea8745cfdf25286d": "Limpar cookies",
   "2f7b5572591cd41e": "Limpar cache",
-  "a476dcb9afa8836a": "A pré-visualização só está disponível no app para desktop do Mcode.",
   "4c3c081c81a78125": "Pareie este cliente novamente com acesso à pré-visualização para controlar as pré-visualizações no navegador.",
   "62b5ae473fdf126c": ["Remover ", ["url"], " do histórico"],
   "88520f583bd9918c": "Ocultar detalhes",
@@ -13482,7 +13361,6 @@
   "b0a1af4e89b4e8f3": "Não foi possível capturar o elemento escolhido",
   "41ac21fdaa637d6d": "A anotação foi mantida sem a captura de tela.",
   "9549a160004549ab": "A página não carregou. Escolher elementos fica indisponível até a página renderizar",
-  "e00fcc2834f90a0c": "Esta aba está aberta no app para desktop do Mcode.",
   "f106196e1bc1a00a": "Não foi possível destacar a pré-visualização",
   "0e3e43dd1a4b9723": "Pré-visualização flutuante do navegador",
   "8e68e7854bab1b9f": "Fechar a pré-visualização destacada",
@@ -13513,29 +13391,10 @@
   "38227f5b6b4c543f": "Abrir este prompt",
   "167cf684e9d85641": "Ele abre como rascunho. Nada roda até você pressionar Enviar.",
   "7c0f0bd5e505a698": "Abrir esta thread",
-  "d43a154ecc72c6d9": "Ela abre no Mcode se você estiver conectado à máquina em que ela roda.",
   "cbc73ea0c2e9b6cb": "Abre uma das suas threads.",
   "368639f5fb5b6e49": ["Pull request ", ["pullRequest"]],
   "b70691c3397cbb6f": ["Repositório ", ["repository"]],
   "cd186c9e57ca07aa": ["Modelo ", ["model"]],
-  "79ca5032b980b58e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "O Mcode removeu ",
-          ["count"],
-          " caractere oculto. Leia o prompt antes de enviá-lo."
-        ],
-        "other": [
-          "O Mcode removeu ",
-          ["count"],
-          " caracteres ocultos. Leia o prompt antes de enviá-lo."
-        ]
-      }
-    ]
-  ],
   "0dbc4480080a386e": "Abrir no app",
   "60abb7032bfcfda5": "Abrir no app para desktop",
   "74da45ffb53c3ab1": "Este prompt tinha caracteres ocultos e pode ser malicioso",
@@ -13554,7 +13413,6 @@
     " não oferece aqui, então o modelo padrão dele será usado."
   ],
   "4b20f4873b1cf837": "Nenhuma das suas máquinas pode iniciar uma thread sem projeto agora.",
-  "548d8998d558b134": "Esta máquina não pode clonar a partir de um link. Atualize o Mcode nela ou clone o repositório pela paleta de comandos.",
   "d15324f768b3e25e": "O clone começou, mas o projeto não apareceu.",
   "59be9c259fa76f57": ["Clonando ", ["repository"]],
   "1fe57bd1a1dcff23": "Abra este link de novo quando o clone terminar.",
@@ -13590,7 +13448,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quer mesclar em ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quer mesclar em ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Não foi possível salvar o acesso dos mantenedores",
   "0132728080519974": [
     "Falha ao copiar o link ",
@@ -13761,6 +13629,12 @@
       }
     }
   ],
+  "8ee720af9d54a762": "Prévia indisponível",
+  "21143872c444ccc5": "Não foi possível carregar os artefatos",
+  "8a1f9bbe21d7c3c8": "Anterior",
+  "5eb8c8980296dbfb": "Próximo",
+  "c317fa79a76d4963": "Código-fonte",
+  "552a619e54d5a384": "Nenhum artefato para esta revisão",
   "92bb23bf0e906311": ["Este branch está desatualizado em relação a ", ["baseBranch"], "."],
   "03183bdbc98d63e5": [
     [
@@ -13807,6 +13681,7 @@
       }
     ]
   ],
+  "ddadb39f4b251309": [["count"], "+ arquivos"],
   "f192df1431dc553d": ["vistos no ", ["app"]],
   "b220feac2662ad6e": "vistos",
   "5ed25b84783d8069": "Estas marcações ficam aqui, não no host",
@@ -14141,6 +14016,7 @@
   "024ec064a9f0b185": "Guia",
   "74e3163daa24f352": "Linha do tempo",
   "260d3f90ee2189e8": "Código",
+  "fbbc0fcfaa7c13a2": "Artefatos",
   "2b93a48530141456": "Não foi possível copiar o comando de checkout",
   "3024842038c65a19": [
     "A API da área de transferência não está disponível ao copiar a referência ",
@@ -15227,7 +15103,6 @@
   "a29603c0eaad2794": "Pesquise pull requests ou label:bug",
   "15ee8bc75c1646fe": "Selecione um pull request primeiro",
   "73b5306b70c02abc": "Carregando os pull requests…",
-  "4a99c320b4bf1168": "Atualize seus servidores do Mcode para navegar pelos pull requests.",
   "afacf4f25b6a2a2a": [["error"], " Mostrando os últimos pull requests carregados."],
   "0dbb6316a2cd3f42": "Atualizando os pull requests",
   "46980a32845968e2": "Carregando mais",
@@ -15242,7 +15117,14 @@
   "90084d8fffa782d8": "Vinculado por você",
   "d7ed527e069220cf": "Criado a partir desta thread",
   "8f6d43742110dd63": "Vinculado pelo agente",
-  "a3d03da7c8b9912e": ["vinculado", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculado",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrado na pilha",
   "edd5611a96a67013": "Dispensado",
   "3d6039f3e56f6448": "Aguardando o estado do host",
@@ -15275,10 +15157,24 @@
   "5f029a6440de2840": "Itens vinculados indisponíveis",
   "f4c3f09d10b451b3": "O ambiente da thread não está disponível.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculado"], "other": [["count"], " vinculados"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculado"],
+        "other": [["count"], " vinculados"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " aberto"], "other": [["count"], " abertos"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aberto"],
+        "other": [["count"], " abertos"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Acompanhando: o agente é ativado quando as verificações terminam, alguém comenta ou o branch entra em conflito",
   "15a560968264b0ed": "Abrir",
@@ -15374,6 +15270,7 @@
   "7b11edc242a29002": "Revisando",
   "5fdab46eb9ca236f": "De sua autoria",
   "bfe64d19a9ab2aa8": "Pronto para merge",
+  "414c9ade40857df8": "Número",
   "b6edb2d330721604": "Aguardando você",
   "331f9006b4859f9c": "Mais recentes",
   "982b7558f3bba684": "Mais antigos",
@@ -15521,6 +15418,11 @@
     ]
   ],
   "095a31bac63ac346": "Não foi possível atualizar o pull request da thread",
+  "9ac86d9a92dfda2c": "atual",
+  "bbfee7d6375fc94b": [["position"], " de ", ["count"]],
+  "f52752fa2ecef485": "Atual",
+  "1def7da6605df6de": "Threads recentes",
+  "8e36744e6d4d7f62": "Solte para abrir",
   "8ea93270a64cab1d": "Pesquisar no conteúdo do projeto…",
   "3a69e037cacc240b": ["Pesquisar no conteúdo dos arquivos de ", ["project"]],
   "add8167a1410648f": "Diferenciar maiúsculas e minúsculas",
@@ -15819,8 +15721,11 @@
   "8945d4f46f6f548f": "Redefinir a exibição do esforço para o padrão",
   "ed11c79aa6b8865d": "Exibição do esforço",
   "09e3374ce6e149d0": "Palavra (padrão)",
+  "45b09710cf223ed7": "Oculta na tela os e-mails, endereços IP e chaves de API detectados. Alguns detalhes podem continuar visíveis. O texto enviado e copiado permanece inalterado.",
   "b39959839820cb3f": "Formata matemática em LaTeX, como $x^2$ ou \\[x^2\\], nas mensagens e nas pré-visualizações de Markdown. O editor de mensagens mantém o código TeX editável.",
   "fbf55f7b88a7ed01": "Redefinir a renderização de matemática para o padrão",
+  "a81738c75c1f0847": "Modo de transmissão",
+  "2b918a120ee107fa": "streaming compartilhamento de tela privacidade segredos",
   "742e09370bcf1022": "Renderizar matemática",
   "d63c0bde4186681f": "Define a velocidade de abertura e fechamento dos painéis.",
   "a7bf434e6b31c8fd": "Duração da animação dos painéis",
@@ -16011,8 +15916,6 @@
   "cd5e05a529847cb4": "Não foi possível abrir as Configurações do Sistema. Tente Permitir novamente.",
   "47fc369e9a4a7dd4": "Acesso Total ao Disco",
   "a7d90441942c4c42": ["Ler os cookies do ", ["browser"], " para esta importação."],
-  "9db8aaf460d52d0f": "O acesso ainda é necessário. Se você acabou de permitir, feche e reabra o Mcode e tente importar novamente.",
-  "0e69bd925557fcac": "Se o acesso não for atualizado depois que você permitir, feche e reabra o Mcode e tente importar novamente.",
   "e4955b221bd7c8ed": "Você atingiu o limite de perfis. Escolha um perfil existente para importar.",
   "85ad4f28189b521f": "De",
   "d61bde17529b8cf1": "Para",
@@ -16089,21 +15992,6 @@
     " está aberto, então os cookies dele ainda não podem ser lidos. Feche-o e continue."
   ],
   "33e46d95a6e43975": "Já fechei",
-  "8351d19095379e98": [
-    "Permita que o Mcode leia os cookies do ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "db515c9492967ac1": [
-    "Para importar cookies do ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ", o Mcode precisa de Acesso Total ao Disco. Ative-o nas Configurações do Sistema e volte para concluir a importação. Você pode revogá-lo depois que a importação terminar."
-  ],
   "defcbc970d66a405": [
     "Importar do ",
     {
@@ -16153,7 +16041,6 @@
   "23c1cb8450787fa4": "Preparando as alterações…",
   "e5303c69b96c06dc": "Revisar alterações",
   "c2ab637b0bf64772": "Conectando ao seu desktop…",
-  "753d35ec0ceeda1e": "Reinicie o Mcode para concluir a conexão do seu atalho.",
   "85474a0da7454f91": "Use o arquivo de configuração de atalhos do seu desktop. Um --config personalizado ou NIRI_CONFIG pode mudar o local dele.",
   "b62fb1454a000d47": "Use o arquivo de configuração de atalhos do seu desktop. No Omarchy, use seu próprio arquivo de bindings, não os padrões dele.",
   "1fea9b88e86bfcea": ["Backup: ", ["path"]],
@@ -16167,10 +16054,8 @@
   "256a718904049152": "Atalho",
   "8e69f303e7e62311": "Pressione seu atalho. Esc cancela.",
   "8ab8ef3dc5c9ccbe": "Só estas alterações serão salvas. Vamos manter um backup.",
-  "eed71e32bde40ede": "Permita que o Mcode leia as configurações do seu desktop. Você revisa qualquer alteração aqui antes de salvar.",
   "0f3ce8b38a3b806f": "Solução de problemas",
   "b472a7b2482b54bf": "Arquivo de configuração",
-  "4a381066636e4922": "O Mcode também lê os arquivos incluídos por este arquivo.",
   "527020f2ae8b43af": [
     "Vinculado a ",
     {
@@ -16183,15 +16068,6 @@
   "e1fcc4b74faaae02": "Remover atalho…",
   "efa55bbb1d3aa45e": "Revisar alterações",
   "3e02b74615e20d82": "Configuração manual",
-  "f82bc970afc0ceea": [
-    "Desative a captura no Mcode para pará-la. Remova o atalho de ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "para liberar as teclas."
-  ],
   "4bf700ad94c0c486": "Já adicionei o atalho",
   "cfbbe439fd61d6dd": "Conta do ChatGPT a conectar",
   "b0f535667fb1e651": "Reconectar o ChatGPT",
@@ -16200,7 +16076,6 @@
   "647aa17e2ff223b1": "Remover conexão",
   "182883a609f139c2": "Continuar com o ChatGPT",
   "6b9b6ebc5d641bc1": "Seu plano do ChatGPT está conectado",
-  "d1fb194c276661b2": "O uso elegível no Mcode usa seu plano do ChatGPT. Gerencie o uso compartilhado e as configurações de créditos no ChatGPT.",
   "9fab133b45263f32": [
     {
       "i": 1,
@@ -16215,12 +16090,20 @@
   "e2965944edd98775": "Não foi possível instalar o t3",
   "53d25c6a8148e181": "Não foi possível remover o t3",
   "c5e4d388ae5d901d": "Não foi possível adicionar o t3 ao PATH",
-  "359abe35bf3fd2ca": [
-    "Outro t3 em ",
+  "985671631c3dd1db": [
+    "Instalado no WSL (",
+    ["distro"],
+    ") em ",
     ["path"],
-    " roda primeiro em um novo terminal. Remova-o para usar o do Mcode."
+    ". Abra um novo terminal do WSL para usá-lo."
   ],
-  "7d99517822790b6a": "Execute o CLI do Mcode como `t3` em qualquer terminal.",
+  "b5de56eab5cea1d8": [
+    "Instalado no WSL (",
+    ["distro"],
+    ") em ",
+    ["path"],
+    ", que ainda não está no seu PATH. Adicione a pasta dele ao PATH para executar `t3`."
+  ],
   "497204e7b2dfae2d": ["Instalado em ", ["path"], ". Abra um novo terminal para usá-lo."],
   "08a21c563e58a6e1": [
     "Instalado em ",
@@ -16324,28 +16207,12 @@
   "e063e74c0a8849b2": "Não foi possível concluir o login no ChatGPT. Tente novamente.",
   "8c93ad0dee246874": "O login no ChatGPT no ambiente principal foi interrompido. Tente novamente.",
   "b249c84b9e937927": "Não foi possível concluir o login neste computador. Tente novamente.",
-  "81f4dd9973774d67": "Password",
-  "473ad23a2b9d8722": "Sign-in is not available for this environment.",
-  "5ef6a0a3f2f7a150": "Signing in…",
-  "a6db917d171c1dff": "Or continue with",
-  "7ca9c9a15764489d": "GitHub",
-  "f55b98685aae3289": "Google",
-  "5dd37b05ca178e3d": "Não tem uma conta?",
-  "b21dfa6ef202c73c": "Two-factor code",
-  "240d4ea51dc1bb04": "Verifying…",
-  "f3e3546a17832d0b": "Verify code",
-  "08f846ba074a067a": "Waiting for browser authorization…",
-  "b01548b6df32b8b5": "Maybe later",
-  "fa6fa9d174a6b1da": "Installation failed. Try again.",
   "f2acf239c3e064d4": ["Baixando ", ["downloaded"], " MB."],
   "370ab0d10ab2b0a8": ["Baixando ", ["downloaded"], " de ", ["total"], " MB."],
   "73e395d4cb08ad28": "Instalando o Codex.",
   "2d911c334e9f2a0d": "Verificando o Codex.",
   "cbbe7293960a5d6f": ["Usando o Codex instalado · v", ["version"], "."],
-  "6dec68ad489be5dc": ["Gerenciado pelo Mcode · v", ["version"], "."],
   "ce84e0c74d921247": "Usando o Codex instalado.",
-  "37811fcc95b17a57": "Gerenciado pelo Mcode.",
-  "8c55fed913e78c2a": "O Mcode baixa e gerencia o Codex para você.",
   "66f98835467ce801": "Concluindo o login...",
   "222f13f4adfb81ed": ["Continue como ", ["email"], " na OpenAI."],
   "ba40572040ee5f0f": "Conclua o login no seu navegador.",
@@ -16366,7 +16233,6 @@
   "06356117a40f80ea": "Reconectar conta",
   "564d9e9e3de4ea8d": "Não foi possível ler o status da configuração do Codex. Reconecte e tente novamente.",
   "9a12ec418f919ea5": "Caminho do binário",
-  "49dbf5ec889523fc": "Selecionado pelo Mcode.",
   "5154ad8f04662671": "Caminho do binário do Codex",
   "3dade534f028d632": "Não foi possível ler o caminho do runtime",
   "9fe8ab688d5a67b8": "Caminho do CODEX_HOME",
@@ -16388,7 +16254,6 @@
     },
     "."
   ],
-  "330284b5fc815551": "Se o login não voltar ao Mcode, cole a URL da página final do localhost.",
   "90f46dbf8782cfde": "Conectar",
   "2c2103f711ffceb5": "Tente entrar pelo navegador",
   "f2400365e53495c3": "Outras formas de conectar",
@@ -16533,7 +16398,6 @@
   "4b3ae2362abf9fda": "Backend do WSL",
   "40054beb65cb31c5": "(padrão)",
   "d239ed7c6e542da6": "Só WSL",
-  "80768ea9bc27a9e6": "Executa só o backend do WSL. O Mcode reinicia quando isto muda.",
   "ba3bf51fa2a6ae22": "Executar só o WSL",
   "6a8d63ab52d247dd": "Usa o Tailscale Serve para expor este backend por uma URL HTTPS do MagicDNS.",
   "98d6a6eacdf5ff2b": "Ativar o Tailscale HTTPS",
@@ -16560,8 +16424,6 @@
   "a353886ba6693ab7": "Clientes autorizados",
   "320abbac2c297ca3": "Ativar o acesso à rede?",
   "e3f8e8aa11137a18": "Desativar o acesso à rede?",
-  "6216dc468c14955f": "Permita que seus outros dispositivos se conectem ao Mcode pela rede. Pareie os dispositivos para dar acesso a eles. O Mcode será reiniciado.",
-  "ade6574cbd71ba70": "Os dispositivos conectados pela sua rede local serão desconectados. Os túneis existentes, como Tailscale HTTPS, continuam funcionando. O Mcode será reiniciado.",
   "cbe80eca0e698d0a": "Reiniciar e ativar",
   "2628614d596fcd69": "Reiniciar e desativar",
   "a2d5eb6f5a1d67ea": "Desativar o WSL e voltar para o Windows?",
@@ -16570,12 +16432,7 @@
   "25514bc3306419ab": "Iniciar o backend do WSL",
   "05274816cd0b8669": "Executar só o backend do WSL?",
   "c3e67c8230a47a12": "Reativar o backend do Windows?",
-  "db58c8d4897ac533": "O Mcode será reiniciado no backend do Windows. As threads e os projetos abertos no WSL ficam seguros dentro da distro e voltam a ficar disponíveis quando você reativar o WSL.",
-  "7aa6aacd91518245": "O backend do WSL vai parar. As threads e os projetos abertos no WSL ficam seguros dentro da distro, mas ficam indisponíveis no Mcode até você reativar o WSL.",
-  "1189af39fe6d0738": "O Mcode vai reiniciar o backend do WSL na nova distro. As sessões ainda em execução na distro atual serão interrompidas.",
   "bf5ef5a44a36a059": "Executar o backend do WSL junto com o do Windows ou parar o backend do Windows e usar só o WSL? Você pode mudar isso depois nas Configurações.",
-  "75f60e20e7ca70da": "O Mcode será reiniciado e vai iniciar só o backend do WSL. Seus projetos do lado do Windows ficarão inacessíveis até você desativar isso.",
-  "aeec8ac3290dedd2": "O Mcode será reiniciado e vai reativar o backend do Windows junto com o WSL.",
   "033c5775e5fb5b00": "Usar só o WSL",
   "c920939b5c6dd8af": "Executar os dois backends",
   "81c78109f4ae0e38": "Mudar para o Windows",
@@ -16605,10 +16462,8 @@
   "5efa21c55ba2ac54": "Esta conexão pode criar links de acesso, mas não pode ver os clientes autorizados.",
   "40335d08877bc746": "Aplicando…",
   "84fc63fcbcce915e": "Desativar o Tailscale HTTPS?",
-  "23739395bed704b5": "O Mcode vai reiniciar o backend local sem o Tailscale Serve.",
   "336b538d6e55ed78": "Reiniciando…",
   "cd7ad8d91a063d09": "Configurar o Tailscale HTTPS?",
-  "c88fc75078c98faa": "O Mcode vai reiniciar o backend local com o Tailscale Serve ativado e pedir ao Tailscale para encaminhar o tráfego HTTPS para este backend.",
   "2a0148ea9068a814": "Porta HTTPS",
   "7f4f2ba57d3d1c76": "Informe uma porta de 1 a 65535.",
   "82af9c66caf2f40c": "Endpoint HTTPS",
@@ -16640,13 +16495,7 @@
   "60edca873aeab5aa": "Estes bancos de dados ainda retêm o espaço liberado pela limpeza do histórico. Execute o comando em cada máquina para recuperá-lo. Isso reinicia o serviço em segundo plano. Feche o app desktop antes se ele hospedar o ambiente.",
   "63e94f9165c2d8be": [["amount"], " em ", ["environment"]],
   "5e566004b35a229c": ["Recuperando ", ["amount"], " em ", ["environment"]],
-  "0e25a96964f6c82c": ["O Mcode nessa máquina reinicia e volta em cerca de ", ["minutes"], " min."],
   "891e6a0042a5823d": ["Não foi possível recuperar espaço em ", ["environment"]],
-  "a8f26dc9b19fc1b2": [
-    "Reinicia o Mcode nessa máquina. Ele ficará offline por cerca de ",
-    ["minutes"],
-    " min."
-  ],
   "127d03b4d22e1c7e": ["A última tentativa falhou: ", ["reason"]],
   "2b083cdcf213ce2f": "Recuperar",
   "32441d85d8403ba4": "Copiar comando",
@@ -16662,19 +16511,6 @@
       "v": "v"
     },
     "?"
-  ],
-  "30f2bc11e1345b8d": [
-    "O Mcode em ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " para, recria o banco de dados e inicia novamente. Ele ficará offline por cerca de ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    " min. Os agentes em execução param quando ele reiniciar."
   ],
   "c56b618d212bf018": "Reiniciar e recuperar",
   "2f712bd044f73b7d": "Verificando ambientes…",
@@ -17264,9 +17100,6 @@
   "82af8a0e0d14fc69": "URL de pesquisa personalizada",
   "31d7676b713825e4": "Use %s onde entram os termos de pesquisa.",
   "a34a786b38317a5a": "Informe uma URL http ou https que contenha %s. Até lá, as pesquisas usam o DuckDuckGo.",
-  "874f2e7792e8806b": "Clicar em um link de pull request o abre no Mcode. Desative para abrir links de pull request como qualquer outro link, no seu host git.",
-  "49b13d4b6f269dae": "Redefinir \"Abrir pull requests no Mcode\" para o padrão",
-  "c7dddb0591463bf3": "Abrir pull requests no Mcode",
   "62017ef7b25bf4cd": "Configurações de dispositivo não salvas em todos os ambientes",
   "1fa14cc049b3d8bc": ["Não foi possível atualizar ", ["environments"], "."],
   "b54d5742ca89d371": "Atualizar",
@@ -17381,6 +17214,8 @@
   "2f33fd4ba878579a": "Fila: enviar primeira mensagem da fila",
   "f86dc7ceaa1160a9": "Fila: editar última mensagem da fila",
   "7becdc6f3255bcdb": "Barra lateral: alternar",
+  "a18ad75272919742": "Threads recentes: próxima",
+  "ce5ca2a15e248983": "Threads recentes: anterior",
   "1f7a97cb2d7aeefd": "Navegação: voltar",
   "c772c85d5f2f8eea": "Navegação: avançar",
   "4cedf35251137750": "Terminal: alternar",
@@ -17431,6 +17266,9 @@
   "7e162f5e585f704e": "Thread: parar",
   "fc6b079f314157b8": "Thread: anterior",
   "1c49865d3474a6fc": "Thread: próxima",
+  "b81f5fc9003057ee": "Thread: turno anterior",
+  "173fd40dfa216f55": "Thread: próximo turno",
+  "30d79ff11cedf981": "Thread: alternar entre lida e não lida",
   "f3d8f81de0f3f663": "Thread: concluir",
   "81af34b9e2bb4ed7": "Thread: fixar",
   "8298dd9ebe225f36": "Thread: gerar título novamente",
@@ -17486,9 +17324,9 @@
   "7654e172ff3b2511": "Não foi possível remover o atalho de teclado",
   "f8c163a469780599": "O atalho de teclado não foi removido.",
   "0d1271defa812dae": "Abrir keybindings.json",
+  "7baeba88b961ec4c": "Configuração do ambiente inteiro. Selecione Todos os projetos para alterá-la.",
   "ba861fd9cbf4595e": "Conecte um ambiente para alterar os atalhos de teclado.",
   "d2579ef5c9a5da83": "Esta conexão pode ver os atalhos de teclado, mas não alterá-los.",
-  "9c4d676c9fb53299": "O Mcode ainda não reconhece esta condição. Ela pode ser salva, mas talvez não corresponda a menos que o runtime a forneça.",
   "be1f3ea0fa490562": "O atalho correspondente mais recente vence quando as duas condições se aplicam.",
   "bc73d7a0c9ccc021": "Corrija a expressão acima para continuar editando visualmente.",
   "7189314b73d9fe61": "Não atribuído",
@@ -17498,51 +17336,8 @@
   "e56a8d51219efaa0": "Nenhum atalho de teclado corresponde à sua pesquisa.",
   "30744965b7824336": "Desativado",
   "67b629d0f2dcabdb": "Quando eu pedir",
-  "3e36f35a0aad0296": "View provider settings",
-  "0a4a4c40a062a4b9": "The engine is not installed or is not on PATH. Install it with one click in settings.",
-  "c2f05ed00d990480": "This request went straight to the official OpenAI API. Make sure you picked an Mcode provider and that OPENAI_API_KEY on this computer is not overriding it.",
-  "06be2813e5a0d989": "Your Mcode balance is too low for this request. Refresh your balance or top up, then try again.",
-  "6696f97c0217a883": "Refresh balance",
-  "2b05de6a7b89fd43": "Top up",
-  "e649c334ae9833fb": "Go to install",
-  "79a3ad5ede9d7925": "Open Mcode settings",
-  "3e87e3cff190d65c": "Catalog group filter",
-  "30ff4bdce0b555f6": "All groups",
-  "b3b84d2605098e0a": "Standard",
-  "e544ee7486ee4916": [["percent"], "% lower"],
-  "0dd830d4165f26d0": [["percent"], "% higher"],
-  "b2fa95657153aa6a": [["count"], " models"],
-  "96136f6dc0ae1846": "Mcode unified token needs attention",
-  "bc319825e92a61f7": "This provider signs in with your Mcode unified token. Go to Settings → Mcode Platform to repair the token.",
-  "b28940aa4a0cb262": "Platform actual settlement",
-  "14aa4bf97f62654a": "Refresh settlement",
-  "d2f1d43e572a0d31": "Settlement includes all devices on this account. Local agent usage below shows API-equivalent estimates.",
-  "323ad8dac1f7e2c2": "Platform settlement covers up to 30 days",
-  "c4e27daafc78c369": "Settled amount",
-  "a701b920a75d5d96": "Settled requests",
-  "e90878721811ffe6": "Settled tokens",
-  "595abe44c4f92e1b": "Last fetched",
-  "646f3191d4cfa627": "Settlement refresh failed. Showing the last reading.",
-  "f3eb6307b7b69635": "Settlement unavailable.",
-  "d8d764fe00f31555": "Loading settlement…",
-  "e91ca511ea692aa5": "Model catalog",
-  "e99636e686433d88": "Refresh model catalog",
-  "2200d48a4ca5c758": "Fetch the latest available Mcode models and pricing.",
-  "851e440ae0652c0e": "Gateway",
-  "c3f828513a42f956": "Gateway mode",
-  "7401ad014420b0dd": "Choose whether Mcode routes through the local sidecar or directly to the provider.",
-  "e815aa4932b16fe9": "Sidecar status",
-  "0805d7566527abdd": "Sidecar binary",
-  "5ed05240027442f0": "Health",
-  "e2564071fd4217cc": "Healthy",
-  "d5cc6b31a6f5751b": "Gateway endpoint",
-  "05ca049054aeb614": "Routing",
-  "d1b3b5ef4f224605": "Upstream route",
-  "ff3edcfca6c6de36": "Select the Mcode upstream service for this environment.",
   "7649181bd2173f19": "Automático",
   "a0027242afc82925": "Os agentes não enviam feedback para a equipe do T3.",
-  "7a7e50ee1d00ad34": "Quando você pede, os agentes mostram um breve relatório sobre o Mcode e o enviam para a equipe do T3 se você aprovar.",
-  "cd84e0a83c8bfcb6": "Os agentes também relatam por conta própria os problemas que encontram no Mcode, como uma ferramenta do T3 que falhou.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Agrupa as threads da barra lateral em pastas de projeto. As threads fixadas ficam no topo, e Adiadas e Concluídas ficam abaixo das pastas.",
   "36cb362e5532a52c": "Desativar a barra lateral sem graça",
@@ -17553,6 +17348,9 @@
   "5e44213d3518a6cd": "beta grupo threads relacionadas barra lateral máquinas adicionar ao grupo mover para o grupo organizar por assunto tema projetos forks subagentes",
   "d15c3375b72fa1de": "Mostra as threads das pastas em duas linhas: o título e, abaixo, os itens que você coloca no cartão de thread da barra lateral em Aparência.",
   "6601877529f4e924": "Linhas de pasta em duas linhas",
+  "ce10c93218c1a0df": "Tinge um grupo de threads e suas threads com a cor do ícone do grupo.",
+  "76d55f86413808ad": "Fundo com a cor do grupo",
+  "0fe6e693462795bc": "beta grupo threads tom cor fundo destaque barra lateral tint colour background",
   "53d1365efb943e75": "Compartilhe uma thread com um convidado que a acompanha ao vivo no navegador e envia mensagens que você aprova. Entre no T3 Connect para usar links de convidado.",
   "8d64869059ad6f90": "Links de convidado",
   "1c1929d5704758d3": "Ambientes vinculados",
@@ -17562,10 +17360,9 @@
   "a8db80235fa5f820": "Redefinir execuções ignoradas mantidas para o padrão",
   "b02798098387a77e": "Execuções ignoradas mantidas",
   "bb45f1f3e73b1a88": "Misto",
-  "1fdf38562bbcf86e": "Mostra uma próxima mensagem prevista no editor vazio após um turno do Claude ou do Codex. Tab a usa. Cada uma é uma requisição extra em cache no seu plano. Requer Codex 0.165+. As threads do Claude são atualizadas ao reiniciar.",
+  "8c876bf61f962449": "Mostra uma próxima mensagem prevista no editor vazio após um turno, nos provedores que oferecem suporte. Tab a usa na web e no desktop, Espaço no celular. Cada uma é uma requisição extra em cache no seu plano. Threads abertas podem precisar ser reiniciadas para aplicar uma mudança.",
   "ab8c13ed56c1c28b": "Sugerir próximo prompt",
   "bfe8496c33b2169d": "Compactação em segundo plano",
-  "80fe8b9548372c99": "Os agentes acessam servidores MCP HTTP pelo Mcode, que faz o login neles e mantém o login fora da configuração do agente. Servidores conectados em outro lugar fazem login de novo aqui. Threads abertas mudam quando o agente reinicia.",
   "889c35cc22f62748": "Gateway MCP",
   "a9a30551ce8c448f": "Hosts de dispositivos Simlock",
   "852caba091be79ab": "No Mac, clona novos worktrees a partir de um checkout em cache na pasta T3 home em vez de gravar cada arquivo. Usa o checkout normal do Git quando não consegue. Desativar exclui o cache.",
@@ -17581,25 +17378,6 @@
       "c": "Compartilhamento"
     },
     ". Desativar encerra todos os links de convidado."
-  ],
-  "059b9d3860a59549": [
-    "Permite que o painel Dispositivo reserve simuladores e emuladores do seu próprio pool",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    ",",
-    " ",
-    "adicionado em",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "Dispositivos"
-    },
-    ". Recurso alfa que pode mudar ou quebrar. O Mcode nunca instala o Simlock."
   ],
   "3836976622328d61": "O que os agentes daqui podem fazer lá",
   "b20c269e7ad96f42": "Um agente nunca recebe lá mais acesso do que o próprio modo dele aqui. Abaixo do acesso total, ele só pode alterar threads iniciadas por este vínculo, não as threads, projetos ou configurações daquela máquina.",
@@ -17686,7 +17464,6 @@
   "03860d65c4052ab5": "Verificando quais máquinas já estão vinculadas…",
   "6ae265d3fb660da8": "Não foi possível carregar os ambientes vinculados",
   "0b6c86f601844b68": "Nenhum ambiente vinculado",
-  "99b688167ac39ca6": "Vincule outra máquina que rode o Mcode, como uma VPS, para que os agentes daqui possam iniciar e conduzir threads lá.",
   "193ef0f7d070bed2": [["via"], " não conseguiu obter um código de pareamento de ", ["target"]],
   "bd3cdefd7c725f7f": "Informe o endereço e um código de pareamento dessa máquina.",
   "0e731b3862330fb5": "Não foi possível vincular o ambiente",
@@ -17717,11 +17494,6 @@
     " também termina se ele responder."
   ],
   "0c2beb684fd0c722": [["label"], " não respondeu"],
-  "1ac2d3c2a8b28da9": [
-    "Revogue \"Mcode · …\" em Compartilhamento e acesso de ",
-    ["label"],
-    " para encerrar a sessão lá também."
-  ],
   "135dc50eb50cd920": "Não foi possível esquecer o vínculo",
   "130e51beb6cf5aad": "Vincular um ambiente",
   "122c3e355699e69d": "Os agentes daqui poderão então iniciar threads lá, enviar mensagens e aguardá-las. Ele aparece em Clientes autorizados em Compartilhamento e acesso daquele ambiente, onde pode ser revogado.",
@@ -17738,25 +17510,19 @@
   "0437f14dc850d81d": ["Preferência de carga de ", ["environment"]],
   "a49a651079f9664d": "Novas threads em projetos compartilhados começam na máquina com mais CPU e memória livres, ponderado pela preferência de cada máquina.",
   "eee9cceb562f819c": "Não foi possível alterar esta configuração.",
-  "f2c3b65a425907cb": "Executa agentes neste computador. Desative para usar o Mcode só com ambientes remotos.",
   "6dae9abc78e31699": "Desativado. Os agentes só rodam em ambientes remotos.",
   "c876a52d35e9bda6": "Ambiente local",
   "98f22d2462790e6b": "Desativar o ambiente local?",
   "b0923967c1b81c03": "Ativar o ambiente local?",
-  "e1b81cc016acecf5": "O Mcode vai reiniciar sem executar um servidor neste computador. Agentes e terminais em execução aqui vão parar, e outros dispositivos não poderão mais se conectar a este computador. Seus projetos, histórico e ambientes remotos não são afetados.",
-  "d3201cb56180801c": "O Mcode vai reiniciar e voltar a executar um servidor neste computador.",
   "ad4c0dc7cb149010": "Reiniciar e desativar",
   "6cf55bab5d92fa90": "Reiniciar e ativar",
   "46d479d1b152442f": [["server"], " salvo"],
   "d4a54e392cc7b9aa": [["server"], " adicionado"],
   "f59c4eab59b5c8dd": "Adicionar um servidor MCP",
   "d3262164682ff1f5": ["Editar ", ["server"]],
-  "a6bd771197b2b2b0": ["Adicionar ", ["server"], " ao Mcode"],
-  "b7b5153078ed2e3f": "Como o Mcode o acessa",
   "b9c4c7d3dfe7987e": "Registro do cliente",
   "e97d4e7821636f8b": "Salvo. Digite para substituir.",
   "29dd981bf838aad1": "Só se o cliente tiver um",
-  "f2b20061eb11ccfe": ["O Mcode não mantém estas configurações: ", ["settings"], "."],
   "be21b2f58d2e4c60": "Nome do cabeçalho",
   "1894118c5ac15892": "Nome da variável",
   "3bcdb4aa83c99ebf": "Valor",
@@ -17764,7 +17530,6 @@
   "9d81377ebcc1ad8c": ["Valor de ", ["name"]],
   "305dbd9eab931373": "Remover cabeçalho",
   "a8f1086a51ee475d": "Remover variável",
-  "e40f9cfe6e51672b": "Todo agente o recebe do Mcode. A configuração do próprio agente continua como está.",
   "c6441dec648218e1": "Todo agente deste ambiente o recebe.",
   "dc634d8a4725cea7": "URL",
   "4b38d6d240fa28ea": "Argumentos, um por linha",
@@ -17784,15 +17549,12 @@
   "8bc4b2121710b2ea": "Registro do cliente",
   "5f35cdb6701a255d": "Automático",
   "503855211a14e0ae": "Manual",
-  "0e7c373cc9d5fefa": "Use um cliente que você registrou no servidor, para servidores como os do Google que não deixam o Mcode registrar um.",
-  "4f5022e2624d0050": "O Mcode registra um cliente sozinho quando o servidor faz login com OAuth e permite isso.",
   "43c1f0f9ff920a00": "ID do cliente",
   "c684ff9c409fc8c0": "Segredo do cliente",
   "2645be659a9140fb": "Emissor, se não for o do servidor",
   "7cdd2d273988c65d": "Endpoint de token, se não estiver no endereço do emissor",
   "ef9d2fa913e924e7": "Este servidor MCP não existe mais.",
   "27b44316eab62b46": "Adicionar servidor",
-  "bf1c480865c73700": "O Mcode já tem um servidor com este nome.",
   "d5ae1220fef464ca": "Use letras minúsculas, dígitos, - e _, começando com uma letra.",
   "b8f689eb90bde889": "Digite o comando que inicia o servidor.",
   "5997d8db800cf069": "Digite a URL do servidor.",
@@ -17829,21 +17591,6 @@
   "9c44d877725e13a7": "Conecte-se ao seu servidor pelo celular ou tablet.",
   "a70037f5ab490816": ["Link da ", ["store"]],
   "cdcdc54a444a3636": "Escaneie com a câmera do celular.",
-  "abcee9823b70c056": [
-    "Não recomendamos gerenciar várias contas ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " no Mcode.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "Mais informações"
-    }
-  ],
-  "0452046579cb885c": "Alertas do sistema quando uma thread termina, falha ou precisa de uma resposta ou aprovação. Vale para este dispositivo enquanto o Mcode está aberto.",
   "8f3543ce0f2efc8f": "As notificações exigem um navegador compatível via HTTPS ou o app desktop. A opção só som continua disponível.",
   "ef17f1556922239b": "As notificações não estão disponíveis neste navegador. A opção só som continua disponível.",
   "9ee6f063bf6f5ed6": "Permita notificações nas configurações do navegador ou do sistema e escolha esta opção novamente. A opção só som continua disponível.",
@@ -18132,17 +17879,6 @@
   "366e370da9d8b04c": "Abrir navegador",
   "50c877d9fa8db3ec": "Copiar link de login",
   "663df6ba60de573b": "Abrir documentação",
-  "e2bb3b43072f2845": "Missing",
-  "f5c3a6309865bcdb": "Invalid",
-  "4c04a4d24e2ad838": "Claude Code",
-  "bb51cc638d157ff8": "Codex CLI",
-  "505a2a9deaa8fa0e": "Sign out",
-  "bab52d0c43f8a7fe": "Disconnect this Mcode account from the current environment.",
-  "666648b4a8b19ac0": "Continue verification",
-  "1864d816cc38ff1f": "Sign in to Mcode",
-  "a17781a2162b36f7": "Cadastre-se",
-  "a6853bbf3d83532d": "Open website console",
-  "24d684cbb6796461": "Repair token",
   "78a1a02732fc74e8": "Sair",
   "cc3ba9e67fbfaf2b": [
     "Digite o código",
@@ -18313,13 +18049,13 @@
   "49c842ce00271970": "Caminho do binário da CLI do Kiro.",
   "8c50f508a32ef536": "Caminho do binário do Muse Code neste ambiente. Entre com muse login nesse host.",
   "55c5e772a15a272b": "Caminho do binário do OpenCode.",
-  "84e14f0072257804": "Deixe em branco para o Mcode iniciar o servidor quando necessário.",
   "85ed7d87f9d82e97": "Armazenado separadamente no host.",
   "05100e67460b0231": "Caminho do binário do agente de código Pi.",
   "0cd1d572e8d4d0de": "Argumentos de CLI adicionais passados ao pi --mode rpc no início da sessão.",
   "5de5b5e2925cbf52": "Restrito a um repositório, projeto ou workspace. Crie-o nas configurações do Bitbucket desse item.",
   "9e5b039959e38eb3": "Com um token de API em vez de um token de acesso.",
-  "cdeb60d92a16086a": "Acessa todos os repositórios que sua conta Atlassian acessa. Dê a ele acesso de leitura e gravação a repositórios e pull requests, além de read:user:bitbucket e read:workspace:bitbucket.",
+  "6a1b4100eb1d93cb": "Acessa todos os repositórios que sua conta Atlassian acessa.",
+  "f747f15315fb3022": "Criar um token de API",
   "733db4a56e82c7a4": "Um token do git.cafe, usado antes de CAFE_TOKEN e do cafe login, para que o GitCafe funcione sem login na CLI.",
   "cac6fd72a138de86": "ex.: --chrome",
   "517b443f80c8d58e": "ex.: 300000",
@@ -18361,7 +18097,6 @@
   "e466d65f3252de93": ["Não foi possível atualizar o ", ["provider"]],
   "f3d22b20bb1626fd": "Não foi possível iniciar o comando de atualização do provedor.",
   "bf8dc75bfb03ff52": "Não foi possível atualizar a instância do provedor",
-  "1e152e52e1854268": "Este ambiente não suporta esta configuração. Atualize o T3 Code nele.",
   "169deb753849aaea": ["Remover a instância do provedor ", ["provider"], "?"],
   "c7cbf68c5346e288": "Não foi possível excluir a instância do provedor",
   "e2b388715f77b641": "Provedor excluído, mas os arquivos gerenciados permanecem",
@@ -18414,29 +18149,17 @@
   ],
   "f4bdaf05eef27e2a": "Removendo runtime",
   "5238c68d252eb7bf": ["Instale e gerencie o ", ["name"], "."],
-  "994c7c23bed62630": "The managed CLI is installed.",
-  "671fafa169f9e4e6": "Installation failed.",
-  "a26d250ec9f8418a": "Installation cancelled.",
-  "6f3ce657d03c265f": [
-    "Install and configure the managed CLI for this account. ",
-    ["size"],
-    " MB download."
-  ],
-  "d554154f83bcd1cc": "Install and configure the managed CLI for this account.",
   "eacca1311c486942": ["Download do ", ["name"]],
   "0f617530b2649b5d": "Cancelando instalação",
   "69c610cad71bf4d5": "Iniciando instalação",
   "dd3b83e636657ab8": ["Atualizar ", ["name"]],
   "94a0ee4100b8c7f5": ["Reinstalar ", ["name"]],
-  "693ea2b78c273b2a": "Installed",
-  "fabd1e9c76a3b35a": "Installing",
   "60e3ffec40c4e36a": "Tentar instalar novamente",
   "d0fc32ed0bc10add": "Instalar runtime gerenciado",
   "b262e505f1757e67": ["Instalar ", ["name"]],
   "d7e47f109b65f645": "Remover runtime baixado",
   "38ba1e4df20cf7d1": "Usa o caminho de binário personalizado abaixo. A instalação mantém esse caminho.",
   "562e6d8722eaec1e": "Instalação automática indisponível. Defina um caminho de binário ou use outro ambiente.",
-  "5646a263bf61b258": "One-click install",
   "b66d68c080ce9070": "Cancelar instalação",
   "5970e844f127f37f": "Remover runtime baixado",
   "b539d9ac22f1d10e": "Verificar status da configuração novamente",
@@ -18450,7 +18173,7 @@
   "e91d7f236678f00d": ["Roteamento de pull requests de ", ["environment"]],
   "ae4761ddc038b102": "As máquinas em que você confia aqui podem ler dados de PRs pelo acesso ao controle de versão umas das outras. Ative nas duas máquinas. \"Ler e agir\" pode usar permissões mais amplas que as da máquina dona delas. Isso vale só para este dispositivo.",
   "add9fe899cdbb545": "Conecte-se a este ambiente para renomeá-lo.",
-  "b628f596e7e9e45d": "Atualize o T3 Code neste ambiente para renomeá-lo.",
+  "2bec0d563e2f1d3d": "Atualize o Mcode neste ambiente para renomeá-lo.",
   "d9b307729a2ddeaf": "Nome da máquina",
   "7a5b4572ef7aeae7": "Renomear ambiente",
   "5316e9d9a5da0eb9": [["value"], "s"],
@@ -18693,7 +18416,6 @@
   "62af7bbbac72b205": "O T3 Connect está ativado. A acessibilidade ainda não foi verificada.",
   "fecead165d17a845": "O T3 Connect está dessincronizado. Este ambiente está vinculado só para publicar a atividade dos agentes, então outros dispositivos não podem se conectar. Ative o T3 Connect para corrigir.",
   "96c9afd98d0a44c0": "Este ambiente foi removido do T3 Connect. Execute `t3 connect link` no host para vinculá-lo novamente.",
-  "165a6e81bafe79e1": "Execute `t3 connect link` no host e depois reinicie o Mcode lá.",
   "6e2e0ba1e1976ebf": "Entre para enviar a atividade às notificações móveis e às Live Activities.",
   "ca17332d83eb1bd3": "Envia a atividade às notificações móveis e às Live Activities sem o T3 Connect.",
   "d7034d415686736e": "Publicar a atividade dos agentes nos clientes móveis",
@@ -18821,7 +18543,6 @@
   "4f24fa4f183c947d": "Intervalo inválido",
   "20ff7cde5d7004c3": "Informe um intervalo de pelo menos um minuto.",
   "5e234c337a1af33b": "\"Uma vez\" não está disponível aqui",
-  "cd8e737fd3bc2b9a": "Este ambiente roda uma versão antiga do Mcode. Atualize-o para agendar uma tarefa única ou escolha outro agendamento.",
   "99799e968e7056d2": "O caminho do checkout é obrigatório",
   "cab08d42617e77cc": "Informe o caminho do checkout em que executar.",
   "e9cb2528597b7ea5": "Não foi possível salvar a tarefa agendada",
@@ -18966,16 +18687,8 @@
   "64f4418aeb64d5dc": "Adicione uma conta do 1Password e escolha-a como origem de uma variável de provedor.",
   "89f807b5e63060fe": "Alternar visibilidade da conta",
   "c65abbd37077ac5b": ["Provedor sem suporte (", ["kind"], ")"],
-  "c6bf3cee0bdef7f1": [
-    "Atualize o Mcode em ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " para gerenciar os provedores de segredos dele."
-  ],
   "13d4f258e93f1dc1": "Conecte um ambiente para gerenciar os provedores de segredos de onde as variáveis de provedor dele leem.",
-  "88466f5a03be2419": "Configuração do ambiente inteiro. Selecione um ambiente para alterá-la.",
+  "613ad09677b05c45": "Configuração do ambiente inteiro. Selecione Todos os projetos para alterá-la.",
   "086f5a6d6476d383": [
     "Remover ",
     {
@@ -19129,6 +18842,7 @@
   "8093a166374c3111": "Animações dos painéis",
   "4289aa2fe13992f5": "Idioma",
   "3ac964c639e5b2de": "Formato de horário",
+  "652e3e4292197762": "Só quando uma thread precisar de você",
   "6a994710fa6038b8": "Notificações no app",
   "34e6a30e96e3a25c": "Agrupamento de projetos",
   "c1ad7ceaf68ebad5": "Ordem dos projetos",
@@ -19154,6 +18868,8 @@
   "b885cead8901c361": "Título da janela para leitor de tela",
   "6e01051c277edcf0": "Streaming de respostas",
   "bcc780e6b128c078": "Verificação de atualizações dos provedores",
+  "43ce31475247915b": "Atualizar CLIs de provedores automaticamente",
+  "f1dda22dd1fee9bf": "Instale CLIs de provedores mais recentes quando nenhum agente estiver trabalhando. Requer verificações de atualização de provedores; CLIs fixadas ou instaladas manualmente não são alteradas.",
   "57f49234792f5ab8": "Continuar threads após reinícios",
   "786cf46a0c226dc5": "Atividade em segundo plano",
   "ed2b58aa84b4ca1c": "Manter ativo enquanto os agentes trabalham",
@@ -19299,11 +19015,11 @@
   ],
   "f21837892a7c1322": "Veja seus agentes, importe projetos e configure seu celular.",
   "4caaafb5bd6e5556": "Jurídico",
-  "143beb9b6703f24d": "Avisos de dependências, recursos e ferramentas opcionais usados pelo Mcode.",
   "e39a57514be028e9": "Revisar",
   "7c0512387c3a42ea": "Estável",
   "3476687eaa175b32": "Nightly",
   "0dde92a0e2d0258a": "Mais recente",
+  "80a5a5cada75eaa6": "Aprovações, perguntas e falhas. Turnos concluídos ficam em silêncio.",
   "cbf6a6bbc17e75e1": "Mostra um aviso quando outra thread termina, falha ou precisa de uma resposta ou aprovação enquanto o app está em foco.",
   "83ca942c7163904f": "Combina repositórios correspondentes entre ambientes.",
   "609da998ca13521e": "Ordem dos projetos no seletor da barra lateral e na paleta de comandos.",
@@ -19661,7 +19377,6 @@
   "7c4ba57761477cff": "Não foi possível permitir a captura de texto do app",
   "f39eb68f8fe1edc6": "Não foi possível verificar este atalho.",
   "33de3826e1268c6a": "Pressione seu atalho. Esc cancela.",
-  "e81130a2ecb0325f": ["O Mcode já usa este atalho para \"", ["command"], "\"."],
   "eb34ce091b425e55": "Verificando atalho…",
   "8babdbdd84de9c84": "Pronto para salvar.",
   "3f6cbae9912730a2": "Tente um atalho como Ctrl+Shift+2.",
@@ -19700,7 +19415,6 @@
   "2d192f49e02b8859": "Acesso",
   "17c269657b2c23a1": "Atalho",
   "1815b62081d354ef": "Instalar a extensão",
-  "d2ac0f530fa45785": "A extensão Mcode para GNOME permite capturar outras janelas e trazê-las para o seu rascunho. Saia da sessão uma vez após instalar.",
   "08a52827eb121ee5": "Extensão instalada",
   "82803d4b15897dd5": "Salve seu trabalho e depois saia e entre novamente na sessão. Sua configuração estará esperando aqui.",
   "7fa9827113b721e0": "Atualizar a extensão",
@@ -19708,13 +19422,11 @@
   "c0b46f14d6e28750": "Permitir extensões do GNOME",
   "18d968335ebca0e2": "Abra o GNOME Extensions, ative as extensões e verifique novamente.",
   "9f3f07294dea7d56": "Ativar a extensão",
-  "b9762d502b9abd0a": "Ative o Mcode SnapShots para começar a capturar janelas.",
   "a89203266254bb69": "A captura está pronta",
   "f9e09253d998c3a3": "Agora, escolha seu atalho.",
   "76a265aaea458a65": "A captura automática não está disponível",
   "a34017c7bb90d72b": "Use Tirar snapshot na paleta de comandos para escolher uma janela.",
   "9368ba432b822921": "Não foi possível configurar a extensão",
-  "5071820cb021e365": "Verifique o Mcode SnapShots no GNOME Extensions e tente novamente.",
   "b330a212b79494e3": "Vamos tentar de novo",
   "b2ade4e31e35e148": "Não foi possível verificar os snapshots. Tente novamente para continuar.",
   "40ad1b4baf743921": "Verificar acesso à captura",
@@ -19723,7 +19435,6 @@
   "0cc7fef8947a1735": "Tente reinstalar o assistente de captura e verifique novamente.",
   "09b4a36d585552d2": "Atualizar o assistente de captura",
   "b360e6afc4560223": "Permitir snapshots",
-  "0c283e8e700e1275": "O assistente de captura do Mcode permite capturar outros apps e voltar ao seu rascunho. Ele vem incluído no Mcode.",
   "1c17416799e52ded": "Escolher uma janela a cada vez",
   "83c414f0c86928ae": "Seu desktop não suporta captura automática. Em vez disso, você escolherá a janela a capturar.",
   "f23678ed61f02362": "Seu desktop pode pedir permissão na primeira captura.",
@@ -19754,7 +19465,6 @@
   "065d4e8c98bf7fd1": "Reinstalar assistente",
   "96f626130ea0ccc5": "A captura precisa de atenção. Volte para verificar o acesso.",
   "435b1ca4e061c17d": "Não foi possível concluir esta etapa. Tente novamente ou veja Avançado para obter ajuda.",
-  "be00f16cb4272092": "Incluído no Mcode. Não é preciso baixar nada.",
   "e67452f247cc5272": "Desativar extensão",
   "199401965e68b97b": "Remover assistente de captura",
   "1da20f6040c60f86": [
@@ -19940,20 +19650,9 @@
   "2c5ad3233c3687d6": "Conectado",
   "2cc1ee6977e4b43a": "Aprove o app no GitHub para concluir o login.",
   "7979a498bb621ce5": "Um limite de requisições da API do GitHub bem maior que o de um token pessoal ou do gh login.",
-  "8bf7249a1cd2308f": "Successfully signed in",
-  "0db66a6eb1fab936": "Signed in to Mcode",
-  "1018208a1bc5817c": "Browser sign-in expired. Try again.",
-  "8e2c0f2d3d3726ae": "Please enter username and password.",
-  "36bc2c88d77fbdbe": "Please enter the verification code.",
-  "534eff1fe5e7cf9c": "Verification failed",
-  "dec2737db6ff338b": "Continue in browser",
-  "3fe25b9e564c9c9a": "Enter the verification code from your authenticator app.",
-  "1d2166494bb64e2d": "Para concluir o login, confirme no navegador que os códigos são iguais.",
-  "ca75533c8721ae03": "Hide password",
-  "cd685f3be46018ae": "Show password",
   "f3884f4e29e50718": "Entrar com o GitHub",
   "f932a5c20cca3fa7": "Entre abaixo para ter a melhor experiência",
-  "4ce0ed431793c08c": "Sign in with Google",
+  "4ce0ed431793c08c": "Entrar com o Google",
   "ac1c9d60f51adb0b": "Entrar com e-mail",
   "02b46c0369b573ca": "Entrar com uma chave de acesso",
   "0bf62ec4a057e34d": "Não foi possível entrar",
@@ -20589,7 +20288,6 @@
   "2d5c2ae988aab0e2": "Esse arquivo de tema é inválido.",
   "e0dba26c06830eb7": "Escolher arquivos",
   "7a0519cb192a9918": "Lendo…",
-  "21dcd9292db567ce": "Solte arquivos .json do Mcode ou do VS Code",
   "d9b33fc9ec6e71e5": "Adicionar um tema",
   "bd980445dcea2bc1": "ou importe um arquivo",
   "00980f2deaad3a4c": "JSON do tema",
@@ -20723,7 +20421,10 @@
   "c8d5543577ecec87": "Redefinir as instruções de título da thread para o padrão",
   "4a1a459e284d0d3e": "Mantenha os títulos com poucas palavras. Comece pelo assunto principal.",
   "66029954dc3532cb": "Servidores MCP",
-  "c5f83d20a9dc96d6": "Servidores MCP se aplicam a todo o ambiente. Selecione Todos os projetos para alterá-los.",
+  "1ed037385c0ab77b": "Servidores deste projeto",
+  "c05d6d0dace18dc4": "Só os agentes que trabalham neste projeto os recebem.",
+  "a9a28873cfcc18bd": "Estes servidores se aplicam a todo o ambiente. Selecione Todos os projetos para alterá-los.",
+  "87fb3f6be3f8e816": ["Revogar a aprovação de ", ["tool"]],
   "f0636125267e255b": ["Não foi possível sair de ", ["server"]],
   "7f29049c25857579": ["Você saiu de ", ["server"]],
   "50c4ca8304c74866": ["Não foi possível remover ", ["server"]],
@@ -20743,26 +20444,22 @@
   ],
   "7acaee18e3a7470e": ["É preciso entrar em ", ["provider"]],
   "30a9a76e5bc07697": ["Falha ao iniciar em ", ["provider"]],
-  "79ec76ef4a0e1b79": ["Remover ", ["server"], " do Mcode"],
-  "11f970cf66cd8014": "Os agentes no Mcode deixarão de carregar este servidor. A configuração original será mantida. Você pode reativá-lo em “Encontrados nos seus agentes”.",
   "ed16b7112186fcee": "Encontrados nos seus agentes",
   "ac0e43322ffe0fa7": "Mostrar servidores de",
-  "58f62e82c11a9dca": "Já está no Mcode.",
-  "c9a274290cc20f07": "Usa SSE, que o Mcode não suporta.",
   "62f675cebd956a18": "Desativado",
-  "d8d43de614792a0d": "Desativado nas configurações. O Mcode ainda mantém o login.",
   "0462bb0803bc46c8": "Local",
-  "2bc2de2521f2fbc5": "Roda nesta máquina. O Mcode ainda mantém o login.",
   "4fb23f60717d69d3": "HTTP simples",
-  "19c2b1ebbcaccc13": "HTTP sem criptografia para outra máquina; o Mcode não envia login para ele. O Mcode ainda mantém o login.",
+  "500ee9f256ddaf2f": "Certificado não confiável",
+  "02c19407b6a2b47d": "O Mcode não conseguiu verificar o certificado TLS do servidor MCP ao consultar as opções de login. Se você usa uma autoridade certificadora privada, defina NODE_EXTRA_CA_CERTS com o caminho do arquivo PEM dessa autoridade e reinicie o servidor do Mcode.",
   "eb18941d08cbd941": "Inacessível",
   "56f2dbd498ad43c7": "Não foi possível acessá-lo para verificar se pede login.",
   "6e26e63dc5feafca": "Usa cabeçalhos",
   "f32721eb9465ffc3": "Usa os cabeçalhos definidos aqui. Todo agente o recebe.",
+  "2c61b7165fa9c4bb": "Usa os cabeçalhos definidos aqui. Todo agente deste projeto o recebe.",
   "599789f783e8fee1": "Sem login",
   "9eac33b5dfe37339": "Não precisa de login. Todo agente o recebe.",
+  "c81395b5770debd2": "Não precisa de login. Todo agente deste projeto o recebe.",
   "df44fd2648fe2216": "Roda nesta máquina; os agentes o iniciam por conta própria.",
-  "16236ce7ff878e10": "HTTP sem criptografia para outra máquina; o Mcode não envia login para ele.",
   "87f474254f5564fe": "Desativado nas configurações.",
   "d7bf7c4fdd617190": "Verificando seus servidores MCP…",
   "0b5843cf39b250c2": "Não foi possível verificar seus servidores MCP",
@@ -20771,17 +20468,8 @@
   "dd2e77252c30ab9d": "Nenhum servidor MCP configurado neste ambiente.",
   "d2186474e9a34805": "Servidor",
   "e0f1789c4964d62c": "Endereço ou comando",
-  "27e7ad8e58037a82": "O Gateway MCP está desativado, então você não pode fazer login aqui.",
-  "19eb5d33bba23381": "O Gateway MCP está desativado, então os agentes não usam estes logins.",
-  "412211be51fc42c1": "O Gateway MCP está desativado. Ative-o em Labs para usar logins aqui.",
   "96a93da2b0cbb58c": "Abrir Labs",
-  "1513719fec2eab1c": "Conectado",
-  "09699211838572a5": "Precisa de login",
-  "4cfc9c05b5b568d7": "Outros servidores",
   "ce3e67b64d87bb9c": "Saindo…",
-  "1a21de35604642ee": "O Mcode encerra a sessão, a menos que outra configuração a utilize.",
-  "90d9cd7b2fb60c16": "Os agentes deixam de recebê-lo do Mcode.",
-  "3ea659ac7a2cd5ca": "Servidores das configurações dos seus agentes. Adicionar um copia para o Mcode sem alterar os arquivos deles.",
   "7d15dc75ec276b91": "Lendo as configurações dos seus agentes…",
   "14f96c8b70800339": "Não foi possível ler as configurações dos seus agentes",
   "afa0931235ed3081": "Nenhum servidor MCP encontrado",
@@ -20789,9 +20477,7 @@
   "3a47c1420ef44a91": "Todos os agentes",
   "e9f4c03a60bb16e0": "Origem",
   "1c5d25b5c3efcf91": "Transporte SSE",
-  "e79e261a1d8e808e": "Adicionado",
   "3b7f35692d960ae2": "Não suportado",
-  "6bb4b82f976fbad5": "Adicionar",
   "885c3f0f158e54e3": "Monoespaçada do sistema",
   "fcb3d30a4941a9ff": "Redefinir a fonte da interface para o padrão",
   "cd06083d34011f56": "Tudo fora dos blocos de código e do terminal.",
@@ -20834,7 +20520,6 @@
   ],
   "203b0c7de6b8a59b": ["Mudar para ", ["label"], "?"],
   "b12bea69716ccd10": "As atualizações deste app estão desativadas aqui, então reinstale-o você mesmo para mudar.",
-  "e8b3ec327b6f49e3": "Se o Mcode não abrir novamente depois de reiniciar, abra-o de novo.",
   "af1ffbe630449b72": ["Mudar para ", ["label"]],
   "3f2a49a89d19f97d": [
     "Mudar para ",
@@ -20887,6 +20572,7 @@
   "635dac88b4f0e978": ["Cancelar o download de ", ["name"]],
   "0387aace40c65bee": ["Parar de usar seu arquivo ", ["name"], "; o arquivo continua no disco"],
   "d810ec7c6078968a": ["Excluir ", ["name"]],
+  "929573e3cfc82ae9": "Só é possível baixar ou alterar um modelo por vez. Aguarde a conclusão do atual e tente novamente.",
   "07eef13e9bd59a25": "Adicione palavras separadas por vírgulas",
   "79bd76f73cb78738": ["Adicionar uma palavra ou frase ao ", ["label"]],
   "77c7740b0f77268b": ["Alias de ", ["term"]],
@@ -20953,43 +20639,7 @@
   "a836a4f621b15434": "Apple Speech (indisponível)",
   "f08f50f15e5fb4d4": "Gerenciar chave",
   "a00f790f49e96b07": "Não baixado",
-  "4f5fc6112a785f9d": "Shared token used by the managed Claude Code and Codex CLI providers.",
-  "4447d7b646857733": "The platform unified token is disabled. Enable or delete it in the website console, then select Repair token.",
-  "6fbf35da644e3336": "The platform unified token has expired. Resolve it in the website console, then select Repair token.",
-  "f6e45bb42b206745": "This token's own quota is used up. Adjust or delete it in the website console, then select Repair token.",
-  "99659a6317afec93": "The unified token's group routing is invalid. Delete this token in the website console, then select Repair token.",
-  "25a4bf095bc382e7": "The unified token was deleted on the platform. Select Repair token to recreate it automatically.",
-  "3b6d15505ed3ff95": "The unified token key could not be read. Select Repair token to try again, or check it in the website console.",
-  "872f24bec4de9835": "There is no unified token yet. Select Repair token to create one automatically.",
-  "24b2eb0e878ea3e6": "The unified token is unusable. Check it in the website console, then select Repair token.",
-  "5ab9a7bf4f666d8b": "Mcode Platform",
-  "cb6800a4d3511c8a": "Account details unavailable",
-  "44cc4cf33e280b3b": "Account details are unavailable for this connection.",
-  "723ab0ee7d53dcba": "Loading Mcode account",
-  "93665c45a7ae6f20": "Your Mcode account status is loading.",
-  "b31a0172cf87584e": "Two-factor verification",
-  "972dc76d81050186": "Sign in to Mcode",
-  "a8f9fbfbf40ef7b2": "Continue the pending two-factor verification to finish signing in.",
-  "baf83029f53db22e": "Use your Meta API account and balance to unlock all platform models.",
-  "189fdfe4f0f7d0d4": "Criar uma conta",
-  "1ceab98eba729a8a": "Cadastre-se para criar uma conta do Mcode no site oficial.",
-  "5c8e050a7b17dd96": "Mcode account",
-  "9cf7255963960247": ["ID: ", ["id"]],
-  "824217f9a8d8cc7f": "Balance",
-  "dc5066d009754b85": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " model unlocked"],
-        "other": [["count"], " models unlocked"]
-      }
-    ]
-  ],
-  "88a0cd540485e8be": "yuanheng-core Sidecar",
-  "1a2861adfae00412": "Direct",
-  "e3244a4069266290": "Unified token",
-  "5d91deb6e6c5cb88": "Ready",
+  "5d91deb6e6c5cb88": "Pronto",
   "d659486fcc3a2f0b": [
     "Seu primeiro ditado usa ",
     ["label"],
@@ -21138,7 +20788,6 @@
   "d0e96f3fe761fab8": "Endpoint de API personalizado",
   "8666717172688da8": "Verificando o status do provedor",
   "e855a298a345f695": "Aguardando o servidor informar os detalhes de instalação e autenticação.",
-  "8b245ed83e69f7c0": "Este provedor está instalado, mas desativado para novas sessões no Mcode.",
   "0e32cc7d63961210": "Não encontrado",
   "f07b905ec4f8c3cb": "CLI não detectado no PATH.",
   "08edaeb8f59af541": ["Não autenticado · ", ["method"]],
@@ -21191,14 +20840,13 @@
   "12036a935185b94f": "Conecte um ambiente para salvar esta configuração.",
   "a13bf104e9658b64": "Conecte os checkouts selecionados ou atualize os ambientes deles para redefinir esta substituição.",
   "ccbf9b85953438d9": "Conecte os ambientes para redefinir estas substituições.",
-  "5f9505d97db9766d": "Este ambiente não suporta esta configuração. Atualize o Mcode nele.",
+  "15641b6ae8258575": "Esta configuração não existe mais na versão do Mcode que este ambiente executa.",
   "bb07d11abf370eed": "Detalhes da política de segundo plano",
   "0a8e9faa011e7f80": ["Redefinir ", ["title"], " para o padrão"],
   "c0b6755ebd063022": "Redefinir a substituição para o padrão",
   "e84e6c201ab89df1": "Redefinir para o valor herdado",
   "ee3a7b625ec7399d": "Esta conexão não tem permissão para alterar configurações no ambiente principal.",
   "68449937bfdab97c": "Reconecte o ambiente selecionado para alterar esta configuração.",
-  "2e31de228d8d4aa6": "Configuração do ambiente inteiro. Selecione um ambiente para alterá-la.",
   "ef28651b439c7ef2": "Salvo neste dispositivo. Selecione Todos os projetos para alterar.",
   "4bec371d2bc40155": "Misto entre os ambientes selecionados",
   "3e5dfaef8d5cc08a": "Substituído neste projeto",
@@ -21314,6 +20962,7 @@
   "6481013eafb34fdb": "pull request inatividade conclusão automática merge fechar barra lateral",
   "f1c5283ef348ebb4": "thread tempo limite atividade barra lateral",
   "06fc34ffaa476b64": "notificação som alerta conclusão resposta aprovação desktop",
+  "0aa70bdc67e51816": "notificação som silêncio conclusão concluído aprovação resposta falha",
   "e53926e46882fb86": "notificação aviso pop-up conclusão resposta aprovação falha",
   "5ac8ffe5a0115823": "idioma localidade tradução inglês english deutsch alemão español espanhol français francês português portuguese brasil brasileiro chinês 中文 japonês 日本語 coreano 한국어 russo русский sueco swedish svenska sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "horário relógio localidade sistema navegador so 12 horas 24 horas",
@@ -21352,7 +21001,6 @@
   "9fd00997254ee3c0": "celular tablet iPhone iPad iOS Android App Store Google Play QR",
   "85f5f7c3376675f8": "Página de boas-vindas",
   "52cc0414cbdbfbcf": "integração configuração primeira execução primeiros passos agentes importar projetos",
-  "bfdd039e63e52460": "Dados de uso do produto",
   "0c46d104588a93ed": "telemetria analytics dados de uso rastreamento legal desativar",
   "4a235d1b7925d25e": "OTel OTLP telemetria exportar endpoints logs traces métricas Grafana",
   "ed563ada609c0b4a": "logs traces processos histórico de recursos falhas spans cpu memória",
@@ -21365,7 +21013,6 @@
   "712489f7d888b1d7": "Som de captura",
   "6cd876a197a18762": "Flash de captura",
   "5984818f07f6decd": "Animações de captura",
-  "842e602b64ec8f23": "Account sign-in, model catalog, token, gateway and upstream route",
   "7d8c4fc69eb08bd8": "agentes cli codex claude cursor grok fx kiro opencode antigravity google entrar sair instalar assinatura instâncias autenticação chave de api modelos configuração caminho do binário diretório de configuração codex_home shadow home endpoint argumentos variáveis de ambiente nome de exibição cor de destaque personalizado favorito oculto compactação automática sessões nativas importar retomar",
   "c7d523a8080278d1": "Provedores de uso",
   "5adabd515ad931c3": "fontes de uso CLIProxyAPI proxy de CLI hub cota assinatura limites chave de gerenciamento adicionar remover",
@@ -21499,7 +21146,6 @@
   "5d79960ab601b701": "Escolher atalho",
   "2fbd421139ce3c29": "Voltar",
   "c4828c33d09ed09c": "Avançar",
-  "f4c3f8c9b6e93088": "Início do Mcode",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -21517,7 +21163,6 @@
   "559c03ba240f117f": "O servidor deste computador ainda não está conectado",
   "4f9941ad8ed5c541": "Tente novamente quando ele se conectar.",
   "9a31dcf7a4717ebd": ["Não foi possível adicionar \"", ["name"], "\""],
-  "f5711f183bdb28c4": "O Mcode não conseguiu ler o caminho da pasta.",
   "975137f883225ea8": "Só pastas podem ser adicionadas como projetos",
   "b1334089f58d4000": "Solte arquivos em uma thread para anexá-los.",
   "ba96aa0a018ba351": "Solte pastas para adicionar projetos",
@@ -21525,22 +21170,20 @@
   "c153f5c952ec25fd": [["count"], " máquinas precisam de atenção"],
   "dbf65348c52b51c2": [["count"], " máquinas estão com pouca memória"],
   "a7bebb258ce00a08": [["count"], " máquinas estão quase sem espaço em disco"],
+  "5941295d99a5750d": ["Espera por E/S de disco em ", ["count"], " máquinas"],
   "363c45212a7c270b": [["count"], " máquinas estão sobrecarregadas"],
   "a5f1381358ff85c4": "Pouca memória",
   "17cd422cc04c96ad": [["name"], " está com pouca memória"],
   "73c1c19ec2b2398d": "Quase sem espaço em disco",
   "ac73cf5a2fe2e009": [["name"], " está quase sem espaço em disco"],
+  "761dcc4ab9495a43": "Espera por E/S de disco",
+  "7a223883fd320bba": ["Espera por E/S de disco em ", ["name"]],
   "d931ea4a823c5243": "Máquina sobrecarregada",
   "20de429f218cecde": [["name"], " está sobrecarregado"],
   "cc68f10e6c5a1150": "Os agentes ficam esperando enquanto o sistema libera memória, então podem parar de responder. Parar o maior agente ajuda os demais.",
   "86bfd4007360f1b2": "Os agentes falham quando o disco enche. Remova os worktrees de que você não precisa mais.",
-  "81cd505ff6da279f": [
-    "Restam ",
-    ["free"],
-    " onde o Mcode guarda seus dados e worktrees. Os agentes falham quando ele enche. Remova os worktrees de que você não precisa mais."
-  ],
-  "79c1175191d93fb9": "O trabalho espera por uma CPU livre a maior parte do tempo, então agentes e builds ficam lentos.",
-  "a6932d527b6e3772": "O trabalho espera por leituras e gravações no disco a maior parte do tempo, então os agentes ficam lentos.",
+  "a2ef71d438eccb33": "Algumas tarefas aguardam uma CPU livre.",
+  "17fa2f20e4ca5c3f": "Algumas tarefas aguardam a conclusão de leituras ou gravações em disco.",
   "3bcac46e6636e88c": [
     [
       "count",
@@ -21568,7 +21211,6 @@
   "dd34a9899eea60c4": "Concluir grupo",
   "1a6b9a352e22522d": "Reativar grupo",
   "4f6d4b853f5e7adc": "Adiar grupo",
-  "9061c9db0c7c9863": "Renomear grupo",
   "67f766e89d72d0c8": "Desagrupar threads",
   "fff4e0dabbb7668d": "Nova thread no grupo",
   "3054a3b9fe618eeb": ["No grupo ", ["name"]],
@@ -21634,7 +21276,6 @@
       }
     ]
   ],
-  "4eee0e126aaba815": "Dispensar notificação de despertar",
   "2e39e8c8279662d7": "Despertar thread agora",
   "a8f30f631e2b010e": "Aguardando sincronização com o ambiente",
   "374dac09151d4578": "Pendente",
@@ -21656,7 +21297,6 @@
   "b0b811c800c8af57": "Desafixar thread",
   "4851fe12e61ec84b": "Dispensar notificação de despertar",
   "4fca00950ff1db87": "Regenerando título",
-  "6bf3499c98fc67f2": "Despertou",
   "467c8192b9726ba6": "Reabrir thread",
   "9e8470dfcf1004d6": "Concluir thread",
   "a50ebf873ed7e8af": [
@@ -21840,7 +21480,6 @@
   "3d9a2f6b9c114039": "Provedores",
   "f4baf8deafbb227d": "Ignorado",
   "f938bb483eb3d189": "reinicia por último",
-  "363b0c3a24c385af": "atualize o Mcode nessa máquina",
   "4a537961b4c9ed6d": "não conectado",
   "b65827a0bb2842d9": "precisa de atualização manual",
   "034c3b83bc55849a": ["no canal ", ["channel"]],
@@ -22112,13 +21751,6 @@
   "ef55990f7990c126": [["machine"], ": ", ["failure"]],
   "a7be9c004ebea0fa": ["Não voltou após ", ["minutes"], " minutos"],
   "2d7f09fb99b5c4a9": "A atualização não foi aplicada",
-  "5916aaac6562d09a": [
-    "O Mcode ainda está na ",
-    ["current"],
-    ". Instale a ",
-    ["version"],
-    " novamente pelo botão de atualização."
-  ],
   "9e415f0ae5ad30e1": "Atualização do provedor interrompida",
   "aed147971ae54e39": "Falha ao copiar",
   "6f1987ad33d55517": ["Saturação e brilho de ", ["label"]],
@@ -22145,13 +21777,11 @@
   "e7bc1ae8c3cc7ad1": [["step"], ", etapa ", ["number"], ", ", ["summary"]],
   "714f828e9d55616b": [["step"], ", etapa ", ["number"]],
   "8d802467f2a7f93b": "Mostrar o uso dos agentes?",
-  "342848d999789696": "O Mcode lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
   "d0eb90f0a42166b7": "Não permitir",
   "c23c1f8ee3808edb": "Permitir",
   "bdce0ad68690fdc1": "Lê o histórico de sessões e o login para associar os limites à sua conta e consultar na Anthropic seus créditos de redefinição.",
   "693a46777fff9c2c": "Lê o banco de dados de uso e a chave do Go para consultar na OpenCode seus limites do Go.",
   "642b2fc0473884a4": "Lê o histórico de conversas e o login para consultar no Google seus limites.",
-  "0a60bc9ffdf209e7": "Consulta no Grok Build o uso da sua conta com a chave de API que você deu ao Mcode.",
   "dd05e52097323d6a": "Lê o histórico de sessões.",
   "7c9ec5cf59c9dbda": "Acima do ritmo: consumindo mais rápido do que a janela passa",
   "5c8b7faca2aff2b3": "No ritmo da janela",
@@ -22188,41 +21818,41 @@
   "82f94ffdb2c10992": "Usar um crédito de redefinição?",
   "2ddc8e12899a5f25": "Usar crédito",
   "41f3328940bf1211": ["Conta ", ["initials"]],
+  "21fbd82ecb2862c7": "Plano",
+  "542b6cc324265cb6": "Via",
   "b542cf2e60ab1a0a": "Restante",
-  "b6ce3d3b43671157": "Conta",
-  "b3f11f03195b5d6b": "Semanal",
-  "9cdef6d684681d39": "Mensal",
-  "bc16681dd895f297": [["ready"], " de ", ["total"], " disponíveis agora"],
-  "1d3c43da6f19c73b": "Atualização necessária",
-  "e3850871b1b234e2": "Leitura incompleta",
-  "fc18083961f52b71": "Alguns modelos disponíveis",
-  "2b6ecc8373491465": ["Limite de ", ["limit"], " atingido"],
-  "9977241166f6d901": "Disponível agora",
-  "8d5e528dbc9f8bd6": [["percent"], "% bloqueados"],
-  "6fbe3421e2527dd8": "Horário de redefinição desconhecido",
-  "c869bd16674a6906": [["ready"], " disponíveis · ", ["blocked"], " bloqueadas"],
-  "c56ece1ac6850be6": [["current"], " de ", ["accounts"], " com dados"],
-  "ee67c737bd70c2ea": [["ready"], "/", ["accounts"], " disponíveis"],
-  "c89b3fb569acc63f": [["current"], " de ", ["accounts"], " atualizadas"],
-  "d6139ba34dc6f626": [["percent"], "% disponíveis"],
-  "ccef55b7b4072319": [["amount"], " de ", ["capacity"], " contas ", ["plan"], " equivalentes"],
-  "de16fd676666f667": [["amount"], "× a cota de uma conta"],
-  "306dd5e42c1a131d": "Ponderado por plano",
-  "3072c40642c7d8b0": [["current"], "/", ["accounts"], " atualizadas"],
-  "97c571f70aed6998": "Última leitura",
-  "0f0acb687c7477c6": ["Desbloqueio ", ["time"]],
-  "5fa0a44d11531c75": "Horário de desbloqueio desconhecido",
-  "4bf6211e5871f29b": ["Reposição ", ["time"]],
-  "bb6aa9672acc773d": "Redefinição mais tarde que o normal",
-  "864a3c4e018e6a72": "Pouco saldo",
-  "ee52e0a89639448b": "Ritmo alto",
-  "5cbeab7bc06cd98b": "Desbloqueia",
-  "8f9fffc1bb483d73": [["count"], " máquinas"],
-  "194095a54a185d97": ["Última leitura de ", ["machine"]],
-  "70fa821e7d835c51": "Créditos de redefinição",
+  "d842db45f35ec58e": "Redefine",
+  "e686e0ac1986b577": "Ritmo uniforme",
+  "9915572f1f5d2fac": [["timeLeft"], "% restante até agora"],
+  "1c882890d60a10ff": "Restaura",
+  "978ddc74c8ebe025": ["+", ["percent"], "% do total"],
+  "1d276746d73a51bd": "Usando crédito de redefinição…",
+  "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], "% restante"],
+  "a8a79aa2f38c0d46": "Segmento",
   "6bbf019322d4310a": "Limite de $0",
   "809a44f7d19a7a67": "Gerenciar uso",
-  "680f6281a77b072a": "O Mcode não consegue mostrar os limites das conexões do ChatGPT. Veja seu uso no ChatGPT ou use um login de assinatura do Codex CLI para ver os limites aqui.",
+  "a00e74aaa421c524": "restante",
+  "79dc57b3b1a40f91": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        "↻ +",
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    },
+    " ",
+    "em ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
+  "8bd6f07136317c8f": "Nenhum provedor nos ambientes selecionados informa limites de assinatura.",
   "d57eef71f53204b9": "Custo",
   "794c799ae95f95cd": "Sem preço",
   "f22f04439026c7a9": "Tokens",
@@ -22264,6 +21894,7 @@
   "956bbf714c7aa12a": "Atualizar uso",
   "d2da9b34a4ad54f6": "Conecte um ambiente para ver os limites.",
   "7c77c69eb7aa0d05": "Conecte um ambiente para ver o uso.",
+  "748868c96e771b99": "Selecione um ambiente para ver os limites.",
   "9f69134e21a5865e": "Selecione um ambiente para ver o uso.",
   "451292eabe8e5d5a": [["environment"], ": ", ["error"]],
   "fb8d1b27c581abb5": [
@@ -22320,6 +21951,7 @@
       }
     ]
   ],
+  "6595ad358d877e28": "Filtrar ambientes",
   "05df841368f3c7ec": "Alguns ambientes não conseguiram informar o uso",
   "d66fb5526257009b": "Verificando…",
   "9e0cde6ba449c59f": "Pronto",
@@ -22415,14 +22047,28 @@
   "d1d1a52cef61e4ec": "Padrão",
   "713e62905a105d79": "Rápido",
   "b451c62a2d45932a": "Ultrarrápido",
-  "f8bfe6b9e3a7d662": [
-    ["target"],
-    " mapeia este modelo. Remova-o de \"Aplicar a\" ou limpe o mapeamento dele primeiro."
-  ],
   "bb2db27d3ed868e3": "Mapeie para outro modelo.",
-  "71d97f138542bbf4": [["field"], " é obrigatório em ", ["target"], "."],
+  "71d97f138542bbf4": [["field"], " é obrigatória em ", ["target"], "."],
+  "49a7a4ee4cebf518": "Os mapeamentos de modelos não podem formar um ciclo.",
   "e54f751c41b4342b": "Use números não negativos para os preços.",
+  "479fd7841e2bcf7c": [["field"], " é obrigatória."],
   "ffcc98184d347eb2": ["Os mapeamentos de modelos não podem formar um ciclo em ", ["target"], "."],
+  "c3de9d2c72180c5a": [
+    [
+      "count",
+      "plural",
+      {
+        "=1": [
+          ["target"],
+          " mapeia este modelo. Remova-o de \"Aplicar a\" ou limpe o mapeamento dele primeiro."
+        ],
+        "other": [
+          ["target"],
+          " mapeiam este modelo. Remova-os de \"Aplicar a\" ou limpe os mapeamentos deles primeiro."
+        ]
+      }
+    ]
+  ],
   "bb73dd0d9c91a45a": "Atualize o servidor para mapear modelos",
   "00933e00ea3ba26b": "Não foi possível salvar. Tente novamente.",
   "99a4c3e88fad5453": "Limites",
@@ -22868,7 +22514,6 @@
   "16f1a3f1b6ae2035": "Esta thread não existe mais.",
   "4963c6955bddfb92": "Carregando a thread…",
   "11dd359b78813cb2": "Trilha de navegação de workflows",
-  "6c24432083381079": "Environment",
   "1cc2901cea59419c": "Como mostrar workflows",
   "5a91caa9e89d9378": "Definições",
   "97c2f81dfd3f97c7": "Os workflows estão desativados",
@@ -23074,23 +22719,6 @@
   "8b883c038d6b98a6": "Não foi possível rejeitar a máquina",
   "d87189f4efe88d9a": "Tente novamente em instantes.",
   "cd54512f1e4f9f95": "Máquinas aguardando entrada",
-  "d0f0ffdbc8828415": [
-    "Informado: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T3 Code ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "e68641b96cc3941d": [
     "Visto de ",
     {
@@ -23124,7 +22752,6 @@
   "b71568956ab7ff02": ["Fixar ", ["label"]],
   "4b3c32488aeb6888": ["A sessão deste dispositivo em ", ["host"], " expirou"],
   "4f999b756625e3c9": ["O acesso deste dispositivo a ", ["host"], " foi revogado"],
-  "40bb378ca0603e34": ["O Mcode em ", ["host"], " não recebeu o login deste dispositivo"],
   "96b19540d3b0d48b": "O T3 Connect rejeitou a prova de login deste dispositivo",
   "99764ff16fb386f2": ["Este dispositivo não tem permissão para acessar ", ["host"]],
   "f121312ffb55e385": [
@@ -23178,13 +22805,6 @@
     ["host"],
     " que conceda as permissões necessárias."
   ],
-  "7c57619831c92f7c": [
-    "Este endereço agora executa outra instalação do Mcode (",
-    ["actual"],
-    ", não ",
-    ["expected"],
-    "). Remova esta conexão e adicione-a novamente."
-  ],
   "57b997ea239b01eb": "O ambiente não recebeu credenciais para esta solicitação.",
   "4e35f20768655e8d": "A sessão do ambiente expirou.",
   "3db2fe8775c0c11c": "A sessão do ambiente foi revogada.",
@@ -23222,6 +22842,9 @@
   "dad537d19fd2b20d": [["free"], " livres de ", ["total"]],
   "5e392fe6184a9cfd": [["percent"], "% usado"],
   "41301931ddd142c7": [["used"], " de ", ["total"], " usados, ", ["free"], " livres"],
+  "1e8399e4f616e26d": "E/S de disco",
+  "e8b1eff0331c7115": "Espera alta",
+  "4c87b38125336ea7": "Espera moderada",
   "8c4d63afc3ec27fc": "Pouco espaço em disco",
   "efe351f7ec99eea8": "Não foi possível ler esta resposta.",
   "15dd6ee655517763": "Não foi possível retomar a leitura.",
@@ -23336,7 +22959,7 @@
   "a7ed9f047a895afc": "Pular blocos de código ao ler",
   "c4bc14284dfb850e": "Prévia",
   "327315889483ee44": "Reproduz uma amostra curta com o provedor de voz selecionado.",
-  "184c28e16922152d": "Este é o T3 Code. A resposta do seu agente está pronta para ser lida em voz alta.",
+  "b4b58e6305d4d27d": "Este é o Mcode. A resposta do seu agente está pronta para ser lida em voz alta.",
   "95be9183d2878d55": "Parar prévia",
   "92d17671e6a4dff8": "Reproduzir prévia",
   "3b7e02db063aee0c": [
@@ -23368,13 +22991,13 @@
   "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente.",
   "a00650204a67f954": "Só é possível parear diretamente um endereço encontrado pelo T3 Connect.",
   "3706b4712aa54731": "Conecte-se a este ambiente antes de parear diretamente.",
-  "19ec7f443ee94399": "Atualize o T3 Code neste ambiente para parear diretamente.",
   "2f27f3ecb9bf8c15": ["O ambiente não conseguiu emitir um código de pareamento: ", ["cause"]],
   "fdf05ae83a79abfe": "Este ambiente não está mais salvo.",
   "515cd49a93147b17": "Este dispositivo não conseguiu assinar a solicitação de pareamento.",
   "1ed563e1ec14a8ef": "Pareie este endereço para que ele continue funcionando sem o T3 Connect. O host lista este dispositivo em Compartilhamento e acesso.",
   "621b9cb6cfa5b290": "Parear diretamente",
   "4d46008614db6682": "Conecte-se a este ambiente pelo T3 Connect antes de parear diretamente.",
+  "315b10a4c1a0ecb0": "Atualize o Mcode neste ambiente para parear diretamente.",
   "392aee0f679754d8": "Você saiu do T3 Connect durante o pareamento.",
   "7277ba8fdbec9bf4": "pareado diretamente",
   "cae9a2562d292fb2": "Removido quando você sai do T3 Connect ou troca de conta.",
@@ -23412,6 +23035,7 @@
   "c3a48b9bbe9004ae": "Mostrar uso consumido",
   "3c6389b97a0c96f7": "Preencher as barras de limite de 0% a 100% usado em vez de esvaziar a cota restante.",
   "c63e9a5eafa16acb": "uso limites barras direção usado restante cota porcentagem",
+  "8df7cab528d61531": "usado",
   "e0baa87d79ec7ed5": [["label"], ": ", ["used"], "% usado, ", ["resetsIn"]],
   "ce5c14971ba74aae": [["label"], ": ", ["used"], "% usado"],
   "cdf3d054142d3cdc": [
@@ -23432,9 +23056,11 @@
     "% da janela restante"
   ],
   "1ce8ed8a85af072d": [["used"], "% usado · ", ["timeLeft"], "% da janela restante"],
+  "aaece382549a115a": [["name"], ": ", ["used"], "% usado"],
   "ca834f7ebabb9f37": [["label"], ": ", ["used"], "% usado em ", ["accounts"], " contas"],
   "39b83a62239554fc": "Redefinir a direção das barras de limite de uso para o padrão",
   "1d28859f957f9a4b": "Usado",
+  "4817dcff4ca87b3a": [["elapsed"], "% usado até agora"],
   "291741e84bb0c0fd": "Redimensionar imagens anexadas",
   "0385e3e3daecde0e": "Redimensiona imagens anexadas para no máximo 2000px no lado maior. Desative para manter as dimensões originais até 10 MB; alguns provedores rejeitam imagens grandes em threads longas. Salvo neste dispositivo.",
   "1665f300c7036112": "Redefinir o redimensionamento de imagens anexadas para o padrão",
@@ -23487,14 +23113,20 @@
   "a045b52b2f442f74": "SHA do commit copiado",
   "04e228d8ab05eeb2": "Falha ao copiar o SHA do commit",
   "10f133661b6c6ca9": "Copiar link: Painel direito ou conversa",
+  "cb6e80b32c4159b4": "Enfileirar",
+  "a49146194dd37d55": "Espera o turno atual terminar e então inicia um novo turno.",
+  "db00c929f2ff47c0": "Direcionar ou iniciar",
+  "8f978068b714399f": "Direciona o turno atual quando ele pode receber novas instruções. Caso contrário, funciona como “Enfileirar”, que inicia um novo turno quando a thread está ociosa.",
+  "7434809c62781474": "Na fila",
+  "bbf04c5214fca9bb": "Entrega",
   "0f383e3376d7de0b": ["Verificando o acesso em ", ["target"], "…"],
   "375a5129f8602c27": [["target"], " está desativado neste app."],
   "99cddd640ca89e9f": "Ative-o para vincular sem um código de pareamento.",
   "36f90da0385c22bf": ["Conectando a ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " ainda não aprovou este dispositivo."],
   "9a0dec0467a9d35e": ["Não foi possível conectar a ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " não está online no T3 Code."],
-  "8b02d3cdb4d6ac64": "Inicie o T3 Code lá e reconecte para vincular sem um código de pareamento.",
+  "29c7beeda6729c02": [["target"], " não está online no Mcode."],
+  "3011866f32e3eef3": "Inicie o Mcode lá e reconecte para vincular sem um código de pareamento.",
   "fa895ba7c209a3e5": [
     "Sua sessão em ",
     {
@@ -23518,16 +23150,7 @@
   "1d0c0c1419decff5": "Fixar",
   "aefb74928bd5de6a": "Concluir",
   "4412f47232ce48f8": "Transferir",
-  "079c938b15263152": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["shown"], " thread com pull request"],
-        "other": [["shown"], " threads com pull request"]
-      }
-    ]
-  ],
+  "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "41c31c6ea26aba37": "Organizar",
   "cdba86ce40c29852": "Transferir",
   "1957ad8996a70911": [
@@ -23567,6 +23190,901 @@
   "50423d47fe8e463f": "Esta cópia não pode instalar atualizações. Execute o AppImage diretamente ou instale o pacote .deb no Ubuntu ou Debian.",
   "c38ec1ad5100c82e": "Atualização manual necessária",
   "bfd4ecb7c3b3287e": "Abrir página de downloads",
+  "280f5129804c69ed": [["label"], " (opcional)"],
+  "025dcc42eb22e58a": "Abrir conversas na sua última mensagem",
+  "3b2d9ef9d4799c03": "Abrir conversas",
+  "a4b4399b75cd2179": "Mostra sua última mensagem no topo com a resposta abaixo, em vez de pular para o fim.",
+  "1b8cfc667adcf52e": "Redefinir abrir conversas na sua última mensagem para o padrão",
+  "e49e4b1059a2797c": "rolagem posição âncora pular baixo fim última mensagem resposta início ler",
+  "f2e105ed82b1ed6f": "Carregando itens ignorados…",
+  "6b499328e2821246": "Carregar itens ignorados",
+  "8e13d7c081a05ceb": "Editar grupo",
+  "4ee6b4e9f9d6e111": "Altere o nome, o ícone e a cor do grupo.",
+  "6e2bc642c17e5d14": "Remover ícone",
+  "69d1141bccec3edb": "Editar grupo",
+  "59ca3b2b117d0f54": "Trabalho",
+  "afbbef0baf3004c3": "Código",
+  "24d6ed67b6dcbe09": "Arquivos",
+  "a3a314ba1c5a1eb1": "Status",
+  "ef680014dbe0b225": "Objetos",
+  "09836b4f20f745f2": "Lugares",
+  "fa2be7d39b4fcad2": "Trabalho e tecnologia",
+  "a20c235845dc6f7e": "Ideias e status",
+  "f98a3eced4876b0c": "Lazer e vida",
+  "99787fcc8906b220": "Emoji",
+  "9f218771174cc38d": "Monograma",
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Escreveu ", ["count"], " relatório de feedback do T3"],
+        "other": ["Escreveu ", ["count"], " relatórios de feedback do T3"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou escrever ", ["count"], " relatório de feedback do T3"],
+        "other": ["Tentou escrever ", ["count"], " relatórios de feedback do T3"]
+      }
+    ]
+  ],
+  "99d5c1ebf7b55fa5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Escreveu feedback do T3",
+        "declined": "Recusou-se a escrever feedback do T3",
+        "failed": "Falha ao escrever feedback do T3",
+        "inProgress": "Escrevendo feedback do T3",
+        "other": "Escrevendo feedback do T3",
+        "stopped": "Parou de escrever feedback do T3"
+      }
+    ]
+  ],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pesquisou ferramentas do T3 ", ["count"], " vez"],
+        "other": ["Pesquisou ferramentas do T3 ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou pesquisar ferramentas do T3 ", ["count"], " vez"],
+        "other": ["Tentou pesquisar ferramentas do T3 ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "0bbbf11cb77ddc50": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Pesquisou ferramentas do T3",
+        "declined": "Recusou-se a pesquisar ferramentas do T3",
+        "failed": "Falha ao pesquisar ferramentas do T3",
+        "inProgress": "Pesquisando ferramentas do T3",
+        "other": "Pesquisando ferramentas do T3",
+        "stopped": "Parou de pesquisar ferramentas do T3"
+      }
+    ]
+  ],
+  "b4ed5e8267765416": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Definiu um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Definiu widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "47aa325158f38dbc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou definir um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Tentou definir widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "b987a78de71290c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listou os widgets da Tela de Início ", ["count"], " vez"],
+        "other": ["Listou os widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "a08fea400d088350": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou listar os widgets da Tela de Início ", ["count"], " vez"],
+        "other": ["Tentou listar os widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "08021c171417a26b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Excluiu um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Excluiu widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "e80093ecda79faa5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou excluir um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Tentou excluir widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "c9dfe145a351c5d0": "Widget da Tela de Início",
+  "be6d458eec9b008f": "Widgets da Tela de Início não são compatíveis com esta plataforma. A próxima versão do app Mcode para celular poderá adicionar este widget.",
+  "a0a40e4f3b7652dd": ["Entradas do ", ["label"]],
+  "6bfbb7478e35f0f6": "dicionário",
+  "08af79b31299d04c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
+  ],
+  "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
+  "c626556267b04869": "O ditado não foi enviado. Proteja ou remova as chaves do rascunho original e envie novamente.",
+  "215ec8bfe5df602c": "Ainda inserindo as instruções da habilidade nesta mensagem.",
+  "3f03e263cdc77407": "Envie novamente quando elas aparecerem no rascunho.",
+  "1774ab1bf4f8947d": "Largura de painel compartilhada",
+  "0a29678f5952bd2d": "direito lateral painel diff alterações navegador redimensionar tamanho cada todas threads",
+  "b782e83d7a9d58a7": "Usa uma única largura do painel direito em todas as threads. Quando desativado, cada thread mantém sua própria largura.",
+  "73002d07c97d5cdf": "Redefinir a largura de painel compartilhada para o padrão",
+  "7617d40445b3d64c": "Usar a mesma largura do painel direito em todas as threads",
+  "ecc1823f3b7b99dc": ["Conta do ", ["label"], " para ", ["owner"], " em ", ["host"]],
+  "371d90deafc56de4": ["Conta do ", ["label"], " para ", ["repository"], " em ", ["host"]],
+  "54603e12d94d2b7d": ["Conta do ", ["label"], " · ", ["environment"]],
+  "d9d03bb9f1e156ab": ["Conta do ", ["label"]],
+  "639231705b9eebf8": "O login escolhido não está mais conectado, então a conta padrão é usada.",
+  "cdea84304882e4b6": [
+    "O login usado para ler e escrever pull requests em ",
+    ["repository"],
+    ". Padrão segue o proprietário ",
+    ["owner"],
+    " nas configurações de Controle de versão."
+  ],
+  "a21254b9f28477f8": ["Conta do ", ["label"], " para ", ["repository"]],
+  "ee6b90e6f14ca6b5": [
+    "Padrão (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
+  "affaa9baf4210546": "Padrão",
+  "9074ac3bf0bf490a": [
+    "Este login não está mais conectado, então ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " usa a conta padrão."
+  ],
+  "4e1b110c75783939": "Remover substituição",
+  "8c55d525001ecbb6": "Proprietários de repositórios",
+  "4e15e440ba9dc3f5": "Repositórios",
+  "3835b3c7433ed636": [
+    ["variable"],
+    " está definido no servidor, então substitui esta escolha até ser removido."
+  ],
+  "aaa9c9ba42349d8f": ["Remover substituição de ", ["name"]],
+  "a53fb5c2c4ea1862": "Conta padrão",
+  "db7510b9fd01d062": "Substituições",
+  "4b0d04596075e4c8": "Todos os repositórios usam a conta padrão. Adicione uma substituição para usar outro login em um proprietário ou repositório.",
+  "1c62629150f90c20": "Todos os repositórios deste proprietário",
+  "d474542c17ada902": "Adicionar substituição",
+  "8077d6efcae6cf94": "Carregando issues",
+  "cd87cdd348f8dc82": "Não foi possível carregar as issues",
+  "8d152cc8a5489b5d": "Valor",
+  "9f42ea1a264a99bd": [
+    "Aberta ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "dd64ea6549b72a54": [
+    "Fechada ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "0ae5631a48a3f69f": [
+    "Atualizado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "9da2c420fd6b4f71": [
+    "Solicitado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "6788f89a9d8b676d": [
+    "perguntou ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "82db057fe2984d62": [
+    "respondido ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "87b26e723e2264c4": [
+    "por você, ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "f1acf6250b2122a1": [
+    "por ",
+    ["who"],
+    ", ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "0423fedc1a75d222": [
+    ["workflow"],
+    " · iniciado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["há ", ["count"], "h"],
+        "minutes": ["há ", ["count"], "min"],
+        "now": "agora mesmo",
+        "other": ["há ", ["count"], "d"]
+      }
+    ]
+  ],
+  "945d51eefb352167": "Um convidado enviou uma mensagem para esta thread. Revise-a antes de adiar a thread.",
+  "1e7db752035af50b": "Esta thread ainda está iniciando um turno. Tente novamente quando ela estiver em execução.",
+  "0a3aced20df43c2c": "Adicionar máquina ao T3 Connect?",
+  "a45e9ac0fee48bf8": "Revisar",
+  "c92bbabf1eecd3d7": "Solicitações de entrada no T3 Connect",
+  "af82430ae1f4707a": "Mostrar uma notificação quando uma máquina solicitar acesso. Dispensar a notificação ou rejeitar a solicitação silencia novas notificações por 24 horas.",
+  "01a419e11bbdf6df": "Adicionar máquina",
+  "db97f5806fa2df30": "Nome informado",
+  "b7b9ebca72ce62b3": [
+    "Informado: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", Mcode ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
+  "b57cb126edcc1794": [["organization"], " gerencia as atualizações do Mcode."],
+  "ffc1a333caa49686": [
+    ["organization"],
+    " gerencia as atualizações do Mcode. Só é possível instalar versões estáveis."
+  ],
+  "a00dbf28a0767993": "Dê ao Mcode Acesso Total ao Disco em Ajustes do Sistema → Privacidade e Segurança e tente novamente.",
+  "e5ab644fb9e85d05": "O macOS pode incluir os agentes locais e suas ferramentas no uso de memória do Mcode.",
+  "79871152e32c3313": [
+    "Os agentes locais e suas ferramentas usam cerca de ",
+    ["usage"],
+    ". O macOS pode incluir essa memória no total do Mcode."
+  ],
+  "801d57252b5d29be": [
+    "Este cliente exige um servidor mais recente. Atualize o Mcode em ",
+    ["host"],
+    " para se conectar."
+  ],
+  "78caa55f18497066": [["host"], " usa uma versão antiga do Mcode"],
+  "3f21cf6872cc8e12": ["O Mcode em ", ["host"], " rejeitou a prova de login deste dispositivo"],
+  "e02589b6f6936f73": ["O túnel funciona, mas o Mcode em ", ["host"], " não respondeu"],
+  "23ea422bc8a116bd": ["O Mcode em ", ["host"], " enviou uma resposta inesperada"],
+  "49a8a5d58d1b1250": ["O Mcode em ", ["host"], " não aceitou este dispositivo"],
+  "78e9a6217b1df172": ["O Mcode em ", ["host"], " não respondeu"],
+  "8770c2825a6e5c8b": "Conecte este dispositivo à internet. O Mcode se reconecta sozinho.",
+  "ad9285b1e5db0d28": "Aguarde um momento. O Mcode tenta novamente sozinho.",
+  "09ddd84fca813a9b": "Se continuar aguardando, recarregue ou reinicie o Mcode neste dispositivo.",
+  "364dee843b1fef50": ["Atualize o Mcode em ", ["host"], "."],
+  "6082e4efce0bdc99": "Aguarde um minuto. O Mcode tenta novamente sozinho.",
+  "76a3d3cdbdb2c859": "Aguarde alguns minutos. O Mcode tenta novamente sozinho.",
+  "d87e2baefa6ca7a4": ["Verifique se ", ["host"], " está ativo e com o Mcode em execução."],
+  "f42ffc1b55da0709": ["Abra ou reinicie o Mcode em ", ["host"], "."],
+  "1d3700a1f123cd77": "Reinicie o Mcode neste dispositivo.",
+  "9f954c7273a04a4e": [
+    "O Mcode em ",
+    ["host"],
+    " não aceitou o login deste dispositivo. Tente novamente ou saia do T3 Connect e faça login novamente."
+  ],
+  "07f440477ba8a617": ["Verifique se o Mcode está em execução em ", ["host"], "."],
+  "bfd7854f0c745ed7": ["Mcode em ", ["host"]],
+  "1ea3fc63fddb2cc2": ["O Mcode em ", ["host"], " estava ocupado demais para responder."],
+  "a8d6a906cd2b1eba": [
+    "Atualize o Mcode em ",
+    ["host"],
+    " manualmente; ele não consegue se atualizar sozinho."
+  ],
+  "d3e8caaeb776eab9": [["host"], " não voltou em uma versão compatível do Mcode."],
+  "29c6ffde786a0561": "Ficou offline por um tempo, então o túnel do T3 Connect foi removido. Inicie o Mcode naquele computador e atualize-o para a versão mais recente para reconectar.",
+  "b1b8195ef1906370": "Essas threads e as threads arquivadas são excluídas do Mcode. As sessões do provedor são mantidas.",
+  "bdb98db8847723a0": "As threads arquivadas são excluídas do Mcode. As sessões do provedor são mantidas.",
+  "cba49eb91b066e8c": "Esta sessão do ambiente não é mais válida (invalid_credential). Atualize a página ou feche e reabra o Mcode.",
+  "aa89e7b0c8591d28": "O acesso total ignora as aprovações, mas o agente ainda para em algumas verificações de segurança próprias que nenhuma configuração ignora, como uma exclusão cujo caminho ele não consegue verificar. O Mcode não consegue desativá-las, então confira a solicitação e aprove se for o que você espera.",
+  "360310134c2061aa": [
+    "Este prompt tem mais de ",
+    ["maxLength"],
+    " caracteres, então o Mcode não o abriu."
+  ],
+  "6bf28a5072306933": "Este prompt tinha apenas caracteres ocultos e pode ser malicioso. O Mcode não o abriu.",
+  "b4c8bd65cc9c385a": "Este link aponta para um pull request que o Mcode não consegue ler.",
+  "ab4a42228eaac3fa": "Este link aponta para um repositório que o Mcode não consegue ler.",
+  "7535191a329a469b": "Para desativar o envio de dados de uso, defina DO_NOT_TRACK=1 antes de iniciar o aplicativo de desktop ou o servidor.",
+  "572fdff0e0192040": "Versões incompatíveis. Tente sincronizar o cliente e o servidor na mesma versão do Mcode.",
+  "78b8d6e4853b9e42": [
+    "O Mcode não consegue instalar o cliente do relay automaticamente em ",
+    ["platform"],
+    "-",
+    ["arch"],
+    "."
+  ],
+  "68deeac4a75419bc": "Um agente investiga um problema do Mcode e ajuda a abrir uma issue",
+  "79d24766a902660e": "Atualize o servidor do Mcode deste ambiente para usar chats paralelos.",
+  "3df21c056fe49a37": "Usar o Mcode em outro app (MCP)",
+  "ac24fa91cd492d92": "Ambiente do Mcode",
+  "8d6d5f470e30a748": "Isso ajuda muito o Mcode a crescer.",
+  "e4bacf33406e4a1c": "Está gostando do Mcode?",
+  "724e0d2ae3ab4f50": "Seus agentes rodam no seu computador. Inicie o Mcode nele primeiro.",
+  "adf7f99d8f1959a4": "As pré-visualizações no navegador só estão disponíveis no app para desktop do Mcode.",
+  "779f2213bb6856c7": [
+    "Atualizar os apps para desktop do Mcode em ",
+    ["servers"],
+    "? Eles serão fechados e reabertos nessas máquinas."
+  ],
+  "b2f6b0e73e275235": [
+    "Atualizar o app para desktop do Mcode que executa ",
+    ["serverLabel"],
+    "? Ele será fechado e reaberto nessa máquina."
+  ],
+  "acab267238f27f41": "Este Mac tem Apple Silicon, mas o Mcode ainda está rodando a versão Intel pelo Rosetta. Baixe a atualização disponível para mudar para a versão nativa para Apple Silicon.",
+  "41a984f54dde0b7b": "Este Mac tem Apple Silicon, mas o Mcode ainda está rodando a versão Intel pelo Rosetta. Reinicie para instalar a versão para Apple Silicon baixada.",
+  "27f07ffe37a2b6bf": "Este Mac tem Apple Silicon, mas o Mcode ainda está rodando a versão Intel pelo Rosetta. A próxima atualização do app vai substituí-la pela versão nativa para Apple Silicon.",
+  "13a1ed027954c391": [
+    "Instalar a atualização ",
+    ["version"],
+    " e reiniciar o Mcode?\n\nAs tarefas em execução serão interrompidas. Verifique se está tudo pronto antes de continuar."
+  ],
+  "e58e150fd358f871": "Instalar a atualização e reiniciar o Mcode?\n\nAs tarefas em execução serão interrompidas. Verifique se está tudo pronto antes de continuar.",
+  "4ec4e517f1ac2530": [
+    ["label"],
+    " roda o Mcode ",
+    ["serverVersion"],
+    ", mas este desktop está na versão ",
+    ["appVersion"],
+    ", e aquele servidor não conseguiu aceitar o pareamento. Reinicie o servidor T3 em ",
+    ["label"],
+    " para que ele rode a ",
+    ["appVersion"],
+    " e tente novamente."
+  ],
+  "c57e68d8e7cc1171": "O Mcode não conseguiu adicionar o projeto.",
+  "87d8e5a4f6576c0b": "O Mcode não conseguiu abrir uma nova thread.",
+  "78b97e66a23f6c2a": "Connect an environment to manage your Mcode account.",
+  "476c5f305fe7bcc6": "Abra o Mcode no app para desktop para usar a pré-visualização no app.",
+  "fc7cabd0e7688f49": [
+    "Obtenha um em Usar o Mcode em outro app (MCP), Configurações → Compartilhamento ou com",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3 auth pairing create"
+    },
+    " nesta máquina."
+  ],
+  "645b695d0e66868a": ["Desativar ", ["server"], " para os agentes no Mcode"],
+  "222aadb58e3c0942": ["Reativar ", ["server"], " para os agentes no Mcode"],
+  "30220ca5fd2df033": [["server"], " precisa de login no Mcode"],
+  "9ce25bed98e2da3f": "Mcode All Models",
+  "eeecb418b79ccc6f": "Mcode All Models",
+  "a79b7b1ce83ee01c": "Enviado pelo Mcode",
+  "d34f1c7b08382a67": "Atualize o servidor do Mcode deste ambiente para navegar pelos pull requests.",
+  "c3a404d8870b0b9d": "Atualize o servidor do Mcode deste ambiente para navegar pelas issues.",
+  "4c62ea5342c2a298": "O agente lê os logs e o código-fonte do Mcode aqui e pergunta antes de aplicar uma correção ou publicar qualquer coisa.",
+  "6b736acc0970b4a3": "server",
+  "f0ff2d94a43b34f6": "Instale o Mcode no seu celular e entre no T3 Connect para receber notificações push e Live Activities.",
+  "df008014fcc57ac8": "O Mcode está preparando este ambiente para acesso seguro pelo T3 Connect.",
+  "6b5624be90ce46bd": "O Mcode precisa do cliente do relay para disponibilizar este ambiente pelo T3 Connect.",
+  "cb21050d5c14e0b2": "Mantenha o Mcode aberto enquanto o cliente do relay é instalado.",
+  "33ab3c93ccf23db3": [
+    "O Mcode vai baixar e instalar a versão",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " localmente."
+  ],
+  "89b70fea208d6214": [
+    "Informe a senha ou o código de verificação exigido por",
+    " ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    ". O Mcode repassa sua resposta ao processo SSH local e a mantém na memória para reutilizar com este host. O Mcode não a grava no disco."
+  ],
+  "7bbea6afe215b9dd": "Refresh model catalog",
+  "95606b9d149e1ed9": ["Atualize o Mcode em ", ["environment"]],
+  "04256a990e3eaa14": [
+    "Reinicie o Mcode em ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "7b1129e245898db4": "O Mcode não conseguiu confirmar este workspace.",
+  "13b4cf7366a080f5": "App do Mcode para iPhone e Android",
+  "858176bfff524d17": "You can sign in to your Mcode account after entering to unlock models.",
+  "2bb859008ef4cba6": "Boas-vindas ao Mcode",
+  "854925548f07aac1": [
+    "O Mcode pode ler seu histórico de sessões do ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " para encontrar as pastas em que você trabalhou e seus remotos git."
+  ],
+  "6828457020b263f4": "Use o Mcode no seu celular",
+  "a476dcb9afa8836a": "A pré-visualização só está disponível no app para desktop do Mcode.",
+  "e00fcc2834f90a0c": "Esta aba está aberta no app para desktop do Mcode.",
+  "d43a154ecc72c6d9": "Ela abre no Mcode se você estiver conectado à máquina em que ela roda.",
+  "79ca5032b980b58e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "O Mcode removeu ",
+          ["count"],
+          " caractere oculto. Leia o prompt antes de enviá-lo."
+        ],
+        "other": [
+          "O Mcode removeu ",
+          ["count"],
+          " caracteres ocultos. Leia o prompt antes de enviá-lo."
+        ]
+      }
+    ]
+  ],
+  "548d8998d558b134": "Esta máquina não pode clonar a partir de um link. Atualize o Mcode nela ou clone o repositório pela paleta de comandos.",
+  "4a99c320b4bf1168": "Atualize seus servidores do Mcode para navegar pelos pull requests.",
+  "9db8aaf460d52d0f": "O acesso ainda é necessário. Se você acabou de permitir, feche e reabra o Mcode e tente importar novamente.",
+  "0e69bd925557fcac": "Se o acesso não for atualizado depois que você permitir, feche e reabra o Mcode e tente importar novamente.",
+  "8351d19095379e98": [
+    "Permita que o Mcode leia os cookies do ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "db515c9492967ac1": [
+    "Para importar cookies do ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", o Mcode precisa de Acesso Total ao Disco. Ative-o nas Configurações do Sistema e volte para concluir a importação. Você pode revogá-lo depois que a importação terminar."
+  ],
+  "753d35ec0ceeda1e": "Reinicie o Mcode para concluir a conexão do seu atalho.",
+  "eed71e32bde40ede": "Permita que o Mcode leia as configurações do seu desktop. Você revisa qualquer alteração aqui antes de salvar.",
+  "4a381066636e4922": "O Mcode também lê os arquivos incluídos por este arquivo.",
+  "f82bc970afc0ceea": [
+    "Desative a captura no Mcode para pará-la. Remova o atalho de ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "para liberar as teclas."
+  ],
+  "d1fb194c276661b2": "O uso elegível no Mcode usa seu plano do ChatGPT. Gerencie o uso compartilhado e as configurações de créditos no ChatGPT.",
+  "359abe35bf3fd2ca": [
+    "Outro t3 em ",
+    ["path"],
+    " roda primeiro em um novo terminal. Remova-o para usar o do Mcode."
+  ],
+  "93debb7e6e28c3ff": [
+    "Execute o CLI do Mcode como `t3` em qualquer terminal no WSL (",
+    ["distro"],
+    ")."
+  ],
+  "7d99517822790b6a": "Execute o CLI do Mcode como `t3` em qualquer terminal.",
+  "81f4dd9973774d67": "Password",
+  "473ad23a2b9d8722": "Sign-in is not available for this environment.",
+  "5ef6a0a3f2f7a150": "Signing in…",
+  "a6db917d171c1dff": "Or continue with",
+  "7ca9c9a15764489d": "GitHub",
+  "f55b98685aae3289": "Google",
+  "5dd37b05ca178e3d": "Não tem uma conta?",
+  "b21dfa6ef202c73c": "Two-factor code",
+  "240d4ea51dc1bb04": "Verifying…",
+  "f3e3546a17832d0b": "Verify code",
+  "08f846ba074a067a": "Waiting for browser authorization…",
+  "b01548b6df32b8b5": "Maybe later",
+  "fa6fa9d174a6b1da": "Installation failed. Try again.",
+  "6dec68ad489be5dc": ["Gerenciado pelo Mcode · v", ["version"], "."],
+  "37811fcc95b17a57": "Gerenciado pelo Mcode.",
+  "8c55fed913e78c2a": "O Mcode baixa e gerencia o Codex para você.",
+  "49dbf5ec889523fc": "Selecionado pelo Mcode.",
+  "330284b5fc815551": "Se o login não voltar ao Mcode, cole a URL da página final do localhost.",
+  "80768ea9bc27a9e6": "Executa só o backend do WSL. O Mcode reinicia quando isto muda.",
+  "6216dc468c14955f": "Permita que seus outros dispositivos se conectem ao Mcode pela rede. Pareie os dispositivos para dar acesso a eles. O Mcode será reiniciado.",
+  "ade6574cbd71ba70": "Os dispositivos conectados pela sua rede local serão desconectados. Os túneis existentes, como Tailscale HTTPS, continuam funcionando. O Mcode será reiniciado.",
+  "db58c8d4897ac533": "O Mcode será reiniciado no backend do Windows. As threads e os projetos abertos no WSL ficam seguros dentro da distro e voltam a ficar disponíveis quando você reativar o WSL.",
+  "7aa6aacd91518245": "O backend do WSL vai parar. As threads e os projetos abertos no WSL ficam seguros dentro da distro, mas ficam indisponíveis no Mcode até você reativar o WSL.",
+  "1189af39fe6d0738": "O Mcode vai reiniciar o backend do WSL na nova distro. As sessões ainda em execução na distro atual serão interrompidas.",
+  "75f60e20e7ca70da": "O Mcode será reiniciado e vai iniciar só o backend do WSL. Seus projetos do lado do Windows ficarão inacessíveis até você desativar isso.",
+  "aeec8ac3290dedd2": "O Mcode será reiniciado e vai reativar o backend do Windows junto com o WSL.",
+  "23739395bed704b5": "O Mcode vai reiniciar o backend local sem o Tailscale Serve.",
+  "c88fc75078c98faa": "O Mcode vai reiniciar o backend local com o Tailscale Serve ativado e pedir ao Tailscale para encaminhar o tráfego HTTPS para este backend.",
+  "0e25a96964f6c82c": ["O Mcode nessa máquina reinicia e volta em cerca de ", ["minutes"], " min."],
+  "a8f26dc9b19fc1b2": [
+    "Reinicia o Mcode nessa máquina. Ele ficará offline por cerca de ",
+    ["minutes"],
+    " min."
+  ],
+  "30f2bc11e1345b8d": [
+    "O Mcode em ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " para, recria o banco de dados e inicia novamente. Ele ficará offline por cerca de ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " min. Os agentes em execução param quando ele reiniciar."
+  ],
+  "874f2e7792e8806b": "Clicar em um link de pull request o abre no Mcode. Desative para abrir links de pull request como qualquer outro link, no seu host git.",
+  "49b13d4b6f269dae": "Redefinir \"Abrir pull requests no Mcode\" para o padrão",
+  "c7dddb0591463bf3": "Abrir pull requests no Mcode",
+  "9c4d676c9fb53299": "O Mcode ainda não reconhece esta condição. Ela pode ser salva, mas talvez não corresponda a menos que o runtime a forneça.",
+  "3e36f35a0aad0296": "View provider settings",
+  "0a4a4c40a062a4b9": "The engine is not installed or is not on PATH. Install it with one click in settings.",
+  "c2f05ed00d990480": "This request went straight to the official OpenAI API. Make sure you picked an Mcode provider and that OPENAI_API_KEY on this computer is not overriding it.",
+  "06be2813e5a0d989": "Your Mcode balance is too low for this request. Refresh your balance or top up, then try again.",
+  "6696f97c0217a883": "Refresh balance",
+  "2b05de6a7b89fd43": "Top up",
+  "e649c334ae9833fb": "Go to install",
+  "79a3ad5ede9d7925": "Open Mcode settings",
+  "3e87e3cff190d65c": "Catalog group filter",
+  "30ff4bdce0b555f6": "All groups",
+  "b3b84d2605098e0a": "Standard",
+  "e544ee7486ee4916": [["percent"], "% lower"],
+  "0dd830d4165f26d0": [["percent"], "% higher"],
+  "b2fa95657153aa6a": [["count"], " models"],
+  "96136f6dc0ae1846": "Mcode unified token needs attention",
+  "bc319825e92a61f7": "This provider signs in with your Mcode unified token. Go to Settings → Mcode Platform to repair the token.",
+  "b28940aa4a0cb262": "Platform actual settlement",
+  "14aa4bf97f62654a": "Refresh settlement",
+  "d2f1d43e572a0d31": "Settlement includes all devices on this account. Local agent usage below shows API-equivalent estimates.",
+  "323ad8dac1f7e2c2": "Platform settlement covers up to 30 days",
+  "c4e27daafc78c369": "Settled amount",
+  "a701b920a75d5d96": "Settled requests",
+  "e90878721811ffe6": "Settled tokens",
+  "595abe44c4f92e1b": "Last fetched",
+  "646f3191d4cfa627": "Settlement refresh failed. Showing the last reading.",
+  "f3eb6307b7b69635": "Settlement unavailable.",
+  "d8d764fe00f31555": "Loading settlement…",
+  "e91ca511ea692aa5": "Model catalog",
+  "e99636e686433d88": "Refresh model catalog",
+  "2200d48a4ca5c758": "Fetch the latest available Mcode models and pricing.",
+  "851e440ae0652c0e": "Gateway",
+  "c3f828513a42f956": "Gateway mode",
+  "7401ad014420b0dd": "Choose whether Mcode routes through the local sidecar or directly to the provider.",
+  "e815aa4932b16fe9": "Sidecar status",
+  "0805d7566527abdd": "Sidecar binary",
+  "5ed05240027442f0": "Health",
+  "e2564071fd4217cc": "Healthy",
+  "d5cc6b31a6f5751b": "Gateway endpoint",
+  "05ca049054aeb614": "Routing",
+  "d1b3b5ef4f224605": "Upstream route",
+  "ff3edcfca6c6de36": "Select the Mcode upstream service for this environment.",
+  "7a7e50ee1d00ad34": "Quando você pede, os agentes mostram um breve relatório sobre o Mcode e o enviam para a equipe do T3 se você aprovar.",
+  "cd84e0a83c8bfcb6": "Os agentes também relatam por conta própria os problemas que encontram no Mcode, como uma ferramenta do T3 que falhou.",
+  "80fe8b9548372c99": "Os agentes acessam servidores MCP HTTP pelo Mcode, que faz o login neles e mantém o login fora da configuração do agente. Servidores conectados em outro lugar fazem login de novo aqui. Threads abertas mudam quando o agente reinicia.",
+  "059b9d3860a59549": [
+    "Permite que o painel Dispositivo reserve simuladores e emuladores do seu próprio pool",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    ",",
+    " ",
+    "adicionado em",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "Dispositivos"
+    },
+    ". Recurso alfa que pode mudar ou quebrar. O Mcode nunca instala o Simlock."
+  ],
+  "99b688167ac39ca6": "Vincule outra máquina que rode o Mcode, como uma VPS, para que os agentes daqui possam iniciar e conduzir threads lá.",
+  "1ac2d3c2a8b28da9": [
+    "Revogue \"Mcode · …\" em Compartilhamento e acesso de ",
+    ["label"],
+    " para encerrar a sessão lá também."
+  ],
+  "f2c3b65a425907cb": "Executa agentes neste computador. Desative para usar o Mcode só com ambientes remotos.",
+  "e1b81cc016acecf5": "O Mcode vai reiniciar sem executar um servidor neste computador. Agentes e terminais em execução aqui vão parar, e outros dispositivos não poderão mais se conectar a este computador. Seus projetos, histórico e ambientes remotos não são afetados.",
+  "d3201cb56180801c": "O Mcode vai reiniciar e voltar a executar um servidor neste computador.",
+  "a6bd771197b2b2b0": ["Adicionar ", ["server"], " ao Mcode"],
+  "b7b5153078ed2e3f": "Como o Mcode o acessa",
+  "f2b20061eb11ccfe": ["O Mcode não mantém estas configurações: ", ["settings"], "."],
+  "e40f9cfe6e51672b": "Todo agente o recebe do Mcode. A configuração do próprio agente continua como está.",
+  "0e7c373cc9d5fefa": "Use um cliente que você registrou no servidor, para servidores como os do Google que não deixam o Mcode registrar um.",
+  "4f5022e2624d0050": "O Mcode registra um cliente sozinho quando o servidor faz login com OAuth e permite isso.",
+  "bf1c480865c73700": "O Mcode já tem um servidor com este nome.",
+  "abcee9823b70c056": [
+    "Não recomendamos gerenciar várias contas ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " no Mcode.",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "Mais informações"
+    }
+  ],
+  "0452046579cb885c": "Alertas do sistema quando uma thread termina, falha ou precisa de uma resposta ou aprovação. Vale para este dispositivo enquanto o Mcode está aberto.",
+  "e2bb3b43072f2845": "Missing",
+  "f5c3a6309865bcdb": "Invalid",
+  "4c04a4d24e2ad838": "Claude Code",
+  "bb51cc638d157ff8": "Codex CLI",
+  "505a2a9deaa8fa0e": "Sign out",
+  "bab52d0c43f8a7fe": "Disconnect this Mcode account from the current environment.",
+  "666648b4a8b19ac0": "Continue verification",
+  "1864d816cc38ff1f": "Sign in to Mcode",
+  "a17781a2162b36f7": "Cadastre-se",
+  "a6853bbf3d83532d": "Open website console",
+  "24d684cbb6796461": "Repair token",
+  "84e14f0072257804": "Deixe em branco para o Mcode iniciar o servidor quando necessário.",
+  "994c7c23bed62630": "The managed CLI is installed.",
+  "671fafa169f9e4e6": "Installation failed.",
+  "a26d250ec9f8418a": "Installation cancelled.",
+  "6f3ce657d03c265f": [
+    "Install and configure the managed CLI for this account. ",
+    ["size"],
+    " MB download."
+  ],
+  "d554154f83bcd1cc": "Install and configure the managed CLI for this account.",
+  "693ea2b78c273b2a": "Installed",
+  "fabd1e9c76a3b35a": "Installing",
+  "5646a263bf61b258": "One-click install",
+  "165a6e81bafe79e1": "Execute `t3 connect link` no host e depois reinicie o Mcode lá.",
+  "cd8e737fd3bc2b9a": "Este ambiente roda uma versão antiga do Mcode. Atualize-o para agendar uma tarefa única ou escolha outro agendamento.",
+  "c6bf3cee0bdef7f1": [
+    "Atualize o Mcode em ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " para gerenciar os provedores de segredos dele."
+  ],
+  "143beb9b6703f24d": "Avisos de dependências, recursos e ferramentas opcionais usados pelo Mcode.",
+  "e81130a2ecb0325f": ["O Mcode já usa este atalho para \"", ["command"], "\"."],
+  "d2ac0f530fa45785": "A extensão Mcode para GNOME permite capturar outras janelas e trazê-las para o seu rascunho. Saia da sessão uma vez após instalar.",
+  "b9762d502b9abd0a": "Ative o Mcode SnapShots para começar a capturar janelas.",
+  "5071820cb021e365": "Verifique o Mcode SnapShots no GNOME Extensions e tente novamente.",
+  "0c283e8e700e1275": "O assistente de captura do Mcode permite capturar outros apps e voltar ao seu rascunho. Ele vem incluído no Mcode.",
+  "be00f16cb4272092": "Incluído no Mcode. Não é preciso baixar nada.",
+  "8bf7249a1cd2308f": "Successfully signed in",
+  "0db66a6eb1fab936": "Signed in to Mcode",
+  "1018208a1bc5817c": "Browser sign-in expired. Try again.",
+  "8e2c0f2d3d3726ae": "Please enter username and password.",
+  "36bc2c88d77fbdbe": "Please enter the verification code.",
+  "534eff1fe5e7cf9c": "Verification failed",
+  "dec2737db6ff338b": "Continue in browser",
+  "3fe25b9e564c9c9a": "Enter the verification code from your authenticator app.",
+  "1d2166494bb64e2d": "Para concluir o login, confirme no navegador que os códigos são iguais.",
+  "ca75533c8721ae03": "Hide password",
+  "cd685f3be46018ae": "Show password",
+  "21dcd9292db567ce": "Solte arquivos .json do Mcode ou do VS Code",
+  "79ec76ef4a0e1b79": ["Remover ", ["server"], " do Mcode"],
+  "11f970cf66cd8014": "Os agentes no Mcode deixarão de carregar este servidor. A configuração original será mantida. Você pode reativá-lo em “Encontrados nos seus agentes”.",
+  "58f62e82c11a9dca": "Já está no Mcode.",
+  "c9a274290cc20f07": "Usa SSE, que o Mcode não suporta.",
+  "d8d43de614792a0d": "Desativado nas configurações. O Mcode ainda mantém o login.",
+  "2bc2de2521f2fbc5": "Roda nesta máquina. O Mcode ainda mantém o login.",
+  "19c2b1ebbcaccc13": "HTTP sem criptografia para outra máquina; o Mcode não envia login para ele. O Mcode ainda mantém o login.",
+  "16236ce7ff878e10": "HTTP sem criptografia para outra máquina; o Mcode não envia login para ele.",
+  "1a21de35604642ee": "O Mcode encerra a sessão, a menos que outra configuração a utilize.",
+  "90d9cd7b2fb60c16": "Os agentes deixam de recebê-lo do Mcode.",
+  "3ea659ac7a2cd5ca": "Servidores das configurações dos seus agentes. Adicionar um copia para o Mcode sem alterar os arquivos deles.",
+  "e79e261a1d8e808e": "Adicionado",
+  "6bb4b82f976fbad5": "Adicionar",
+  "e8b3ec327b6f49e3": "Se o Mcode não abrir novamente depois de reiniciar, abra-o de novo.",
+  "4f5fc6112a785f9d": "Shared token used by the managed Claude Code and Codex CLI providers.",
+  "4447d7b646857733": "The platform unified token is disabled. Enable or delete it in the website console, then select Repair token.",
+  "6fbf35da644e3336": "The platform unified token has expired. Resolve it in the website console, then select Repair token.",
+  "f6e45bb42b206745": "This token's own quota is used up. Adjust or delete it in the website console, then select Repair token.",
+  "99659a6317afec93": "The unified token's group routing is invalid. Delete this token in the website console, then select Repair token.",
+  "25a4bf095bc382e7": "The unified token was deleted on the platform. Select Repair token to recreate it automatically.",
+  "3b6d15505ed3ff95": "The unified token key could not be read. Select Repair token to try again, or check it in the website console.",
+  "872f24bec4de9835": "There is no unified token yet. Select Repair token to create one automatically.",
+  "24b2eb0e878ea3e6": "The unified token is unusable. Check it in the website console, then select Repair token.",
+  "5ab9a7bf4f666d8b": "Mcode Platform",
+  "cb6800a4d3511c8a": "Account details unavailable",
+  "44cc4cf33e280b3b": "Account details are unavailable for this connection.",
+  "723ab0ee7d53dcba": "Loading Mcode account",
+  "93665c45a7ae6f20": "Your Mcode account status is loading.",
+  "b31a0172cf87584e": "Two-factor verification",
+  "972dc76d81050186": "Sign in to Mcode",
+  "a8f9fbfbf40ef7b2": "Continue the pending two-factor verification to finish signing in.",
+  "baf83029f53db22e": "Use your Meta API account and balance to unlock all platform models.",
+  "189fdfe4f0f7d0d4": "Criar uma conta",
+  "1ceab98eba729a8a": "Cadastre-se para criar uma conta do Mcode no site oficial.",
+  "5c8e050a7b17dd96": "Mcode account",
+  "9cf7255963960247": ["ID: ", ["id"]],
+  "824217f9a8d8cc7f": "Balance",
+  "dc5066d009754b85": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " model unlocked"],
+        "other": [["count"], " models unlocked"]
+      }
+    ]
+  ],
+  "88a0cd540485e8be": "yuanheng-core Sidecar",
+  "1a2861adfae00412": "Direct",
+  "e3244a4069266290": "Unified token",
+  "8b245ed83e69f7c0": "Este provedor está instalado, mas desativado para novas sessões no Mcode.",
+  "5f9505d97db9766d": "Este ambiente não suporta esta configuração. Atualize o Mcode nele.",
+  "bfdd039e63e52460": "Dados de uso do produto",
+  "842e602b64ec8f23": "Account sign-in, model catalog, token, gateway and upstream route",
+  "f4c3f8c9b6e93088": "Início do Mcode",
+  "f5711f183bdb28c4": "O Mcode não conseguiu ler o caminho da pasta.",
+  "81cd505ff6da279f": [
+    "Restam ",
+    ["free"],
+    " onde o Mcode guarda seus dados e worktrees. Os agentes falham quando ele enche. Remova os worktrees de que você não precisa mais."
+  ],
+  "363b0c3a24c385af": "atualize o Mcode nessa máquina",
+  "5916aaac6562d09a": [
+    "O Mcode ainda está na ",
+    ["current"],
+    ". Instale a ",
+    ["version"],
+    " novamente pelo botão de atualização."
+  ],
+  "342848d999789696": "O Mcode lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
+  "0a60bc9ffdf209e7": "Consulta no Grok Build o uso da sua conta com a chave de API que você deu ao Mcode.",
+  "680f6281a77b072a": "O Mcode não consegue mostrar os limites das conexões do ChatGPT. Veja seu uso no ChatGPT ou use um login de assinatura do Codex CLI para ver os limites aqui.",
+  "6c24432083381079": "Environment",
+  "40bb378ca0603e34": ["O Mcode em ", ["host"], " não recebeu o login deste dispositivo"],
+  "7c57619831c92f7c": [
+    "Este endereço agora executa outra instalação do Mcode (",
+    ["actual"],
+    ", não ",
+    ["expected"],
+    "). Remova esta conexão e adicione-a novamente."
+  ],
   "dff5776c6adf3d21": [
     "Atualize o Mcode manualmente para a versão ",
     ["version"],

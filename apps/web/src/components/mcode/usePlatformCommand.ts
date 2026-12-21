@@ -1,3 +1,4 @@
+import { useMessages } from "gt-react";
 import { RegistryContext } from "@effect/atom-react";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { runAtomCommand, type AtomCommand } from "@t3tools/client-runtime/state/runtime";
@@ -5,6 +6,7 @@ import { useContext, useState } from "react";
 import { formatEnvironmentQueryError } from "../../state/query";
 
 export function usePlatformCommand(environmentId: EnvironmentId) {
+  const m = useMessages();
   const registry = useContext(RegistryContext);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -22,7 +24,7 @@ export function usePlatformCommand(environmentId: EnvironmentId) {
     );
     setBusy(false);
     if (result._tag === "Success") return result.value;
-    setError(formatEnvironmentQueryError(result.cause));
+    setError(formatEnvironmentQueryError(result.cause, m));
     return null;
   }
   return { run, busy, error, setError };

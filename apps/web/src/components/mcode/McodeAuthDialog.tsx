@@ -1,7 +1,7 @@
 import { type EnvironmentId, type McodePlatformStatus } from "@t3tools/contracts";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import { T, part, plural, useGT } from "gt-react";
+import { T, part, plural, useGT, useMessages } from "gt-react";
 import { CircleAlertIcon, EyeIcon, EyeOffIcon } from "lucide-react";
 import { create } from "zustand";
 import * as Schema from "effect/Schema";
@@ -150,6 +150,7 @@ function McodeAuthDialog({
   onSignedIn: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const registry = useContext(RegistryContext);
   const canVerifyTwoFactor = useAtomValue(mcode.verifyTwoFactor.permissionAtom(environmentId));
   const canLogout = useAtomValue(mcode.logout.permissionAtom(environmentId));
@@ -243,7 +244,7 @@ function McodeAuthDialog({
       if (signal.aborted || attemptRef.current?.attemptId !== activeAttempt.attemptId) return false;
 
       if (result._tag === "Failure") {
-        setError(formatEnvironmentQueryError(result.cause));
+        setError(formatEnvironmentQueryError(result.cause, m));
         attemptRef.current = null;
         setAttempt(null);
         return false;
@@ -320,7 +321,7 @@ function McodeAuthDialog({
         handleLoginSuccess(nextStatus);
       }
     } else {
-      setError(formatEnvironmentQueryError(result.cause));
+      setError(formatEnvironmentQueryError(result.cause, m));
     }
   };
 
@@ -346,7 +347,7 @@ function McodeAuthDialog({
     } else {
       setError(
         result._tag === "Failure"
-          ? formatEnvironmentQueryError(result.cause)
+          ? formatEnvironmentQueryError(result.cause, m)
           : gt`Verification failed`,
       );
     }
@@ -373,7 +374,7 @@ function McodeAuthDialog({
       setAttempt(nextAttempt);
       openExternal(nextAttempt.authorizationUrl);
     } else {
-      setError(formatEnvironmentQueryError(result.cause));
+      setError(formatEnvironmentQueryError(result.cause, m));
     }
   };
 
@@ -402,7 +403,7 @@ function McodeAuthDialog({
     if (!mountedRef.current) return;
     setPendingAction(null);
     if (result._tag === "Failure") {
-      setError(formatEnvironmentQueryError(result.cause));
+      setError(formatEnvironmentQueryError(result.cause, m));
       return;
     }
     setPasswordNeedsTwoFactor(false);

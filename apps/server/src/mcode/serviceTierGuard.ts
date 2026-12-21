@@ -1,15 +1,15 @@
 import type { ModelCapabilities, ModelSelection } from "@t3tools/contracts";
 import {
   ProviderAdapterProtocolError,
-  type ProviderAdapterV2,
+  type ProviderAdapter,
 } from "@t3tools/provider-core/server/ProviderAdapter";
 import * as Effect from "effect/Effect";
 import { getCodexServiceTierOptionValue } from "../codexModelOptions.ts";
 
 export function guardServiceTiers(
-  adapter: ProviderAdapterV2["Service"],
+  adapter: ProviderAdapter["Service"],
   models: readonly { slug: string; capabilities?: ModelCapabilities | null | undefined }[],
-): ProviderAdapterV2["Service"] {
+): ProviderAdapter["Service"] {
   const guard =
     <I extends { readonly modelSelection?: ModelSelection }, A, E, R>(
       action: (input: I) => Effect.Effect<A, E, R>,

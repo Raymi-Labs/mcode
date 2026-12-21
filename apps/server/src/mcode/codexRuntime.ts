@@ -5,6 +5,7 @@ const codexOverrides = new Set([
   "ACCESS_TOKEN",
   "OPENAI_API_KEY",
   "OPENAI_BASE_URL",
+  "CODEX_SQLITE_HOME",
   "T3CODE_CODEX_LAUNCH_ARGS",
 ]);
 

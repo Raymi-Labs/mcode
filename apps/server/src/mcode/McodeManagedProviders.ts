@@ -152,7 +152,7 @@ const make = Effect.gen(function* () {
       current.textGenerators[generatorId] ||
       current.textGenerationModelSelection.instanceId === generatorId
     ) {
-      yield* settings.updateSettings({}, (latest) => {
+      yield* settings.updateSettings((latest) => {
         const providerInstances = { ...latest.providerInstances };
         for (const id of [claudeId, codexId]) {
           const instance = instances[id];
