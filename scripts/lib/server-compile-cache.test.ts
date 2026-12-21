@@ -159,6 +159,62 @@ it("seeds relocated cache entries without allowing writes into shipped resources
   }
 });
 
+it("bounds loose Windows cache files without dropping the entry points or largest chunks", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const helper = new URL("./server-compile-cache.ts", import.meta.url).href;
+  const resources = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-sidecar-cache-"));
+  try {
+    const dist = NodePath.join(resources, "server.asar/apps/server/dist");
+    NodeFS.mkdirSync(dist, { recursive: true });
+    const chunks = Array.from({ length: 80 }, (_, i) => `chunk-${i}.mjs`);
+    for (const [i, chunk] of chunks.entries()) {
+      NodeFS.writeFileSync(
+        NodePath.join(dist, chunk),
+        `export const data = "${"x".repeat(1024 + i * 128)}";`,
+      );
+    }
+    NodeFS.writeFileSync(NodePath.join(dist, "binCli-small.mjs"), "export const cli = 1;");
+    NodeFS.writeFileSync(
+      NodePath.join(dist, "server-main.mjs"),
+      chunks.map((chunk) => `import "./${chunk}";`).join("\n"),
+    );
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `import {generatePreparedServerCache} from ${JSON.stringify(helper)}; await generatePreparedServerCache(${JSON.stringify(resources)});`,
+      ],
+      {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          NODE_COMPILE_CACHE: undefined,
+          NODE_DISABLE_COMPILE_CACHE: undefined,
+        },
+      },
+    );
+    expect(result.status, result.stderr).toBe(0);
+    const cache = NodePath.join(resources, "server-compile-cache");
+    const manifest = JSON.parse(
+      NodeFS.readFileSync(NodePath.join(cache, "manifest.json"), "utf8"),
+    ) as {
+      entries: Array<{ module: string; file: string }>;
+    };
+    const modules = manifest.entries.map((entry) => NodePath.basename(entry.module));
+    expect(modules).toHaveLength(64);
+    expect(modules).toContain("binCli-small.mjs");
+    expect(modules).toContain("server-main.mjs");
+    expect(modules).toContain("chunk-79.mjs");
+    expect(modules).not.toContain("chunk-0.mjs");
+    expect(NodeFS.readdirSync(cache).sort()).toEqual(
+      ["manifest.json", ...manifest.entries.map((entry) => entry.file)].sort(),
+    );
+  } finally {
+    NodeFS.rmSync(resources, { recursive: true, force: true });
+  }
+});
+
 it.each(["app"])(
   "generates %s.asar cache with the consumer engine and falls back after damage",
   async (archive) => {

@@ -168,14 +168,26 @@ export async function generatePreparedServerCache(resourcesInput: string): Promi
   await import(NodeURL.pathToFileURL(NodePath.join(dist, server)).href);
   NodeModule.flushCompileCache();
   const active = NodeModule.getCompileCacheDir()!;
-  const entries = files
+  const candidates = files
     .filter((file) => file.endsWith(".mjs"))
     .flatMap((file) => {
       const key = cacheKey(active, NodePath.join(dist, file));
-      if (!NodeFS.existsSync(NodePath.join(active, key))) return [];
-      NodeFS.copyFileSync(NodePath.join(active, key), NodePath.join(prepared, key));
-      return [{ module: `${archive}/apps/server/dist/${file}`, file: key }];
+      const cache = NodeFS.statSync(NodePath.join(active, key), { throwIfNoEntry: false });
+      if (!cache) return [];
+      const priority = file === cli || file === server ? Number.MAX_SAFE_INTEGER : cache.size;
+      return [{ file, key, priority }];
     });
+  // The Windows sidecar ships each cache entry as a loose NSIS file. Keep the two
+  // entry points and the largest chunks within the installer budget. Node compiles
+  // any remaining modules from server.asar on first use.
+  const selected =
+    archive === "server.asar"
+      ? candidates.sort((a, b) => b.priority - a.priority).slice(0, 64)
+      : candidates;
+  const entries = selected.map(({ file, key }) => {
+    NodeFS.copyFileSync(NodePath.join(active, key), NodePath.join(prepared, key));
+    return { module: `${archive}/apps/server/dist/${file}`, file: key };
+  });
   if (![cli, server].every((file) => entries.some((entry) => entry.module.endsWith(`/${file}`))))
     throw new Error("Packaged engine cache key format is unsupported");
   NodeFS.writeFileSync(
