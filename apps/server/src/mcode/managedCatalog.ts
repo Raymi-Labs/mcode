@@ -1,9 +1,9 @@
-import {
-  CustomModelEntry,
-  type McodePlatformStatus,
-  type ProviderInstanceId,
-  type ProviderInstanceConfig,
-} from "@t3tools/contracts";
+import type { McodePlatformStatus } from "@t3tools/contracts/mcode/platform";
+import { CustomModelEntry } from "@t3tools/contracts/model";
+import type {
+  ProviderInstanceId,
+  ProviderInstanceConfig,
+} from "@t3tools/contracts/providerInstance";
 import * as S from "effect/Schema";
 
 type Model = McodePlatformStatus["models"][number];

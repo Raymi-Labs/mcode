@@ -1,13 +1,11 @@
 import "~/index.css";
-import {
-  DEFAULT_CLIENT_SETTINGS,
-  EnvironmentId,
-  MCODE_IDLE_RUNTIME,
-  type McodePlatformStatus,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { MCODE_IDLE_RUNTIME, type McodePlatformStatus } from "@t3tools/contracts/mcode/platform";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import { RegistryContext } from "@effect/atom-react";
 import * as Effect from "effect/Effect";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vite-plus/test";
 import type { ReactNode } from "react";
 import { page, userEvent } from "vite-plus/test/browser";

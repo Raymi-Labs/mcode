@@ -1,5 +1,5 @@
 import type * as Path from "effect/Path";
-import type { ProviderInstanceId } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 const codexOverrides = new Set([
   "ACCESS_TOKEN",

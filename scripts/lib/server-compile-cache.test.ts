@@ -61,7 +61,7 @@ it.each([
     NodeFS.mkdirSync(dist, { recursive: true });
     NodeFS.mkdirSync(NodePath.dirname(helper), { recursive: true });
     NodeFS.writeFileSync(NodePath.join(dist, "binCli-fixture.mjs"), "export const answer = 42;");
-    NodeFS.writeFileSync(NodePath.join(dist, "server-fixture.mjs"), "export const answer = 43;");
+    NodeFS.writeFileSync(NodePath.join(dist, "server.mjs"), "export const answer = 43;");
     NodeFS.writeFileSync(
       helper,
       `module.exports = require(${JSON.stringify(NodeURL.fileURLToPath(new URL("./server-compile-cache.ts", import.meta.url)))});`,
@@ -105,7 +105,7 @@ it.each([
         file: expect.stringMatching(/^[a-f0-9]{8}$/),
       },
       {
-        module: "app.asar/apps/server/dist/server-fixture.mjs",
+        module: "app.asar/apps/server/dist/server.mjs",
         file: expect.stringMatching(/^[a-f0-9]{8}$/),
       },
     ]);
@@ -179,7 +179,7 @@ it("bounds loose Windows cache files without dropping the entry points or larges
     }
     NodeFS.writeFileSync(NodePath.join(dist, "binCli-small.mjs"), "export const cli = 1;");
     NodeFS.writeFileSync(
-      NodePath.join(dist, "server-main.mjs"),
+      NodePath.join(dist, "server.mjs"),
       chunks.map((chunk) => `import "./${chunk}";`).join("\n"),
     );
     const result = spawnSync(
@@ -208,7 +208,7 @@ it("bounds loose Windows cache files without dropping the entry points or larges
     const modules = manifest.entries.map((entry) => NodePath.basename(entry.module));
     expect(modules).toHaveLength(WINDOWS_SERVER_COMPILE_CACHE_MAX_ENTRIES);
     expect(modules).toContain("binCli-small.mjs");
-    expect(modules).toContain("server-main.mjs");
+    expect(modules).toContain("server.mjs");
     expect(modules).toContain("chunk-79.mjs");
     expect(modules).not.toContain("chunk-0.mjs");
     expect(NodeFS.readdirSync(cache).sort()).toEqual(
@@ -233,7 +233,7 @@ it("breaks equal-size Windows cache ties deterministically by filename", async (
     }
     NodeFS.writeFileSync(NodePath.join(dist, "binCli-small.mjs"), "export const cli = 1;");
     NodeFS.writeFileSync(
-      NodePath.join(dist, "server-main.mjs"),
+      NodePath.join(dist, "server.mjs"),
       chunks.map((chunk) => `import "./${chunk}";`).join("\n"),
     );
     const result = spawnSync(
@@ -259,7 +259,7 @@ it("breaks equal-size Windows cache ties deterministically by filename", async (
     const modules = manifest.entries.map((entry) => NodePath.basename(entry.module));
     expect(modules).toHaveLength(WINDOWS_SERVER_COMPILE_CACHE_MAX_ENTRIES);
     expect(modules).toContain("binCli-small.mjs");
-    expect(modules).toContain("server-main.mjs");
+    expect(modules).toContain("server.mjs");
     expect(modules).toContain("chunk-00.mjs");
     expect(modules).not.toContain("chunk-69.mjs");
   } finally {
@@ -296,10 +296,10 @@ it.each(["app"])(
       NodeFS.mkdirSync(NodePath.dirname(NodePath.join(producer, relative)), { recursive: true });
       NodeFS.writeFileSync(
         NodePath.join(producer, relative),
-        "export const answer = 42; export const loadServer = () => import('./server-fixture.mjs');",
+        "export const answer = 42; export const loadServer = () => import('./server.mjs');",
       );
       NodeFS.writeFileSync(
-        NodePath.join(producer, `${archive}.asar/apps/server/dist/server-fixture.mjs`),
+        NodePath.join(producer, `${archive}.asar/apps/server/dist/server.mjs`),
         "export const answer = 43;",
       );
       run(
@@ -315,7 +315,7 @@ it.each(["app"])(
       try {
         const first = consume("first-user");
         expect(first).toMatch(/binCli-fixture\.mjs was accepted/);
-        expect(first).toMatch(/server-fixture\.mjs was accepted/);
+        expect(first).toMatch(/server\.mjs was accepted/);
 
         const server = NodePath.join(root, "first-user", "server");
         const install = NodePath.join(server, NodeFS.readdirSync(server)[0]!);

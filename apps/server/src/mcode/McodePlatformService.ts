@@ -2,7 +2,11 @@ import { digest, nonce, uuid } from "./platformCrypto.ts";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as DateTime from "effect/DateTime";
 import * as Path from "effect/Path";
-import { MCODE_IDLE_RUNTIME, McodePlatformError, McodePlatformStatus } from "@t3tools/contracts";
+import {
+  MCODE_IDLE_RUNTIME,
+  McodePlatformError,
+  McodePlatformStatus,
+} from "@t3tools/contracts/mcode/platform";
 import * as Effect from "effect/Effect";
 import * as Context from "effect/Context";
 import * as S from "effect/Schema";

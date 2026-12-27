@@ -1,6 +1,9 @@
-import { WS_METHODS, type EnvironmentId, type McodePlatformStatus } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { McodePlatformStatus } from "@t3tools/contracts/mcode/platform";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Effect from "effect/Effect";
-import { Atom, type AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import { requestGuarded } from "../rpc/client.ts";
 import { createAtomCommandScheduler, createEnvironmentRpcCommand } from "../state/runtime.ts";

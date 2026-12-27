@@ -1,17 +1,15 @@
 import "~/index.css";
 import { RegistryContext } from "@effect/atom-react";
-import {
-  AuthProvidersManageScope,
-  EnvironmentId,
-  MCODE_IDLE_RUNTIME,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type McodePlatformStatus,
-  type ProviderInstallState,
-} from "@t3tools/contracts";
+import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { MCODE_IDLE_RUNTIME, type McodePlatformStatus } from "@t3tools/contracts/mcode/platform";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ProviderInstallState } from "@t3tools/contracts/providerSetup";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
-import { Atom, AsyncResult, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vite-plus/test";
 import { act, render } from "../../../test/render";
 import { ensureLocalApi } from "../../localApi";

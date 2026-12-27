@@ -1,6 +1,7 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, McodePlatformBillingSummary } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { McodePlatformBillingSummary } from "@t3tools/contracts/mcode/platform";
 import * as Cause from "effect/Cause";
 import { useGT } from "gt-react";
 import { useContext, useEffect, useState } from "react";

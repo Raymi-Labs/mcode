@@ -1,5 +1,5 @@
+import type { DesktopAppBranding } from "@t3tools/contracts/ipc";
 import { MCODE_BRAND } from "@t3tools/shared/mcodeBrand";
-import type { DesktopAppBranding } from "@t3tools/contracts";
 import {
   formatAppDisplayName,
   resolveHostedAppChannelLabel,

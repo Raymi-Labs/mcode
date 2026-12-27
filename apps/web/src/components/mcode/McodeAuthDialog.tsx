@@ -1,4 +1,5 @@
-import { type EnvironmentId, type McodePlatformStatus } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { McodePlatformStatus } from "@t3tools/contracts/mcode/platform";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { T, part, plural, useGT, useMessages } from "gt-react";
@@ -15,7 +16,7 @@ import { formatEnvironmentQueryError } from "../../state/query";
 import { mcode } from "../../state/mcode";
 import { useMcodeStatus } from "./useMcodeStatus";
 import { ensureLocalApi } from "../../localApi";
-import { isWebUrl } from "../../browser/webUrl";
+import { isWebUrl } from "@t3tools/shared/url";
 import { Button, InlineButton } from "../ui/button";
 import { Alert, AlertDescription } from "../ui/alert";
 import {

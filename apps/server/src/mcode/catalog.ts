@@ -1,4 +1,4 @@
-import type { McodePlatformStatus } from "@t3tools/contracts";
+import type { McodePlatformStatus } from "@t3tools/contracts/mcode/platform";
 import official from "./officialReasoningProfiles.json" with { type: "json" };
 import { list, object, type Request, type Session } from "./upstream.ts";
 const textOnly = new Set([

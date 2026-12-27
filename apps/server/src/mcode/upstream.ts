@@ -1,4 +1,4 @@
-import { McodePlatformError } from "@t3tools/contracts";
+import { McodePlatformError } from "@t3tools/contracts/mcode/platform";
 
 export function fail(message: string): never {
   throw new McodePlatformError({ message });

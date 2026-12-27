@@ -1,9 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react";
 import { RefreshCwIcon, LogInIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useRef } from "react";
-import { isWebUrl } from "../../browser/webUrl";
+import { isWebUrl } from "@t3tools/shared/url";
 import { ensureLocalApi } from "../../localApi";
 import { mcode } from "../../state/mcode";
 import { Button } from "../ui/button";

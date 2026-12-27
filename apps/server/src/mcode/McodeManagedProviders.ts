@@ -2,15 +2,16 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as S from "effect/Schema";
 import {
-  DEFAULT_SERVER_SETTINGS,
   McodePlatformError,
-  ProviderDriverKind,
-  ProviderInstanceId,
   type McodePlatformStatus,
   type McodeRuntimeStatus,
+} from "@t3tools/contracts/mcode/platform";
+import {
+  ProviderDriverKind,
+  ProviderInstanceId,
   type ProviderInstanceConfig,
-  type ServerSettingsPatch,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import { DEFAULT_SERVER_SETTINGS, type ServerSettingsPatch } from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";

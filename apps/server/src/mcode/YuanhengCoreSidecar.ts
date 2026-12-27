@@ -5,7 +5,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import * as NodeTimersPromises from "node:timers/promises";
 import * as NodeUtil from "node:util";
-import type { McodePlatformStatus, McodeRuntimeStatus } from "@t3tools/contracts";
+import type { McodePlatformStatus, McodeRuntimeStatus } from "@t3tools/contracts/mcode/platform";
 import { vendorCliInstallDirectories } from "@t3tools/shared/vendorCliInstall";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";

@@ -1,8 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import { ProviderInstanceId, type EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { T, part, plural, useGT } from "gt-react";
 import { useState } from "react";
-import { isWebUrl } from "../../browser/webUrl";
+import { isWebUrl } from "@t3tools/shared/url";
 import { ensureLocalApi } from "../../localApi";
 import { mcode } from "../../state/mcode";
 import { Badge } from "../ui/badge";

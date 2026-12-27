@@ -1,14 +1,11 @@
 import "~/index.css";
 import { RegistryContext } from "@effect/atom-react";
-import {
-  EnvironmentId,
-  MCODE_IDLE_RUNTIME,
-  ProviderInstanceId,
-  ThreadId,
-  type McodePlatformStatus,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { MCODE_IDLE_RUNTIME, type McodePlatformStatus } from "@t3tools/contracts/mcode/platform";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vite-plus/test";
 import { render } from "../../../test/render";
 import { ensureLocalApi } from "../../localApi";

@@ -1,4 +1,4 @@
-import type { McodeSharedTokenStatus } from "@t3tools/contracts";
+import type { McodeSharedTokenStatus } from "@t3tools/contracts/mcode/platform";
 import { fail, list, object, string, type Request, type Session } from "./upstream.ts";
 const name = "元衡桌面端 - 统一令牌";
 async function find(request: Request, session: Session, saved: number | null) {

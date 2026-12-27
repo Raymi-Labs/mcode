@@ -4,7 +4,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { afterEach, beforeEach, expect, it } from "vite-plus/test";
-import { MCODE_IDLE_RUNTIME, type McodePlatformStatus } from "@t3tools/contracts";
+import { MCODE_IDLE_RUNTIME, type McodePlatformStatus } from "@t3tools/contracts/mcode/platform";
 import { createCoreSidecar } from "./YuanhengCoreSidecar.ts";
 
 const status: McodePlatformStatus = {

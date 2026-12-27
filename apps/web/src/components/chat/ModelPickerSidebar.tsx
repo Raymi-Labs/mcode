@@ -1,6 +1,6 @@
 import { isMcodeInstance, type ModelPickerTab } from "../mcode/modelRouting";
 import { Toolbar } from "@base-ui/react/toolbar";
-import { type ProviderInstanceId } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useState } from "react";
 import { msg, T, useMessages } from "gt-react";
 import { LayersIcon, PlusIcon, StarIcon } from "lucide-react";
