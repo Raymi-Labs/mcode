@@ -1048,6 +1048,9 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         assert.instanceOf(error, WindowsPackagedPayloadValidationError);
         assert.equal(error.reason, "file-limit-exceeded");
         assert.isAbove(error.fileCount ?? 0, 2);
+        assert.isNotEmpty(error.topDirectories ?? []);
+        assert.include(error.message, "Top directories:");
+        assert.include(error.message, "resources/server.asar.unpacked (1)");
       }),
     ),
   );

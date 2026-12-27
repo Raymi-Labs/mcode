@@ -4,7 +4,11 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
 import { expect, it } from "vite-plus/test";
-import { cacheKey, seedPreparedCache } from "./server-compile-cache.ts";
+import {
+  cacheKey,
+  seedPreparedCache,
+  WINDOWS_SERVER_COMPILE_CACHE_MAX_ENTRIES,
+} from "./server-compile-cache.ts";
 
 it.each([
   { platform: "linux", hostArch: "x64", arch: 3, reason: "unexecutable target linux/arm64" },
@@ -202,7 +206,7 @@ it("bounds loose Windows cache files without dropping the entry points or larges
       entries: Array<{ module: string; file: string }>;
     };
     const modules = manifest.entries.map((entry) => NodePath.basename(entry.module));
-    expect(modules).toHaveLength(64);
+    expect(modules).toHaveLength(WINDOWS_SERVER_COMPILE_CACHE_MAX_ENTRIES);
     expect(modules).toContain("binCli-small.mjs");
     expect(modules).toContain("server-main.mjs");
     expect(modules).toContain("chunk-79.mjs");
@@ -210,6 +214,54 @@ it("bounds loose Windows cache files without dropping the entry points or larges
     expect(NodeFS.readdirSync(cache).sort()).toEqual(
       ["manifest.json", ...manifest.entries.map((entry) => entry.file)].sort(),
     );
+  } finally {
+    NodeFS.rmSync(resources, { recursive: true, force: true });
+  }
+});
+
+it("breaks equal-size Windows cache ties deterministically by filename", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const helper = new URL("./server-compile-cache.ts", import.meta.url).href;
+  const resources = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-sidecar-tie-"));
+  try {
+    const dist = NodePath.join(resources, "server.asar/apps/server/dist");
+    NodeFS.mkdirSync(dist, { recursive: true });
+    const chunks = Array.from({ length: 70 }, (_, i) => `chunk-${String(i).padStart(2, "0")}.mjs`);
+    const body = `export const data = "${"a".repeat(2048)}";`;
+    for (const chunk of chunks) {
+      NodeFS.writeFileSync(NodePath.join(dist, chunk), body);
+    }
+    NodeFS.writeFileSync(NodePath.join(dist, "binCli-small.mjs"), "export const cli = 1;");
+    NodeFS.writeFileSync(
+      NodePath.join(dist, "server-main.mjs"),
+      chunks.map((chunk) => `import "./${chunk}";`).join("\n"),
+    );
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `import {generatePreparedServerCache} from ${JSON.stringify(helper)}; await generatePreparedServerCache(${JSON.stringify(resources)});`,
+      ],
+      {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          NODE_COMPILE_CACHE: undefined,
+          NODE_DISABLE_COMPILE_CACHE: undefined,
+        },
+      },
+    );
+    expect(result.status, result.stderr).toBe(0);
+    const manifest = JSON.parse(
+      NodeFS.readFileSync(NodePath.join(resources, "server-compile-cache/manifest.json"), "utf8"),
+    ) as { entries: Array<{ module: string; file: string }> };
+    const modules = manifest.entries.map((entry) => NodePath.basename(entry.module));
+    expect(modules).toHaveLength(WINDOWS_SERVER_COMPILE_CACHE_MAX_ENTRIES);
+    expect(modules).toContain("binCli-small.mjs");
+    expect(modules).toContain("server-main.mjs");
+    expect(modules).toContain("chunk-00.mjs");
+    expect(modules).not.toContain("chunk-69.mjs");
   } finally {
     NodeFS.rmSync(resources, { recursive: true, force: true });
   }

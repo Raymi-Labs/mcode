@@ -8,6 +8,8 @@ import * as NodeZlib from "node:zlib";
 import * as NodeURL from "node:url";
 import { enableRuntimeCompileCache } from "./compile-cache.ts";
 
+export const WINDOWS_SERVER_COMPILE_CACHE_MAX_ENTRIES = 64;
+
 export const runtimeIdentity = () =>
   [
     process.versions.electron,
@@ -182,7 +184,9 @@ export async function generatePreparedServerCache(resourcesInput: string): Promi
   // any remaining modules from server.asar on first use.
   const selected =
     archive === "server.asar"
-      ? candidates.sort((a, b) => b.priority - a.priority).slice(0, 64)
+      ? candidates
+          .sort((a, b) => b.priority - a.priority || a.file.localeCompare(b.file))
+          .slice(0, WINDOWS_SERVER_COMPILE_CACHE_MAX_ENTRIES)
       : candidates;
   const entries = selected.map(({ file, key }) => {
     NodeFS.copyFileSync(NodePath.join(active, key), NodePath.join(prepared, key));

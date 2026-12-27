@@ -802,12 +802,17 @@ export class WindowsPackagedPayloadValidationError extends Schema.TaggedError<Wi
     missingFiles: Schema.optionalKey(Schema.Array(Schema.String)),
     fileCount: Schema.optionalKey(Schema.Int),
     fileLimit: Schema.optionalKey(Schema.Int),
+    topDirectories: Schema.optionalKey(Schema.Array(Schema.String)),
     cause: Schema.optionalKey(Schema.Defect()),
   },
 ) {
   override get message(): string {
     if (this.reason === "file-limit-exceeded") {
-      return `Windows packaged payload contains ${String(this.fileCount)} files; expected at most ${String(this.fileLimit)}.`;
+      const breakdown =
+        this.topDirectories !== undefined && this.topDirectories.length > 0
+          ? ` Top directories: ${this.topDirectories.join(", ")}.`
+          : "";
+      return `Windows packaged payload contains ${String(this.fileCount)} files; expected at most ${String(this.fileLimit)}.${breakdown}`;
     }
     if (this.reason === "unpacked-native-missing") {
       return `Windows server sidecar is missing ${String(this.missingFiles?.length ?? 0)} unpacked native files.`;
@@ -3499,7 +3504,8 @@ const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(functio
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const pendingDirectories = [root];
-  let count = 0;
+  const directoryCounts = new Map<string, number>();
+  let fileCount = 0;
 
   while (pendingDirectories.length > 0) {
     const directory = pendingDirectories.pop();
@@ -3511,12 +3517,23 @@ const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(functio
       if (kind === "Directory") {
         pendingDirectories.push(entryPath);
       } else if (kind === "File") {
-        count += 1;
+        fileCount += 1;
+        const relativeDir = path.relative(root, directory).replaceAll("\\", "/");
+        const bucket =
+          relativeDir.length === 0 || relativeDir === "."
+            ? "."
+            : relativeDir.split("/").slice(0, 2).join("/");
+        directoryCounts.set(bucket, (directoryCounts.get(bucket) ?? 0) + 1);
       }
     }
   }
 
-  return count;
+  const topDirectories = [...directoryCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 5)
+    .map(([dir, count]) => `${dir} (${String(count)})`);
+
+  return { fileCount, topDirectories } as const;
 });
 
 export const verifyWindowsPrimaryFffNativeLoad = Effect.fn(
@@ -3828,13 +3845,14 @@ export const validateWindowsPackagedPayload = Effect.fn(
     }
   }
 
-  const fileCount = yield* countPayloadFiles(packagedAppDir);
+  const { fileCount, topDirectories } = yield* countPayloadFiles(packagedAppDir);
   if (fileCount > fileLimit) {
     return yield* new WindowsPackagedPayloadValidationError({
       reason: "file-limit-exceeded",
       packagedAppDir,
       fileCount,
       fileLimit,
+      topDirectories,
     });
   }
 
